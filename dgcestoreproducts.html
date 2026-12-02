@@ -1,1 +1,481 @@
 
+<!DOCTYPE html>
+
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>DGC eStore — Products</title><link href="adminfavicon.ico" rel="icon"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><style>
+:root{--pink:#d63384;--pink2:#ef70ad;--pale:#fff1f7;--line:#f2c9dc;--ink:#79304f;--muted:#a45d7c;--gold:#c59a35;--green:#188a57;--red:#b42318}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#fff7fb url("adminbackground.png") center/cover fixed;color:var(--ink)}
+body{padding:0 16px 40px}.shell{max-width:1120px;margin:0 auto}.topbar{position:sticky;top:0;z-index:10;margin:0 -16px 24px;padding:14px max(16px,calc((100vw - 1120px)/2));background:linear-gradient(110deg,#ff4fa3,#ff7bbf,#ffc0dc);box-shadow:0 5px 18px #d6338428;color:#fff}
+.brandline{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:.04em;font-size:18px}.subtitle{font-size:12px;opacity:.9;margin-top:3px}.nav{display:flex;gap:7px;flex-wrap:wrap}.nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;padding:8px 11px;border-radius:10px;background:#ffffff24;border:1px solid #ffffff55}.nav a.active,.nav a:hover{background:#fff;color:var(--pink)}
+main{max-width:1120px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:10px 0 18px}.page-head h1{margin:0;color:var(--pink);font-size:27px}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 25px #7c28500c}.panel h2{margin:0 0 14px;color:var(--pink);font-size:15px;letter-spacing:.04em}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:800;color:#a23a70;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}.field textarea{min-height:84px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink2);box-shadow:0 0 0 3px #ef70ad20}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:var(--pale);color:var(--pink);font-weight:850;font-size:12px;cursor:pointer}.btn.primary{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border:0}.btn.danger{background:#fff0f0;color:var(--red);border-color:#f2c4c4}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.muted{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 0 0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{max-width:300px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}.items{display:grid;gap:9px}.item{border:1px solid #f1d9e5;border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#fffafd,#fff)}.item-main{min-width:0}.item-title{font-weight:850;color:#87365c;overflow-wrap:anywhere}.item-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}.item-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.item-actions .btn{padding:7px 9px;font-size:10px}.empty{border:1px dashed var(--line);padding:28px;text-align:center;border-radius:13px;color:#ad7891;font-size:13px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff1f7;color:#b22d70;font-size:10px;font-weight:850}.notice{padding:11px 13px;border-radius:11px;background:#fff8e7;border:1px solid #f1dfad;color:#85651d;font-size:12px;line-height:1.5;margin-bottom:15px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calendar-head strong{color:var(--pink);font-size:17px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekday{text-align:center;font-size:10px;font-weight:900;color:#a45d7c;padding:6px 0}.day{min-height:80px;border:1px solid #f1dce7;border-radius:10px;background:#fff;padding:7px;text-align:left;color:var(--ink);cursor:pointer}.day.muted-day{opacity:.4}.day.today{border:2px solid var(--pink2)}.day.selected{background:#fff0f7;border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}.day-num{font-weight:900;font-size:12px}.day-count{display:block;margin-top:6px;font-size:9px;color:var(--pink);font-weight:900}.reminder-list{display:grid;gap:8px;margin-top:12px}.reminder{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fffafd}.reminder strong{font-size:12px;color:#87365c}.reminder small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+ 
+.headbrand,.headtools{display:flex;align-items:center;gap:10px}.headbrand img{height:42px;max-width:52px;object-fit:contain}.headicon{width:38px;height:38px;border:1px solid #ffffff66;border-radius:11px;background:#ffffff25;color:#fff;cursor:pointer;font-size:16px}.headicon:hover,.headicon.playing{background:#fff;color:var(--pink)}.headtools{margin-left:auto}
+.overlay{position:fixed;inset:0;background:#25101dcc;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}.overlay.open{display:flex}.modalx{background:#fff;border-radius:18px;width:min(1100px,100%);max-height:94vh;overflow:auto;padding:20px;box-shadow:0 20px 70px #0004}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.modalhead h2{color:var(--pink);font-size:20px}.closex{border:0;background:#fff0f7;color:var(--pink);border-radius:10px;padding:9px 12px;cursor:pointer}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabx{border:1px solid var(--line);background:#fff1f7;color:var(--pink);padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer}.tabx.active{background:var(--pink);color:white}.dashpanel{display:none}.dashpanel.active{display:block}.dashrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.dashrow select,.dashrow input,.dash-table input{padding:9px;border:1px solid var(--line);border-radius:8px;min-width:100px;color:var(--ink);width:100%}.dash-table{width:100%;border-collapse:collapse;min-width:720px}.dash-table th,.dash-table td{padding:8px;border-bottom:1px solid #f1d9e5;text-align:left}.dash-table th{background:#fff1f7;color:#a23a70;font-size:12px}.dash-table td{font-size:13px}.dashstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.dashstat{padding:15px;border-radius:13px;background:#fff1f7;border:1px solid var(--line)}.dashstat b{display:block;font-size:20px;color:var(--pink)}.poster-layout{display:grid;grid-template-columns:minmax(250px,1fr) minmax(260px,1fr);gap:18px}.poster-preview{background:linear-gradient(145deg,#073f45,#0d6870);color:white;border:5px solid #d4af37;border-radius:18px;padding:24px;text-align:center;min-height:380px;display:flex;flex-direction:column;justify-content:center;gap:12px}.poster-preview img{height:54px;object-fit:contain;max-width:100px;margin:auto}.poster-preview .priceold{text-decoration:line-through;opacity:.7}.poster-preview .pricenew{font-size:36px;color:#ffe08a;font-weight:900}.poster-preview .save{color:#ffe08a;font-weight:900}.poster-edit{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);font:inherit}.poster-editlabel{display:block;font-size:12px;font-weight:800;color:#a23a70;margin:10px 0 5px}.poster-edit textarea{min-height:65px}.mini-btn{padding:8px 11px;border:0;border-radius:9px;background:var(--pink);color:#fff;font-weight:800;cursor:pointer}
+@media(max-width:700px){.poster-layout{grid-template-columns:1fr}.brandline{align-items:flex-start}.headtools{margin-left:0}.nav{width:100%}.topbar{position:static}}
+\n@media(max-width:760px){.layout{grid-template-columns:1fr}.topbar{position:static}.page-head h1{font-size:23px}.day{min-height:64px;padding:5px}.day-count{font-size:8px}}
+
+
+/* Updated DGC header and tool placement */
+.topbar{padding-top:10px;padding-bottom:10px;background:linear-gradient(110deg,#ff4fa3,#ff7bbf,#ffc0dc)}
+.brandline{min-height:58px;align-items:center;flex-wrap:nowrap}
+.headbrand{min-width:0;display:flex;align-items:center}
+.headbrand img{display:block;height:54px;width:auto;max-width:min(240px,48vw);object-fit:contain;background:transparent!important;border:0!important;box-shadow:none!important}
+.headtools{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto;flex-shrink:0}
+.headicon{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:42px;height:42px;color:#fff;background:#ffffff25;border:1px solid #ffffff66;border-radius:12px;cursor:pointer}
+.headicon:hover,.headicon.playing{background:#fff;color:var(--pink)}
+.sitemap-link{line-height:1}
+.quick-actions{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 auto 22px;padding:0 0 4px}
+.quick-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border:0;border-radius:12px;background:linear-gradient(110deg,#d63384,#ee70ad);color:#fff;font-size:14px;font-weight:850;box-shadow:0 5px 16px #d6338430;cursor:pointer}
+.quick-action.secondary{background:linear-gradient(110deg,#08777a,#0a5d62)}
+.quick-action:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn:disabled{opacity:.65;cursor:wait;transform:none}
+
+/* Portrait poster closely follows the supplied teal-and-gold sample */
+.poster-layout{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(300px,1.1fr);gap:22px;align-items:start}
+.poster-preview{container-type:inline-size;position:relative;width:100%;max-width:790px;aspect-ratio:790/1084;min-height:0;height:auto;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:8.6% 7.1% 5.8%;border:5px solid #d6b43c;border-radius:6.7cqw;background:linear-gradient(145deg,#07585b 0%,#0b686a 56%,#07585c 100%);color:#f8f8f5;text-align:center;box-shadow:inset 0 0 0 1px #e1c34b55;font-family:Arial,Helvetica,sans-serif}
+.poster-brand-logo{display:block;width:91%;height:13%;max-width:none;max-height:none;object-fit:contain;object-position:center;margin:0 auto 4.1%;filter:none}
+.poster-kicker{width:100%;color:#dfbd43;font-size:3.1cqw;font-weight:900;letter-spacing:.23em;line-height:1.2;text-transform:uppercase;margin:0 0 2.3%}
+.poster-product-name{width:100%;color:#fff;font-size:7.6cqw;font-weight:950;line-height:1.07;letter-spacing:-.025em;text-shadow:0 3px 5px #002c2b55;overflow-wrap:anywhere;margin:0 0 3.2%}
+.poster-description{width:100%;color:#f4f4f0;font-size:3.7cqw;line-height:1.25;font-weight:500;margin:0}
+.poster-price-box{width:100%;height:30.5%;min-height:0;margin:6.1% 0 5.2%;padding:5% 3% 4.4%;border:3px solid #d6b43c;border-radius:5.1cqw;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.3%;box-sizing:border-box}
+.poster-preview .priceold{font-size:3.4cqw;line-height:1.1;color:#e8e8df;text-decoration:line-through;text-decoration-thickness:2px;opacity:.88;font-weight:700}
+.poster-preview .pricenew{font-family:Georgia,'Times New Roman',serif;font-size:12.3cqw;line-height:1.02;color:#dfb936;font-weight:900;text-shadow:0 3px 5px #003d3e70;white-space:nowrap}
+.poster-preview .save{display:flex;align-items:center;justify-content:center;margin-top:3.2%;padding:2.6% 7.5%;min-width:42%;border-radius:999px;background:#e0b83a;color:#075b60;font-size:4.1cqw;line-height:1.15;font-weight:950;letter-spacing:.02em;white-space:nowrap}
+.poster-benefits{display:grid;gap:2.2%;width:83%;margin:0 auto 5.1%;text-align:left}
+.poster-benefit{display:flex;align-items:center;gap:2.6%;font-size:3.35cqw;line-height:1.2;font-weight:500;color:#f6f7f3;white-space:normal}
+.poster-check{flex:0 0 auto;width:3.6cqw;height:3.6cqw;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#e0b83a;color:#075b60;font-size:2.6cqw;font-weight:1000}
+.poster-footer{width:100%;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4.4%;color:#e8e9e5}
+.poster-footer-line{width:100%;height:1px;background:#d3b13c;opacity:.75}
+.poster-cta{font-size:3.4cqw;letter-spacing:.12em;font-weight:700;line-height:1.2;padding-top:0.5%}
+@media(max-width:900px){.poster-layout{grid-template-columns:1fr}.poster-preview{width:min(100%,540px);margin:0 auto}.poster-layout>div:first-child{order:2}.poster-layout>div:last-child{order:1}}
+@media(max-width:700px){.brandline{align-items:center;flex-wrap:nowrap}.headbrand img{height:43px;max-width:45vw}.headtools{gap:7px}.headicon{width:38px;height:38px}.quick-actions{gap:9px;padding:0 12px}.quick-action{flex:1 1 220px;padding:12px 13px;font-size:12px}.poster-preview{border-width:4px}}
+
+/* Premium DGC poster preview + deterministic high-resolution export */
+.poster-preview{
+  position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(48,153,145,.42),transparent 43%),
+    radial-gradient(ellipse at 50% 100%,rgba(3,39,43,.30),transparent 45%),
+    linear-gradient(150deg,#073d42 0%,#0b6668 48%,#07545a 100%);
+  border:5px solid #d8b64a;border-radius:30px;
+  box-shadow:inset 0 0 0 2px rgba(255,226,143,.16),inset 0 0 0 9px rgba(4,48,51,.24),0 20px 55px rgba(0,35,39,.22);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.poster-preview:before{content:"";position:absolute;inset:12px;border:1px solid rgba(230,199,97,.38);border-radius:20px;pointer-events:none;z-index:-1}
+.poster-brand-logo{display:block;flex:0 0 23%;flex-shrink:0;width:115%;height:23%;max-width:none;max-height:none;object-fit:contain;object-position:center;margin:0 auto 1.4%;transform:scale(1.08);transform-origin:center center;filter:none;image-rendering:auto}
+.poster-kicker{font-size:3.15cqw;letter-spacing:.25em;color:#e6c65b;font-weight:900;margin-bottom:2.3%;text-shadow:0 2px 8px #001f2044}
+.poster-product-name{font-size:7.8cqw;font-weight:950;letter-spacing:-.035em;line-height:1.05;text-shadow:0 5px 12px rgba(0,0,0,.2);margin-bottom:2.7%}
+.poster-description{font-size:3.7cqw;line-height:1.25;color:#f3f6f3}
+.poster-price-box{height:30%;margin:5.4% 0 4.8%;padding:4% 3%;border:2px solid #d9b64b;border-radius:4.3cqw;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(2,37,41,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 28px rgba(0,0,0,.08)}
+.poster-preview .priceold{font-size:3.5cqw;color:#e6e9e3;text-decoration-thickness:2px}
+.poster-preview .pricenew{font-size:12.5cqw;color:#e5bd43;text-shadow:0 5px 12px rgba(0,0,0,.22);font-family:Georgia,"Times New Roman",serif}
+.poster-preview .save{background:linear-gradient(180deg,#f0d36d,#d4a92d);color:#104c4e;box-shadow:0 5px 12px rgba(0,0,0,.15);font-size:4cqw;letter-spacing:.035em}
+.poster-benefits{width:86%;gap:2.5%;margin-bottom:4.2%}
+.poster-benefit{font-size:3.25cqw;line-height:1.25;text-shadow:0 2px 5px rgba(0,0,0,.13)}
+.poster-check{background:#e2bd48;color:#104e51;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.poster-footer{gap:3.1%;color:#f0f0e8}
+.poster-footer-line{height:2px;background:linear-gradient(90deg,transparent,#d9b64b 14%,#d9b64b 86%,transparent)}
+.poster-cta{font-size:3.5cqw;letter-spacing:.16em;font-weight:800}
+@media(max-width:900px){.poster-preview{width:min(100%,540px)}}
+
+
+
+/* Unified Excel-style product register */
+main{max-width:1400px}.layout{grid-template-columns:minmax(280px,340px) minmax(0,1fr);align-items:start}
+.saved-products-panel{min-width:0}
+.product-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:12px}
+.product-toolbar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.product-filterbar{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(150px,1fr) minmax(160px,1.3fr);gap:8px;align-items:center}
+.product-filterbar select,.product-filterbar input{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.product-toolbar-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.product-toolbar-actions .btn{padding:9px 11px}
+.table-wrap{width:100%;overflow:auto;border:1px solid #eed4e1;border-radius:12px;background:#fff;overscroll-behavior-x:contain}
+.excel-table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0;font-size:12px}
+.excel-table th{position:sticky;top:0;z-index:1;background:#fff0f7;color:#8e315c;padding:11px 9px;border-bottom:1px solid #e8bfd2;text-align:left;white-space:nowrap;font-size:11px;letter-spacing:.02em}
+.excel-table td{padding:6px 7px;border-bottom:1px solid #f4e4ec;background:#fff;vertical-align:middle}
+.excel-table tbody tr:nth-child(even) td{background:#fffafd}
+.excel-table tbody tr:hover td{background:#fff4f9}
+.excel-cell{width:100%;min-width:75px;border:1px solid transparent;border-radius:6px;padding:8px 7px;background:transparent;color:#54263e;font:inherit;font-size:12px;outline:none}
+.excel-cell:focus{background:#fff;border-color:#e879ad;box-shadow:0 0 0 2px #ef70ad18}
+.excel-cell.number{min-width:88px;text-align:right;font-variant-numeric:tabular-nums}
+.excel-cell.select{min-width:125px;cursor:pointer}
+.excel-cell.name{min-width:170px;font-weight:750}
+.excel-calc{white-space:nowrap;color:#237b55;font-weight:800;font-variant-numeric:tabular-nums;padding:8px 9px}
+.row-edit{border:1px solid var(--line);background:#fff2f8;color:#ac3673;border-radius:7px;padding:7px 9px;cursor:pointer;font-weight:800;font-size:11px}
+.bulk-col{display:none!important;width:38px;text-align:center!important}
+body.delete-mode .bulk-col{display:table-cell!important}
+.bulk-check{width:15px;height:15px;accent-color:#d63384;cursor:pointer}
+#deleteSelectedBtn[hidden],#cancelDeleteBtn[hidden]{display:none!important}
+.sync-line{font-size:10px;color:var(--muted);font-weight:700}
+.quick-action.category-action{background:linear-gradient(110deg,#b88a21,#dfbd56);color:#28363a;text-decoration:none}
+.quick-action.category-action:hover{filter:brightness(1.04)}
+/* Poster PNG is a faithful capture of the visible preview: no export-only shadows or layout overrides. */
+#discountPosterCanvas,#discountPosterCanvas *{box-shadow:none!important;text-shadow:none!important;filter:none!important}
+#discountPosterCanvas:before{box-shadow:none!important;filter:none!important}
+#discountPosterCanvas .poster-price-box{background:rgba(255,255,255,.035)!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.product-filterbar{grid-template-columns:1fr 1fr}.product-filterbar input{grid-column:1/-1}}
+@media(max-width:560px){.product-filterbar{grid-template-columns:1fr}.product-filterbar input{grid-column:auto}.quick-actions{align-items:stretch}.quick-action{flex:1 1 100%}.product-toolbar-top{align-items:flex-start}}
+.product-form-modal{width:min(560px,100%);padding:22px 24px}.product-form-modal .field{margin:14px 0}.product-form-modal .actions{justify-content:flex-end}.add-product-action{background:linear-gradient(110deg,#0d7778,#15979a)}main .layout{grid-template-columns:1fr!important}
+
+/* Final poster sizing: compact portrait canvas with an undistorted, static Imgur logo */
+.poster-layout>div:last-child{display:flex;flex-direction:column;align-items:center;min-width:0}
+.poster-preview{
+  width:min(100%,440px)!important;
+  max-width:440px!important;
+  margin:0 auto!important;
+  aspect-ratio:790/1084!important;
+  min-height:0!important;
+  height:auto!important;
+}
+.poster-brand-logo{
+  display:block!important;
+  flex:0 0 19%!important;
+  flex-shrink:0!important;
+  width:88%!important;
+  height:19%!important;
+  max-width:88%!important;
+  max-height:19%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+  transform-origin:center center!important;
+  filter:none!important;
+  box-shadow:none!important;
+  animation:none!important;
+  transition:none!important;
+  opacity:1!important;
+  image-rendering:auto!important;
+  margin:0 auto 1.4%!important;
+}
+@media(max-width:900px){
+  .poster-preview{width:min(100%,420px)!important;max-width:420px!important}
+}
+</style></head><body><audio id="coffeeAudio" loop=""><source src="coffee.mp3" type="audio/mpeg"/></audio>
+<header class="topbar"><div class="shell brandline"><div class="headbrand"><img alt="DGC eStore" onerror="this.style.display='none'" src="adminlogo.png"/></div><div class="headtools"><button class="headicon" id="musicBtn" title="Play / Pause music" type="button"><i class="fas fa-music"></i></button><a aria-label="Sitemap" class="headicon sitemap-link" href="juliesitemap.html" title="Sitemap"><i class="fas fa-sitemap"></i></a><button class="headicon" id="backBtn" title="Back" type="button"><i class="fas fa-arrow-left"></i></button></div></div></header><section aria-label="Product tools" class="quick-actions shell"><a class="quick-action category-action" href="dgcestorecategories.html" rel="noopener" target="_blank" title="Open DGC eStore Categories"><i class="fas fa-layer-group"></i> Categories</a><button class="quick-action add-product-action" id="openAddProductBtn" type="button"><i class="fas fa-plus"></i> Add Product</button><button class="quick-action" onclick="openDashboard()" type="button"><i class="fas fa-chart-line"></i> Sales &amp; Product Dashboard</button><button class="quick-action secondary" onclick="openPosterBuilder()" type="button"><i class="fas fa-bullhorn"></i> Create Discount Poster</button></section><main><div class="page-head"><div><h1>Product Catalog</h1><p>Manage one shared product list. Active products sync automatically with connected DGC eStore pages.</p></div><span class="pill" id="count">0 products</span></div><div class="layout"><section class="panel saved-products-panel"><div class="product-toolbar"><div class="product-toolbar-top"><h2 style="margin:0">Saved Products</h2><span class="sync-line" id="syncStatus">Live sync ready</span></div><div class="product-filterbar"><select aria-label="All Games" id="gameFilter"><option value="all">All Games</option></select><select aria-label="All Categories" id="categoryFilter"><option value="all">All Categories</option></select><input aria-label="Search products" id="search" placeholder="Search products…" type="search"/></div><div class="product-toolbar-actions"><button class="btn" id="deleteMultipleBtn" type="button">Delete Multiple</button><button class="btn danger" hidden="" id="deleteSelectedBtn" type="button">Delete Selected (0)</button><button class="btn" hidden="" id="cancelDeleteBtn" type="button">Cancel</button></div></div><div class="table-wrap"><table class="dash-table excel-table" id="productsTable"><thead><tr><th class="bulk-col"><input aria-label="Select all visible products" class="bulk-check" id="selectAllProducts" type="checkbox"/></th><th>Product Name</th><th>Game</th><th>Category</th><th>Cost (₱)</th><th>Selling Price (₱)</th><th>Profit</th><th>Margin</th><th>Action</th></tr></thead><tbody id="productsTableBody"></tbody></table></div><p class="muted" id="productTableEmpty">No products yet. Click Add Product to create one.</p></section></div></main><div class="overlay" id="productFormOverlay" onclick="if(event.target===this)closeProductForm()">
+<div class="modalx product-form-modal" onclick="event.stopPropagation()">
+<div class="modalhead"><h2 id="formTitle">Add Product</h2><button class="closex" onclick="closeProductForm()" type="button">✕ Close</button></div>
+<div class="field"><label for="productGame">Game</label><select id="productGame"></select></div>
+<div class="field"><label for="productCategory">Category</label><select id="productCategory"></select></div>
+<div class="field"><label for="productName">Product Name *</label><input id="productName" maxlength="120" placeholder="e.g. Starlight Normal" type="text"/></div>
+<div class="field"><label for="productCost">Cost (₱)</label><input id="productCost" min="0" placeholder="e.g. 100" step="0.01" type="number"/></div>
+<div class="field"><label for="productPrice">Selling Price (₱)</label><input id="productPrice" min="0" placeholder="e.g. 179" step="0.01" type="number"/></div>
+<div class="actions"><button class="btn primary" id="saveBtn" type="button">Save Product</button><button class="btn" id="clearBtn" type="button">Clear</button><button class="btn" id="cancelProductBtn" type="button">Cancel</button></div>
+<p class="muted">Products are stored once and broadcast to connected DGC eStore pages in this browser.</p>
+</div></div>
+<!-- Dashboard modal -->
+<div class="overlay" id="dashboardOverlay" onclick="if(event.target===this)closeDashboard()"><div class="modalx" onclick="event.stopPropagation()"><div class="modalhead"><h2>Sales &amp; Product Dashboard</h2><button class="closex" onclick="closeDashboard()" type="button">✕ Close</button></div><div class="tabs"><button class="tabx active" data-tab="sales" type="button">Sales &amp; Analytics</button><button class="tabx" data-tab="inventory" type="button">Inventory</button></div><section class="dashpanel active" id="dash-sales"><div class="dashstats"><div class="dashstat"><span class="muted">Recorded Sales</span><b id="dashSales">0</b></div><div class="dashstat"><span class="muted">Recorded Income</span><b id="dashIncome">₱0.00</b></div><div class="dashstat"><span class="muted">Top Product</span><b id="dashTop">—</b></div><div class="dashstat"><span class="muted">Product Margin</span><b id="dashMargin">0%</b></div></div><p class="muted" id="dashSalesDetails">Sales records are read from locally saved order data.</p></section><section class="dashpanel" id="dash-inventory"><div class="dashstats"><div class="dashstat"><span class="muted">Total Products</span><b id="invProducts">0</b></div><div class="dashstat"><span class="muted">Products with Stock Tracking</span><b id="invTracked">0</b></div></div><div style="overflow:auto"><table class="dash-table"><thead><tr><th>Product</th><th>Stock</th><th>Units Sold</th><th>Remaining</th><th>Stock Cost Value</th></tr></thead><tbody id="dashInventoryBody"></tbody></table></div><p class="muted">Inventory uses the same saved product records shown in the main table.</p></section></div></div>
+<!-- Discount poster builder -->
+<div class="overlay" id="posterBuilderOverlay" onclick="if(event.target===this)closePosterBuilder()">
+<div class="modalx" onclick="event.stopPropagation()">
+<div class="modalhead"><h2>Create Discount Poster</h2><button class="closex" onclick="closePosterBuilder()">✕ Close</button></div>
+<div class="poster-layout">
+<div>
+<label class="poster-editlabel" for="posterProduct">Select Product *</label><select class="poster-edit" id="posterProduct"><option value="">-- Choose a product --</option></select>
+<label class="poster-editlabel" for="posterType">Discount Type</label><select class="poster-edit" id="posterType"><option value="amount">Fixed Amount (₱)</option><option value="percent">Percentage (%)</option></select>
+<label class="poster-editlabel" for="posterDiscount">Discount Value</label><input class="poster-edit" id="posterDiscount" min="0" placeholder="50" type="number" value="50"/>
+<label class="poster-editlabel" for="posterDesc">Custom Description (Optional)</label><textarea class="poster-edit" id="posterDesc" placeholder="Get yours now!"></textarea>
+<label class="poster-editlabel" for="posterHeadline">Poster Headline</label><input class="poster-edit" id="posterHeadline" value="LIMITED TIME OFFER"/>
+<label class="poster-editlabel" for="posterMember">Bottom Text / Member Label</label><input class="poster-edit" id="posterMember" value="Exclusive GC 1 Members Only"/>
+<label class="poster-editlabel" for="posterCta">Call to Action</label><input class="poster-edit" id="posterCta" value="ORDER NOW"/>
+<div class="actions"><button class="btn" onclick="closePosterBuilder()">Cancel</button><button class="btn primary" onclick="generateDiscountPoster()">Generate Poster</button></div>
+</div>
+<div>
+<div class="muted" style="margin:0 0 8px">Live Preview</div>
+<div class="poster-preview" id="discountPosterCanvas"><img alt="DGC eStore" class="poster-brand-logo" crossorigin="anonymous" referrerpolicy="no-referrer" decoding="sync" src="https://i.imgur.com/qZQxKje.png"/><div class="poster-kicker" id="pvHeadline">LIMITED TIME OFFER</div><div class="poster-product-name" id="pvName">Product Name</div><div class="poster-description" id="pvDesc">Get yours now!</div><div class="poster-price-box"><div class="priceold" id="pvOld">₱0.00</div><div class="pricenew" id="pvNew">₱0.00</div><div class="save" id="pvSave">SAVE ₱0.00</div></div><div class="poster-benefits"><div class="poster-benefit"><span class="poster-check">✓</span><span>Fast &amp; Secure Delivery</span></div><div class="poster-benefit"><span class="poster-check">✓</span><span>100% Legit &amp; Trusted Supplier</span></div><div class="poster-benefit"><span class="poster-check">✓</span><span id="pvMember">Exclusive GC 1 Members Only</span></div></div><div class="poster-footer"><div class="poster-footer-line"></div><div class="poster-cta" id="pvCta">ORDER NOW</div></div></div>
+</div>
+</div>
+</div>
+</div>
+<script>
+const CHANNEL_NAME='dgc-estore-sync';
+const KEY='dgcEstoreProducts';
+const CATEGORY_KEY='dgcEstoreCategories';
+const GAME_KEY='dgcEstoreGames_v1';
+const CATEGORY_FORM_KEY='dgcEstoreCategoryForms_v1';
+const SYNC_KEY='dgcEstoreLastSync';
+const DEFAULT_CATEGORIES=['MLBB','CODM','Genshin Impact','Honor of Kings (HOK)','PUBG Mobile','Roblox','Other'];
+let channel=null, products=[], categories=[], games=[], editing=null, deleteMode=false;
+const selectedIds=new Set();
+try{if('BroadcastChannel' in window){channel=new BroadcastChannel(CHANNEL_NAME);channel.onmessage=e=>onSharedMessage(e.data||{});}}catch(e){}
+
+function readJSON(key,fallback=null){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v===null?fallback:v;}catch(e){return fallback;}}
+function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){alert('Unable to save. Check browser storage space.');return false;}}
+function send(type,payload={}){
+ const message={type,...payload,updatedAt:new Date().toISOString()};
+ try{channel?.postMessage(message);}catch(e){}
+ try{if(window.opener&&!window.opener.closed)window.opener.postMessage(message,location.origin);}catch(e){}
+ try{if(window.parent&&window.parent!==window)window.parent.postMessage(message,location.origin);}catch(e){}
+}
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(value){return '₱'+Number(value||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function timestampLabel(value){const d=value?new Date(value):new Date();return Number.isNaN(d.getTime())?'just now':d.toLocaleString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit',month:'short',day:'numeric'});}
+function refreshReferenceData(){
+ const rawCats=readJSON(CATEGORY_KEY,null);
+ categories=Array.isArray(rawCats)?rawCats.map(v=>typeof v==='string'?v:(v?.name||v?.category||'')).filter(Boolean):[...DEFAULT_CATEGORIES];
+ const rawGames=readJSON(GAME_KEY,[]);
+ games=Array.isArray(rawGames)?rawGames.filter(g=>g&&typeof g==='object'):[];
+}
+function categoryGame(name){
+ const value=String(name||'').toLowerCase();
+ for(const game of games){
+  if(game.id==='other'||game.isOther)continue;
+  const words=Array.isArray(game.keywords)?game.keywords:[];
+  if(words.some(k=>k&&value.includes(String(k).toLowerCase())))return game.name||'Other Games';
+ }
+ return 'Other Games';
+}
+function productGame(product){return String(product?.game||product?.gameName||product?.gameTitle||categoryGame(product?.category)||'Other Games');}
+function categoryOptions(){return [...new Set([...categories,...products.map(p=>p.category).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));}
+function gameOptions(){return [...new Set([...games.map(g=>g.name||g.title||g.label).filter(Boolean),...products.map(productGame).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));}
+function refreshSyncStatus(value){const el=document.getElementById('syncStatus');if(el)el.textContent='Live sync · '+timestampLabel(value||readJSON(SYNC_KEY,''));}
+function markSynced(){const now=new Date().toISOString();writeJSON(SYNC_KEY,now);refreshSyncStatus(now);return now;}
+function load(){
+ refreshReferenceData();
+ const list=readJSON(KEY,[]);products=Array.isArray(list)?list:[];
+ products.forEach((p,i)=>{if(!p.id)p.id='DGC-P-'+(i+1)+'-'+Date.now().toString(36);});
+ populateFormOptions();populateFilters();renderProducts();renderPosterProducts();renderDashboard();refreshSyncStatus(readJSON(SYNC_KEY,''));
+}
+function persistProducts({quiet=true,render=true}={}){
+ products=products.map(p=>({...p,updatedAt:new Date().toISOString()}));
+ if(!writeJSON(KEY,products))return;
+ const synced=markSynced();
+ send('DGC_PRODUCTS_UPDATE',{items:products,updatedAt:synced});
+ if(render){populateFilters();renderProducts();renderPosterProducts();renderDashboard();}
+ if(!quiet)alert('Products saved and synced with connected pages.');
+}
+function populateFormOptions(selectedGame='',selectedCategory=''){
+ const gs=gameOptions(),cs=categoryOptions();
+ const gameSel=document.getElementById('productGame'),catSel=document.getElementById('productCategory');
+ if(!gameSel||!catSel)return;
+ gameSel.innerHTML='<option value="">Auto-detect from category</option>'+gs.map(g=>`<option value="${safe(g)}">${safe(g)}</option>`).join('');
+ catSel.innerHTML='<option value="">Select category</option>'+cs.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+ if(selectedGame&&![...gameSel.options].some(o=>o.value===selectedGame))gameSel.insertAdjacentHTML('beforeend',`<option value="${safe(selectedGame)}">${safe(selectedGame)}</option>`);
+ if(selectedCategory&&![...catSel.options].some(o=>o.value===selectedCategory))catSel.insertAdjacentHTML('beforeend',`<option value="${safe(selectedCategory)}">${safe(selectedCategory)}</option>`);
+ gameSel.value=selectedGame||'';catSel.value=selectedCategory||'';
+}
+function populateFilters(){
+ const gameFilter=document.getElementById('gameFilter'),categoryFilter=document.getElementById('categoryFilter');
+ const oldGame=gameFilter.value||'all',oldCat=categoryFilter.value||'all';
+ gameFilter.innerHTML='<option value="all">All Games</option>'+gameOptions().map(g=>`<option value="${safe(g)}">${safe(g)}</option>`).join('');
+ categoryFilter.innerHTML='<option value="all">All Categories</option>'+categoryOptions().map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+ if([...gameFilter.options].some(o=>o.value===oldGame))gameFilter.value=oldGame;
+ if([...categoryFilter.options].some(o=>o.value===oldCat))categoryFilter.value=oldCat;
+}
+function resetForm(){editing=null;['productName','productCost','productPrice'].forEach(id=>document.getElementById(id).value='');populateFormOptions();document.getElementById('formTitle').textContent='Add Product';document.getElementById('saveBtn').textContent='Save Product';}
+function openProductForm(){resetForm();document.getElementById('productFormOverlay').classList.add('open');setTimeout(()=>document.getElementById('productName').focus(),80);}
+function closeProductForm(){document.getElementById('productFormOverlay').classList.remove('open');resetForm();}
+function editProduct(index){const p=products[index];if(!p)return;editing=p.id;document.getElementById('productName').value=p.name||'';document.getElementById('productCost').value=p.cost??'';document.getElementById('productPrice').value=p.price??'';populateFormOptions(productGame(p),p.category||'');document.getElementById('formTitle').textContent='Edit Product';document.getElementById('saveBtn').textContent='Update Product';document.getElementById('productFormOverlay').classList.add('open');setTimeout(()=>document.getElementById('productName').focus(),80);}
+function saveProductForm(){
+ const name=document.getElementById('productName').value.trim();if(!name){alert('Enter a product name.');return;}
+ const previous=editing?products.find(p=>p.id===editing)||{}:{};
+ const category=document.getElementById('productCategory').value||'';
+ const selectedGame=document.getElementById('productGame').value||'';
+ const product={...previous,id:editing||('DGC-P-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)),name,game:selectedGame||categoryGame(category),category,cost:document.getElementById('productCost').value,price:document.getElementById('productPrice').value,updatedAt:new Date().toISOString()};
+ const duplicate=products.find(p=>String(p.name||'').toLowerCase()===name.toLowerCase()&&p.id!==editing);if(duplicate){alert('A product with this name already exists.');return;}
+ if(editing)products=products.map(p=>p.id===editing?product:p);else products.unshift(product);
+ persistProducts();document.getElementById('productFormOverlay').classList.remove('open');resetForm();
+}
+function activeFilters(){return {game:document.getElementById('gameFilter').value,category:document.getElementById('categoryFilter').value,query:document.getElementById('search').value.trim().toLowerCase()};}
+function filteredProductIndexes(){const f=activeFilters();return products.map((p,i)=>({p,i})).filter(({p})=>{
+ const text=[p.name,p.category,productGame(p)].join(' ').toLowerCase();
+ return (f.game==='all'||productGame(p)===f.game)&&(f.category==='all'||String(p.category||'')===f.category)&&(!f.query||text.includes(f.query));
+});}
+function rowCategoryOptions(selected){const vals=[...new Set([...categoryOptions(),...(selected?[selected]:[])])];return '<option value="">Select category</option>'+vals.map(c=>`<option value="${safe(c)}" ${c===selected?'selected':''}>${safe(c)}</option>`).join('');}
+function rowGameOptions(selected){const vals=[...new Set([...gameOptions(),...(selected?[selected]:[])])];return '<option value="">Auto-detect</option>'+vals.map(g=>`<option value="${safe(g)}" ${g===selected?'selected':''}>${safe(g)}</option>`).join('');}
+function renderProducts(){
+ const tbody=document.getElementById('productsTableBody'),empty=document.getElementById('productTableEmpty'),shown=filteredProductIndexes();
+ document.getElementById('count').textContent=products.length+' products';
+ document.body.classList.toggle('delete-mode',deleteMode);
+ if(!shown.length){tbody.innerHTML='';empty.style.display='block';empty.textContent=products.length?'No products match the selected filters.':'No products yet. Click Add Product to create one.';updateDeleteControls();return;}
+ empty.style.display='none';
+ tbody.innerHTML=shown.map(({p,i})=>{
+   const cost=Number(p.cost||0),price=Number(p.price||0),profit=price-cost,margin=price>0?profit/price*100:0;
+   return `<tr data-index="${i}">
+    <td class="bulk-col"><input class="bulk-check row-select" type="checkbox" data-index="${i}" ${selectedIds.has(String(p.id))?'checked':''} aria-label="Select ${safe(p.name)}"></td>
+    <td><input class="excel-cell name" data-field="name" data-index="${i}" value="${safe(p.name||'')}" aria-label="Product name"></td>
+    <td><select class="excel-cell select" data-field="game" data-index="${i}">${rowGameOptions(productGame(p))}</select></td>
+    <td><select class="excel-cell select" data-field="category" data-index="${i}">${rowCategoryOptions(p.category||'')}</select></td>
+    <td><input class="excel-cell number" type="number" min="0" step="0.01" data-field="cost" data-index="${i}" value="${safe(p.cost??'')}" aria-label="Cost"></td>
+    <td><input class="excel-cell number" type="number" min="0" step="0.01" data-field="price" data-index="${i}" value="${safe(p.price??'')}" aria-label="Selling price"></td>
+    <td class="excel-calc" data-calc="profit">${money(profit)}</td><td class="excel-calc" data-calc="margin">${margin.toFixed(1)}%</td>
+
+    <td><button type="button" class="row-edit" data-edit-index="${i}">Edit</button></td></tr>`;
+ }).join('');
+ updateDeleteControls();
+}
+function updateRowCalculation(tr){const c=Number(tr.querySelector('[data-field="cost"]')?.value||0),p=Number(tr.querySelector('[data-field="price"]')?.value||0),profit=p-c;tr.querySelector('[data-calc="profit"]').textContent=money(profit);tr.querySelector('[data-calc="margin"]').textContent=(p>0?profit/p*100:0).toFixed(1)+'%';}
+let tableAutoSaveTimer=null;
+function updateTableProductFromInput(el){
+ if(!el||!el.matches('[data-field]'))return;
+ const index=Number(el.dataset.index),p=products[index];if(!p)return;
+ p[el.dataset.field]=el.value;
+ if(el.dataset.field==='category'){
+  const gameField=document.querySelector(`#productsTableBody tr[data-index="${index}"] [data-field="game"]`);
+  if(!gameField?.value)p.game=categoryGame(el.value);
+ }
+ if(el.dataset.field==='game'&&!el.value)p.game=categoryGame(p.category);
+ p.updatedAt=new Date().toISOString();
+ const tr=el.closest('tr');if(tr)updateRowCalculation(tr);
+ const status=document.getElementById('syncStatus');if(status)status.textContent='Saving changes…';
+}
+function flushTableAutoSave(){
+ if(tableAutoSaveTimer){clearTimeout(tableAutoSaveTimer);tableAutoSaveTimer=null;}
+ persistProducts({render:false});
+ const status=document.getElementById('syncStatus');if(status)status.textContent='Auto-saved · '+timestampLabel(new Date().toISOString());
+ renderDashboard();renderPosterProducts(true);
+}
+function scheduleTableAutoSave(el){
+ updateTableProductFromInput(el);
+ if(tableAutoSaveTimer)clearTimeout(tableAutoSaveTimer);
+ tableAutoSaveTimer=setTimeout(flushTableAutoSave,350);
+}
+function handleTableEditChange(event){
+ const el=event.target;if(!el.matches('[data-field]'))return;
+ updateTableProductFromInput(el);
+ flushTableAutoSave();
+}
+
+function updateDeleteControls(){
+ document.getElementById('deleteSelectedBtn').hidden=!deleteMode;
+ document.getElementById('cancelDeleteBtn').hidden=!deleteMode;
+ document.getElementById('deleteMultipleBtn').textContent=deleteMode?'Delete Mode Active':'Delete Multiple';
+ document.getElementById('deleteMultipleBtn').classList.toggle('danger',deleteMode);
+ const count=selectedIds.size;document.getElementById('deleteSelectedBtn').textContent=`Delete Selected (${count})`;
+ const allVisible=filteredProductIndexes().map(x=>String(x.p.id));
+ const selectAll=document.getElementById('selectAllProducts');
+ if(selectAll){selectAll.checked=allVisible.length>0&&allVisible.every(id=>selectedIds.has(id));selectAll.indeterminate=allVisible.some(id=>selectedIds.has(id))&&!selectAll.checked;}
+}
+function toggleDeleteMode(){deleteMode=!deleteMode;selectedIds.clear();renderProducts();}
+function deleteSelectedProducts(){
+ const ids=[...selectedIds];if(!ids.length){alert('Select at least one product.');return;}
+ if(!confirm(`Delete ${ids.length} selected product(s)? This will remove them from connected receipt/product pages too.`))return;
+ products=products.filter(p=>!selectedIds.has(String(p.id)));selectedIds.clear();deleteMode=false;
+ if(editing&&!products.some(p=>p.id===editing))resetForm();persistProducts();
+}
+function renderPosterProducts(preserve=true){
+ const select=document.getElementById('posterProduct');if(!select)return;
+ const old=preserve?select.value:'';
+ select.innerHTML='<option value="">-- Choose a product --</option>'+products.map(p=>`<option value="${safe(p.id)}">${safe(p.name||'Unnamed')} (${money(p.price)})</option>`).join('');
+ if(old&&products.some(p=>String(p.id)===old))select.value=old;
+ updatePosterPreview();
+}
+function renderDashboard(){renderDashSales();renderDashInventory();}
+function renderDashSales(){
+ const orders=readJSON('dgcEstoreOrders',readJSON('dgcOrders',[]));const list=Array.isArray(orders)?orders:[];
+ let total=0,count=0,byProduct={};
+ list.forEach(o=>{const value=Number(o.total??o.amount??o.price??0);if(!Number.isFinite(value))return;total+=value;count++;const name=o.productName||o.product||o.order||o.item||'Other';byProduct[name]=(byProduct[name]||0)+1;});
+ document.getElementById('dashIncome').textContent=money(total);document.getElementById('dashSales').textContent=String(count);
+ document.getElementById('dashTop').textContent=Object.entries(byProduct).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+ const cost=products.reduce((a,p)=>a+Number(p.cost||0),0),sell=products.reduce((a,p)=>a+Number(p.price||0),0);
+ document.getElementById('dashMargin').textContent=sell?((sell-cost)/sell*100).toFixed(1)+'%':'0%';
+ document.getElementById('dashSalesDetails').textContent=list.length?'Sales records found: '+list.length:'No locally saved sales records found; sales totals will appear when the receipt/order page stores order data in this browser.';
+}
+function renderDashInventory(){
+ document.getElementById('invProducts').textContent=products.length;
+ document.getElementById('invTracked').textContent=products.filter(p=>p.stock!==undefined&&p.stock!=='').length;
+ document.getElementById('dashInventoryBody').innerHTML=products.map(p=>`<tr><td>${safe(p.name)}</td><td>${p.stock??'Unlimited'}</td><td>${p.unitsSold??0}</td><td>${p.stock===''||p.stock===undefined?'—':Math.max(0,Number(p.stock)-Number(p.unitsSold||0))}</td><td>${money(Number(p.cost||0)*Number(p.stock||0))}</td></tr>`).join('');
+}
+function openDashboard(){document.getElementById('dashboardOverlay').classList.add('open');renderDashboard();}
+function closeDashboard(){document.getElementById('dashboardOverlay').classList.remove('open');}
+document.querySelectorAll('.tabx').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.tabx').forEach(x=>x.classList.toggle('active',x===button));
+ document.querySelectorAll('.dashpanel').forEach(x=>x.classList.toggle('active',x.id==='dash-'+button.dataset.tab));
+ renderDashboard();
+}));
+
+function openPosterBuilder(){renderPosterProducts();document.getElementById('posterBuilderOverlay').classList.add('open');updatePosterPreview();}
+function closePosterBuilder(){document.getElementById('posterBuilderOverlay').classList.remove('open');}
+function selectedPosterProduct(){const id=document.getElementById('posterProduct').value;return products.find(p=>String(p.id)===String(id));}
+function updatePosterPreview(){
+ const p=selectedPosterProduct(),base=Number(p?.price||0),value=Math.max(0,Number(document.getElementById('posterDiscount').value||0));
+ const discount=document.getElementById('posterType').value==='percent'?base*value/100:value;
+ const actual=Math.min(base,discount),final=Math.max(0,base-actual);
+ document.getElementById('pvHeadline').textContent=document.getElementById('posterHeadline').value||'LIMITED TIME OFFER';
+ document.getElementById('pvName').textContent=p?.name||'Product Name';
+ document.getElementById('pvDesc').textContent=document.getElementById('posterDesc').value||'Get yours now!';
+ document.getElementById('pvOld').textContent=money(base);document.getElementById('pvNew').textContent=money(final);
+ document.getElementById('pvSave').textContent='SAVE '+money(actual);
+ document.getElementById('pvMember').textContent=document.getElementById('posterMember').value;
+ document.getElementById('pvCta').textContent=document.getElementById('posterCta').value;
+}
+async function generateDiscountPoster(){
+ const button=document.querySelector('#posterBuilderOverlay .actions .btn.primary');
+ if(!document.getElementById('posterProduct').value){alert('Please select a product.');return;}
+ updatePosterPreview();
+ if(!window.html2canvas){alert('Poster generator is not loaded. Check your internet connection and reload the page.');return;}
+ const source=document.getElementById('discountPosterCanvas'),originalLabel=button.textContent;
+ button.disabled=true;button.textContent='Generating PNG…';
+ try{
+  const logo=source.querySelector('.poster-brand-logo');
+  if(logo&&!logo.complete){await new Promise(resolve=>{const finish=()=>resolve();logo.addEventListener('load',finish,{once:true});logo.addEventListener('error',finish,{once:true});setTimeout(finish,12000);});}
+  if(!logo||!logo.naturalWidth||!logo.naturalHeight){throw new Error('The Imgur logo did not load. Check the image connection, then try again.');}
+  try{if(logo.decode)await logo.decode();}catch(e){throw new Error('The Imgur logo could not be decoded for export.');}
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  // Capture the exact visible preview (including the same undistorted, static Imgur image) without cloning or export-only layout changes.
+  const previewRect=source.getBoundingClientRect();
+  await (document.fonts?.ready||Promise.resolve());
+  // Export the same visible preview at 4x resolution. PNG is lossless; do not convert to JPEG or resize the result.
+  const canvas=await html2canvas(source,{scale:4,width:Math.round(previewRect.width),height:Math.round(previewRect.height),useCORS:true,allowTaint:false,backgroundColor:null,logging:false,scrollX:0,scrollY:0,imageTimeout:15000});
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create PNG.')),'image/png'));
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DGC-Discount-Poster.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(error){console.error('Poster export failed:',error);alert(error?.message==='The Imgur logo did not load. Check the image connection, then try again.'?'Hindi nag-load ang Imgur logo. I-check ang internet connection at subukan ulit.':'Hindi na-export ang poster. Pakisubukan ulit.');}
+ finally{button.disabled=false;button.textContent=originalLabel;}
+}
+
+function onSharedMessage(data){
+ if(!data||typeof data!=='object')return;
+ if(data.type==='DGC_PRODUCTS_UPDATE'&&Array.isArray(data.items)){
+  products=data.items;writeJSON(KEY,products);if(data.updatedAt)writeJSON(SYNC_KEY,data.updatedAt);refreshSyncStatus(data.updatedAt);populateFormOptions(document.getElementById('productGame').value,document.getElementById('productCategory').value);populateFilters();renderProducts();renderPosterProducts();renderDashboard();
+ }
+ if(data.type==='DGC_CATEGORIES_UPDATE'&&Array.isArray(data.items)){
+  writeJSON(CATEGORY_KEY,data.items);refreshReferenceData();populateFormOptions(document.getElementById('productGame').value,document.getElementById('productCategory').value);populateFilters();renderProducts();renderPosterProducts();
+ }
+ if((data.type==='DGC_GAMES_UPDATE'||data.type==='DGC_GAME_UPDATE')&&Array.isArray(data.items)){
+  writeJSON(GAME_KEY,data.items);refreshReferenceData();populateFormOptions(document.getElementById('productGame').value,document.getElementById('productCategory').value);populateFilters();renderProducts();
+ }
+}
+
+// Product form and the single, shared table.
+document.getElementById('saveBtn').addEventListener('click',saveProductForm);
+document.getElementById('clearBtn').addEventListener('click',resetForm);
+document.getElementById('openAddProductBtn').addEventListener('click',openProductForm);
+document.getElementById('cancelProductBtn').addEventListener('click',closeProductForm);
+
+document.getElementById('deleteMultipleBtn').addEventListener('click',toggleDeleteMode);
+document.getElementById('deleteSelectedBtn').addEventListener('click',deleteSelectedProducts);
+document.getElementById('cancelDeleteBtn').addEventListener('click',toggleDeleteMode);
+document.getElementById('gameFilter').addEventListener('change',renderProducts);
+document.getElementById('categoryFilter').addEventListener('change',renderProducts);
+document.getElementById('search').addEventListener('input',renderProducts);
+document.getElementById('productsTableBody').addEventListener('change',handleTableEditChange);
+document.getElementById('productsTableBody').addEventListener('input',event=>{if(event.target.matches('[data-field]'))scheduleTableAutoSave(event.target);});
+document.getElementById('productsTableBody').addEventListener('click',event=>{const button=event.target.closest('[data-edit-index]');if(button)editProduct(Number(button.dataset.editIndex));});
+document.getElementById('productsTableBody').addEventListener('change',event=>{
+ if(event.target.classList.contains('row-select')){const p=products[Number(event.target.dataset.index)];if(p){if(event.target.checked)selectedIds.add(String(p.id));else selectedIds.delete(String(p.id));updateDeleteControls();}}
+});
+document.getElementById('selectAllProducts').addEventListener('change',event=>{
+ filteredProductIndexes().forEach(({p})=>{if(event.target.checked)selectedIds.add(String(p.id));else selectedIds.delete(String(p.id));});renderProducts();
+});
+
+// Poster controls always update the live preview before exporting it.
+['posterProduct','posterType'].forEach(id=>document.getElementById(id).addEventListener('change',updatePosterPreview));
+['posterDiscount','posterDesc','posterHeadline','posterMember','posterCta'].forEach(id=>document.getElementById(id).addEventListener('input',updatePosterPreview));
+
+document.getElementById('backBtn').addEventListener('click',()=>history.back());
+document.getElementById('backBtn').addEventListener('contextmenu',e=>{e.preventDefault();history.go(-2);});
+let musicOn=false;document.getElementById('musicBtn').addEventListener('click',()=>{const audio=document.getElementById('coffeeAudio'),button=document.getElementById('musicBtn');if(musicOn){audio.pause();musicOn=false;button.classList.remove('playing');}else{audio.volume=.5;audio.play().then(()=>{musicOn=true;button.classList.add('playing');}).catch(()=>alert('Could not play coffee.mp3. Make sure it is beside this HTML file.'));}});
+
+window.addEventListener('pagehide',()=>{if(tableAutoSaveTimer)flushTableAutoSave();});
+window.addEventListener('blur',()=>{if(tableAutoSaveTimer)flushTableAutoSave();});
+window.addEventListener('storage',event=>{
+ if(event.key===KEY){const list=readJSON(KEY,[]);products=Array.isArray(list)?list:[];populateFormOptions(document.getElementById('productGame').value,document.getElementById('productCategory').value);populateFilters();renderProducts();renderPosterProducts();renderDashboard();refreshSyncStatus(readJSON(SYNC_KEY,''));}
+ if([CATEGORY_KEY,GAME_KEY,CATEGORY_FORM_KEY].includes(event.key)){refreshReferenceData();populateFormOptions(document.getElementById('productGame').value,document.getElementById('productCategory').value);populateFilters();renderProducts();renderPosterProducts();}
+ if(event.key===SYNC_KEY)refreshSyncStatus(readJSON(SYNC_KEY,''));
+ if(['dgcEstoreOrders','dgcOrders'].includes(event.key))renderDashSales();
+});
+window.addEventListener('message',event=>{if(event.origin===location.origin)onSharedMessage(event.data||{});});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDashboard();closePosterBuilder();closeProductForm();}});
+load();
+</script></body></html>
