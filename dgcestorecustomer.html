@@ -1,4 +1,6 @@
 
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{--pink:#ff4fa3;--pink2:#ff7bbf;--pale:#fff1f7;--line:#f2c9dc;--ink:#79304f;--muted:#a45d7c;--gold:#c59a35;--green:#188a57;--red:#b42318}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#fff7fb;color:var(--ink)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;background:url("adminbackground.png") center/cover fixed no-repeat;color:var(--ink)}
 body{padding:0 16px 40px}
 header{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;margin:0 -16px 18px;backdrop-filter:blur(18px);background:linear-gradient(270deg,#ff4fa3,#ff7bbf,#ffb3d9);background-size:400% 400%;animation:flow 12s ease infinite;box-shadow:0 6px 24px rgba(255,79,163,.35)}
 @keyframes flow{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
@@ -83,7 +85,7 @@ main{max-width:1250px;margin:auto}.page-head{display:flex;justify-content:space-
     </div>
   </div>
 
-  <div class="page-head"><div><h1><i class="fas fa-users"></i> Customer Directory</h1><p>Complete customer profiles shared with the DGC receipt generator. Double-click a customer to view details and edit.</p></div><span class="pill" id="count">0 customers</span></div>
+  <div class="page-head"><div><h1><i class="fas fa-users"></i> Customer Directory</h1><p>Complete customer profiles shared with the DGC receipt generator. Click a customer once to view details and edit.</p></div><span class="pill" id="count">0 customers</span></div>
 
   <section class="panel">
     <div class="toolbar">
@@ -213,7 +215,7 @@ function onSharedMessage(data){
   const incoming=data.items.map(clean).filter(Boolean);
   incoming.forEach(n=>{if(!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});
   // Keep profile records and update the receipt-generator name list.
-  customers=[...new Set(incoming)];store(NAME_KEY,customers);store(CUSTOMER_KEY,customerRecords);render();renderTopCustomers();
+  incoming.forEach(n=>{if(!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});customers=[...new Set(incoming)];store(NAME_KEY,customers);store(CUSTOMER_KEY,customerRecords);render();renderTopCustomers();
  }
  if(data.type==='DGC_CUSTOMER_RECORDS_UPDATE'&&Array.isArray(data.items)){
   customerRecords=data.items.map(normalizeRecord).filter(c=>c.name);customers=[...new Set(customerRecords.map(c=>c.name))];store(CUSTOMER_KEY,customerRecords);store(NAME_KEY,customers);render();renderTopCustomers();
@@ -235,7 +237,7 @@ function render(){
   const title=document.createElement('div');title.className='item-title';title.textContent=c.name;
   const meta=document.createElement('div');meta.className='item-meta';meta.textContent=[c.ign?'IGN: '+c.ign:'No IGN',c.gameId?'ID: '+c.gameId:'',c.orderCount?c.orderCount+' orders':''].filter(Boolean).join(' · ');
   main.append(title,meta);const arrow=document.createElement('i');arrow.className='fas fa-chevron-right item-chevron';
-  row.append(check,av,main,arrow);row.addEventListener('dblclick',()=>{if(!selectionMode)showDetails(c.id)});row.addEventListener('click',()=>{if(selectionMode){const next=!selectedIds.has(c.id);next?selectedIds.add(c.id):selectedIds.delete(c.id);check.checked=next;row.classList.toggle('selected',next);updateBulk()}});
+  row.append(check,av,main,arrow);row.addEventListener('click',()=>{if(selectionMode){const next=!selectedIds.has(c.id);next?selectedIds.add(c.id):selectedIds.delete(c.id);check.checked=next;row.classList.toggle('selected',next);updateBulk()}else{showDetails(c.id)}});
   list.append(row);
  });updateBulk();
 }
@@ -248,17 +250,51 @@ function deleteSelected(){
  customerRecords=customerRecords.filter(c=>!selectedIds.has(c.id));selectedIds.clear();selectionMode=false;
  persist();if(detailId&&ids.includes(detailId))closeOverlay('detailOverlay');
 }
+
+const ORDER_KEY='dgcEstoreReceiptOrders_v1';
+function readReceiptOrders(){
+ try{const value=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');return Array.isArray(value)?value:[]}
+ catch(e){return []}
+}
+function customerOrders(name){
+ const key=clean(name).toLowerCase();
+ return readReceiptOrders().filter(o=>clean(o.customer||o.fields?.f_cust).toLowerCase()===key)
+  .sort((a,b)=>new Date(b.createdAt||b.updatedAt||0)-new Date(a.createdAt||a.updatedAt||0));
+}
+function orderStatusLabel(status){
+ return ['Pending Order','Payment Confirmed','Processing','Completed'][Number(status)]||'Pending Order';
+}
 function showDetails(id){
  const c=customerRecords.find(x=>x.id===id);if(!c)return;detailId=id;
+ const orders=customerOrders(c.name);
+ const total=orders.reduce((sum,o)=>sum+Number(o.amount||0),0);
+ const completed=orders.filter(o=>Number(o.status)===3).length;
+ const spent=orders.length?total:Number(c.totalSpent||0);
+ const count=orders.length?orders.length:Number(c.orderCount||0);
  const rows=[
  ['Customer Name',c.name],['IGN',c.ign],['Game ID',c.gameId],['Server ID',c.serverId],
- ['First Purchase',c.firstPurchaseDate?new Date(c.firstPurchaseDate).toLocaleDateString('en-PH'):''],
- ['Birthday',c.birthday],['Total Spent',money(c.totalSpent)],['Orders',`${c.orderCount||0} (${c.completedCount||0} completed)`],
+ ['First Purchase',orders.length?new Date(orders[orders.length-1].createdAt||orders[orders.length-1].updatedAt||Date.now()).toLocaleDateString('en-PH'):(c.firstPurchaseDate?new Date(c.firstPurchaseDate).toLocaleDateString('en-PH'):'')],
+ ['Birthday',c.birthday],['Total Purchases',money(spent)],['Orders',`${count} (${orders.length?completed:Number(c.completedCount||0)} completed)`],
  ['Phone',c.contact?.phone],['Email',c.contact?.email],['GCash',c.contact?.gcash],
  ['Facebook',c.socials?.facebook],['Instagram',c.socials?.instagram],['Discord',c.socials?.discord],['Notes',c.notes]
  ];
  $('detailGrid').innerHTML=rows.map(([k,v])=>`<div class="detail"><label>${safe(k)}</label><strong>${safe(v||'—')}</strong></div>`).join('');
- $('detailHistory').innerHTML='<p class="muted">Order totals and customer statistics are read from the shared DGC customer record when available.</p>';
+ $('detailHistory').innerHTML=`
+  <div style="margin-top:18px">
+   <h4 style="color:var(--pink);font-size:14px;margin:0 0 10px"><i class="fas fa-bag-shopping"></i> Purchase Summary</h4>
+   <div class="detail-grid" style="margin-bottom:12px">
+    <div class="detail"><label>Total Purchase Amount</label><strong>${money(spent)}</strong></div>
+    <div class="detail"><label>Total Orders</label><strong>${count}</strong></div>
+   </div>
+   <h4 style="color:var(--pink);font-size:13px;margin:12px 0 8px">Purchase History</h4>
+   ${orders.length?orders.map(o=>`<div class="detail" style="margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+     <strong>${safe(o.product||o.fields?.f_order||'Purchase')}</strong><strong>${money(o.amount)}</strong>
+    </div>
+    <div class="item-meta">${safe(o.category||o.fields?.f_category||'')} · ${safe(orderStatusLabel(o.status))} · ${safe(o.createdAt?new Date(o.createdAt).toLocaleString('en-PH'):'Date unavailable')}</div>
+    <div class="item-meta">Receipt: ${safe(o.id||'—')}</div>
+   </div>`).join(''):'<div class="empty">No purchase records found for this customer yet.</div>'}
+  </div>`;
  $('editDetailBtn').onclick=()=>openEdit(id);$('detailOverlay').classList.add('active');
 }
 function openEdit(id=null){
@@ -280,7 +316,11 @@ function closeOverlay(id){$(id).classList.remove('active')}
 function toggleTop(){ $('topCustomerDropdown').classList.toggle('show') }
 function topCustomers(period=topPeriod){
  const now=new Date();
- return customerRecords.map(c=>({...c})).filter(c=>{
+ return customerRecords.map(c=>{
+  const orders=customerOrders(c.name);
+  if(!orders.length)return {...c};
+  return {...c,totalSpent:orders.reduce((sum,o)=>sum+Number(o.amount||0),0),orderCount:orders.length,completedCount:orders.filter(o=>Number(o.status)===3).length};
+ }).filter(c=>{
   if(period==='overall')return true;
   // If records include dated order aggregates from dgcreceipt, retain their available stats;
   // otherwise show the saved customer totals without fabricating a period split.
@@ -315,7 +355,7 @@ $('search').addEventListener('input',render);$('topCustomerBtn').addEventListene
 document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{topPeriod=b.dataset.period;renderTopCustomers()}));
 $('signatureUpload').addEventListener('change',e=>saveSignature(e.target.files[0]));$('removeSignatureBtn').addEventListener('click',()=>{localStorage.removeItem('dgc_certificate_signature');$('signaturePreview').removeAttribute('src');$('signaturePreview').style.display='none';$('certSignature').removeAttribute('src');$('certSignature').style.display='none'});
 $('downloadCertBtn').addEventListener('click',downloadCertificate);
-window.addEventListener('storage',e=>{if([NAME_KEY,CUSTOMER_KEY].includes(e.key))load()});
+window.addEventListener('storage',e=>{if([NAME_KEY,CUSTOMER_KEY,ORDER_KEY].includes(e.key)){load();if(detailId&&$('detailOverlay').classList.contains('active'))showDetails(detailId)}});
 window.addEventListener('message',e=>{if(e.origin===location.origin)onSharedMessage(e.data||{})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')['detailOverlay','editOverlay','certOverlay'].forEach(closeOverlay)});
 let musicOn=false;$('musicToggle').addEventListener('click',e=>{e.preventDefault();musicOn=!musicOn;if(musicOn){$('bgMusic').play().catch(()=>musicOn=false)}else $('bgMusic').pause()});
