@@ -1,1 +1,192 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DGC eStore — Wallet Management</title>
+<link rel="icon" href="adminfavicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--pink:#ff4fa3;--pink2:#ff7bbf;--pale:#fff1f7;--line:#f2c9dc;--ink:#79304f;--muted:#a45d7c;--gold:#c59a35;--gold2:#f4d46d;--teal:#0d5d65;--teal2:#147a85;--green:#188a57;--red:#b42318;--shadow:0 10px 30px #7c285015}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;background:url("adminbackground.png") center/cover fixed no-repeat;color:var(--ink)}body{padding:0 16px 42px}
+header{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 18px;margin:0 -16px 20px;background:linear-gradient(270deg,#ff4fa3,#ff7bbf,#ffb3d9);background-size:400% 400%;animation:flow 12s ease infinite;box-shadow:0 6px 24px #ff4fa359}
+@keyframes flow{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.header-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1}.header-left img{height:40px;width:auto}.motto{color:#fff;font-size:12px;font-weight:750;font-style:italic;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.header-icons{display:flex;align-items:center;gap:6px;flex-shrink:0}.header-icons a,.header-icons button{width:39px;height:39px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;text-decoration:none;transition:.25s;background:#ffffff20;border:1px solid #ffffff42;cursor:pointer;font-size:16px}.header-icons a:hover,.header-icons button:hover{background:#ffffff48;transform:translateY(-2px)}.header-icons a.active{background:#fff;color:var(--pink)}.music-btn.playing{background:#ffffff55;box-shadow:0 0 0 4px #ffffff25}
+main{max-width:1400px;margin:auto}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 18px}.page-head h1{margin:0;color:var(--pink);font-size:28px}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.55}.status-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:30px;background:#fff;border:1px solid var(--line);color:#a33a70;font-size:11px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat{background:#ffffffed;border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;min-width:0}.stat-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#fff0f7;color:var(--pink);font-size:18px;flex-shrink:0}.stat:nth-child(2) .stat-icon{background:#fff7dd;color:#a47b20}.stat:nth-child(3) .stat-icon{background:#e6f6f4;color:var(--teal)}.stat:nth-child(4) .stat-icon{background:#e8f6ec;color:var(--green)}.stat-label{font-size:10px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.65px}.stat-value{font-size:22px;font-weight:950;color:var(--pink);margin-top:3px;overflow-wrap:anywhere}
+.panel{background:#ffffffed;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}.panel-title{display:flex;align-items:center;gap:9px;color:var(--pink);font-size:17px;font-weight:950;margin:0 0 7px}.panel-title i{color:var(--gold)}.subtext{font-size:11px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:15px}.card{background:linear-gradient(145deg,#fffdf7,#fff7fb);border:1px solid #ecdba9;border-radius:17px;padding:16px;min-width:0}.card h3{font-size:14px;color:var(--teal);margin:0 0 12px;display:flex;align-items:center;gap:8px}.card h3 i{color:var(--gold)}.field{display:flex;flex-direction:column;gap:6px;margin:0 0 11px}.field label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#a46c84;font-weight:900}.field input,.field select{width:100%;border:1px solid #edcddd;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:12px;outline:none}.field input:focus,.field select:focus{border-color:var(--pink2);box-shadow:0 0 0 3px #ff7bbf22}.row-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #ebcddd;border-radius:10px;padding:10px 13px;background:#fff4f9;color:#ad3c78;font-size:11px;font-weight:900;cursor:pointer;transition:.2s;text-decoration:none}.btn:hover{transform:translateY(-1px);filter:brightness(.98)}.btn.primary{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border:0;box-shadow:0 5px 14px #ff4fa333}.btn.teal{background:linear-gradient(120deg,var(--teal2),var(--teal));color:#fff;border:0}.btn.gold{background:linear-gradient(120deg,#f3d46b,#c59a35);color:#624912;border:0}.btn.danger{background:#fff0f0;color:var(--red);border-color:#edc1c1}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:10px;line-height:1.5;color:#a2798e;margin-top:8px}
+.balance-hero{border-radius:15px;padding:16px;background:linear-gradient(135deg,#073f45,#0d5d65 68%,#147a85);border:2px solid var(--gold);color:#fff;box-shadow:0 9px 22px #073f4525}.balance-hero .eyebrow{font-size:10px;font-weight:900;letter-spacing:1px;color:#f6dfa2;text-transform:uppercase}.balance-hero .amount{font-size:31px;font-weight:950;margin:5px 0 12px;overflow-wrap:anywhere}.balance-hero .customer-name{font-size:13px;font-weight:850}.balance-hero .customer-meta{font-size:10px;color:#d9e9e8;margin-top:4px}.balance-hero .hero-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff2e;padding-top:10px;margin-top:11px;font-size:10px;color:#f3e7be}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit;font-size:12px;min-width:160px}.toolbar input{flex:1;max-width:380px}.table-wrap{overflow-x:auto;border:1px solid #f0dfc8;border-radius:13px;background:#fff}.data-table{width:100%;border-collapse:collapse;min-width:650px;font-size:11px}.data-table th{position:sticky;top:0;background:#fff7e5;color:#98722b;text-transform:uppercase;font-size:9px;letter-spacing:.55px;text-align:left;padding:12px 13px;white-space:nowrap}.data-table td{padding:11px 13px;border-top:1px solid #f4e8d2;color:#805e20;vertical-align:middle}.data-table tr:hover td{background:#fffafd}.customer-name{font-weight:900;color:#87365c}.cell-muted{display:block;font-size:9px;color:#ad7891;margin-top:3px}.amount-positive{color:var(--green)!important;font-weight:950;white-space:nowrap}.amount-negative{color:var(--red)!important;font-weight:950;white-space:nowrap}.tag{display:inline-flex;align-items:center;background:#fff1c7;color:#8a691d;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:950;white-space:nowrap}.tag.credit{background:#e8f6ec;color:#188a57}.tag.debit{background:#fff0f0;color:#b42318}.select-row{border:1px solid #ecdba9;background:#fffaf0;color:#8c6815;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:900;cursor:pointer}.empty{padding:24px;text-align:center;border:1px dashed #e9c7d9;border-radius:12px;background:#fffafd;color:#ad7891;font-size:12px}.summary-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:10px}.footer-note{font-size:10px;color:#a45d7c;text-align:center;margin:12px 0 0;line-height:1.6}
+.toast{position:fixed;right:18px;bottom:18px;z-index:3000;background:#073f45;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:12px 15px;box-shadow:0 10px 30px #073f4540;font-size:12px;font-weight:800;max-width:min(420px,calc(100vw - 36px));display:none}.toast.show{display:block;animation:toastIn .22s ease}@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:950px){.grid-main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){body{padding:0 9px 30px}.header-left img{height:34px}.motto{font-size:10px}.header-icons{gap:3px}.header-icons a,.header-icons button{width:34px;height:34px}.stats{gap:8px}.stat{padding:10px;gap:8px}.stat-icon{width:34px;height:34px;font-size:15px}.stat-value{font-size:17px}.panel{padding:12px}.row-fields{grid-template-columns:1fr}.page-head h1{font-size:23px}.balance-hero .amount{font-size:27px}}
+</style>
+</head>
+<body>
+<audio id="bgMusic" src="coffee.mp3" loop></audio>
+<header>
+ <div class="header-left"><img src="adminlogo.png" alt="DGC eStore Logo"><div class="motto" id="motto"></div></div>
+ <nav class="header-icons" aria-label="Main navigation">
+  <a href="juliesitemap.html" title="Site Map" aria-label="Site Map"><i class="fas fa-map"></i></a>
+  <a href="dgcestorecustomer.html" title="Customer Directory" aria-label="Customer Directory"><i class="fas fa-users"></i></a>
+  <a href="dgcestorerewards.html" title="Customer Rewards Center" aria-label="Customer Rewards Center"><i class="fas fa-gift"></i></a>
+  <a class="active" href="dgcestorewallet.html" title="DGC eStore Wallet" aria-label="DGC eStore Wallet"><i class="fas fa-wallet"></i></a>
+  <button id="musicToggle" class="music-btn" type="button" title="Toggle music" aria-label="Toggle music"><i class="fas fa-music"></i></button>
+ </nav>
+</header>
+<main>
+ <div class="page-head">
+  <div><h1><i class="fas fa-wallet"></i> DGC eStore Wallet</h1><p>Central wallet dashboard · balances and transaction records shared with Customer Rewards Center and Customer Directory.</p></div>
+  <span class="status-pill"><i class="fas fa-arrows-rotate"></i> Shared DGC Wallet Data</span>
+ </div>
+ <section class="stats" aria-label="Wallet overview">
+  <div class="stat"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div><div class="stat-label">Total Wallet Balances</div><div class="stat-value" id="statTotal">₱0.00</div></div></div>
+  <div class="stat"><div class="stat-icon"><i class="fas fa-users"></i></div><div><div class="stat-label">Wallet Accounts</div><div class="stat-value" id="statAccounts">0</div></div></div>
+  <div class="stat"><div class="stat-icon"><i class="fas fa-arrow-down"></i></div><div><div class="stat-label">Today's Credits</div><div class="stat-value" id="statCredits">₱0.00</div></div></div>
+  <div class="stat"><div class="stat-icon"><i class="fas fa-arrow-up"></i></div><div><div class="stat-label">Today's Deductions</div><div class="stat-value" id="statDebits">₱0.00</div></div></div>
+ </section>
+
+ <section class="panel">
+  <h2 class="panel-title"><i class="fas fa-coins"></i> Wallet Management</h2>
+  <p class="subtext">Pumili ng customer para makita ang balance at gumawa ng wallet credit o deduction. Lahat ng adjustment ay may automatic transaction ID at audit history.</p>
+  <div class="grid-main">
+   <div class="card">
+    <h3><i class="fas fa-pen-to-square"></i> Credit / Deduct Wallet</h3>
+    <div class="field"><label for="walletCustomer">Customer</label><select id="walletCustomer"><option value="">Loading customers...</option></select></div>
+    <div class="row-fields">
+     <div class="field"><label for="walletAmount">Amount (₱)</label><input id="walletAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="100.00"></div>
+     <div class="field"><label for="walletReason">Reason / Reference</label><input id="walletReason" maxlength="180" placeholder="Reward credit / wallet adjustment"></div>
+    </div>
+    <div class="actions">
+     <button class="btn primary" id="walletCreditBtn" type="button"><i class="fas fa-plus-circle"></i> Credit Wallet</button>
+     <button class="btn danger" id="walletDebitBtn" type="button"><i class="fas fa-minus-circle"></i> Deduct Wallet</button>
+    </div>
+    <p class="hint"><i class="fas fa-shield-halved"></i> The system checks the available balance before a deduction. Walang direct balance editing; lahat ng pagbabago ay kailangang may transaction record.</p>
+   </div>
+   <div class="card">
+    <h3><i class="fas fa-id-card"></i> Selected Customer Wallet</h3>
+    <div class="balance-hero">
+     <div class="eyebrow">Available Wallet Balance</div>
+     <div class="amount" id="selectedBalance">₱0.00</div>
+     <div class="customer-name" id="selectedCustomerName">No customer selected</div>
+     <div class="customer-meta" id="selectedCustomerMeta">Select a customer to view wallet details.</div>
+     <div class="hero-foot"><span><i class="fas fa-clock"></i> Last updated</span><strong id="selectedUpdated">—</strong></div>
+    </div>
+    <p class="summary-note"><i class="fas fa-circle-info"></i> This page uses the same wallet balance map and transaction ledger as <b>dgcestorerewards.html</b>. The customer profile reads the same balance from the shared wallet keys.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="toolbar">
+   <div><h2 class="panel-title" style="margin:0"><i class="fas fa-users"></i> Customer Wallet Balances</h2><p class="subtext" style="margin:5px 0 0">Select a customer from the list to load their wallet in the management panel.</p></div>
+   <input id="customerSearch" type="search" placeholder="Search customer name / IGN..." aria-label="Search customer wallets">
+  </div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Customer</th><th>Customer ID</th><th>Wallet Balance</th><th>Last Updated</th><th>Action</th></tr></thead><tbody id="walletBalanceRows"><tr><td colspan="5"><div class="empty">Loading customer wallet records...</div></td></tr></tbody></table></div>
+  <p class="summary-note"><i class="fas fa-circle-info"></i> Customers are loaded from the DGC shared customer records, customer-name list and saved receipt orders, matching the Rewards Center customer source.</p>
+ </section>
+
+ <section class="panel">
+  <div class="toolbar">
+   <div><h2 class="panel-title" style="margin:0"><i class="fas fa-receipt"></i> Wallet Transaction History</h2><p class="subtext" style="margin:5px 0 0">Latest records from the shared DGC wallet ledger.</p></div>
+   <input id="transactionSearch" type="search" placeholder="Search customer / reference / reason..." aria-label="Search wallet transactions">
+   <select id="transactionType" aria-label="Filter transaction type"><option value="all">All Transactions</option><option value="credit">Credits Only</option><option value="debit">Deductions Only</option></select>
+   <button class="btn teal" id="exportTransactionsBtn" type="button"><i class="fas fa-file-csv"></i> Export CSV</button>
+  </div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Date & Time</th><th>Customer</th><th>Transaction ID</th><th>Type</th><th>Reason / Reference</th><th>Amount</th><th>Balance After</th></tr></thead><tbody id="walletTransactionRows"><tr><td colspan="7"><div class="empty">No wallet transactions yet.</div></td></tr></tbody></table></div>
+  <p class="summary-note" id="transactionCount">0 transaction(s)</p>
+ </section>
+ <p class="footer-note"><i class="fas fa-lock"></i> DGC eStore Wallet · Shared browser storage with Rewards Center and Customer Directory. For cross-device synchronization, connect the shared wallet ledger to Firebase with authenticated, server-validated transactions.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+// Keep these keys and message types identical to dgcestorerewards.html.
+const CHANNEL_NAME='dgc-estore-sync';
+const CUSTOMER_KEY='dgc_customers_db', NAME_KEY='dgcEstoreCustomers', ORDER_KEY='dgcEstoreReceiptOrders_v1';
+const WALLET_KEY='dgcEstoreWallets_v1', WALLET_TX_KEY='dgcEstoreWalletTransactions_v1';
+const $=id=>document.getElementById(id);
+const clean=v=>(v??'').toString().trim();
+const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe=v=>(v??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch(e){return fallback}}
+function writeJSON(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}}
+let channel=null;
+try{if('BroadcastChannel'in window){channel=new BroadcastChannel(CHANNEL_NAME);channel.onmessage=e=>onSharedMessage(e.data||{})}}catch(e){}
+function send(type,payload={}){const message={type,...payload};try{channel?.postMessage(message)}catch(e){}try{if(window.opener&&!window.opener.closed)window.opener.postMessage(message,location.origin)}catch(e){}}
+function normalizeCustomer(x){const row=typeof x==='string'?{name:x}:(x&&typeof x==='object'?x:{});return{...row,id:row.id||'cust-'+Math.random().toString(36).slice(2),name:clean(row.name||row.customerName),rewards:Array.isArray(row.rewards)?row.rewards:[],quotaRecords:Array.isArray(row.quotaRecords)?row.quotaRecords:[],rewardPoints:Number(row.rewardPoints??row.points??0)||0,pointsHistory:Array.isArray(row.pointsHistory)?row.pointsHistory:[]}}
+function orderCustomerName(o){return clean(o?.enteredCustomerName||o?.customerName||o?.customer||o?.name||o?.fields?.f_cust||o?.fields?.customer||o?.fields?.['customer name'])}
+function loadCustomers(){
+ const raw=readJSON(CUSTOMER_KEY,[]);customers=Array.isArray(raw)?raw.map(normalizeCustomer).filter(c=>c.name):[];
+ const addName=name=>{const n=clean(name);if(!n)return;if(!customers.some(c=>clean(c.name).toLowerCase()===n.toLowerCase()))customers.push(normalizeCustomer(n));};
+ const names=readJSON(NAME_KEY,[]);if(Array.isArray(names))names.forEach(v=>addName(typeof v==='string'?v:(v?.name||v?.customerName)));
+ const orders=readJSON(ORDER_KEY,[]);if(Array.isArray(orders))orders.forEach(o=>addName(orderCustomerName(o)));
+}
+let customers=[],walletMap=readJSON(WALLET_KEY,{}),walletTransactions=readJSON(WALLET_TX_KEY,[]),busy=false;
+function getWalletBalance(c){const row=walletMap?.[c.id]??walletMap?.[c.name];return row===undefined?Number(c.walletBalance??c.wallet??0)||0:(typeof row==='number'?row:Number(row?.balance??row?.walletBalance??row?.amount??0)||0)}
+function getWalletUpdated(c){const row=walletMap?.[c.id]??walletMap?.[c.name];return row&&typeof row==='object'&&row.updatedAt?Number(row.updatedAt):0}
+function saveCustomers(){customers=customers.filter(c=>clean(c.name));if(!writeJSON(CUSTOMER_KEY,customers))return false;writeJSON(NAME_KEY,[...new Set(customers.map(c=>c.name))].sort((a,b)=>a.localeCompare(b)));send('DGC_CUSTOMER_RECORDS_UPDATE',{items:customers});send('DGC_REWARDS_UPDATE',{items:customers});return true}
+function saveWalletData(){const oldWallet=localStorage.getItem(WALLET_KEY),oldTransactions=localStorage.getItem(WALLET_TX_KEY);try{localStorage.setItem(WALLET_KEY,JSON.stringify(walletMap));localStorage.setItem(WALLET_TX_KEY,JSON.stringify(walletTransactions));}catch(e){try{oldWallet===null?localStorage.removeItem(WALLET_KEY):localStorage.setItem(WALLET_KEY,oldWallet);oldTransactions===null?localStorage.removeItem(WALLET_TX_KEY):localStorage.setItem(WALLET_TX_KEY,oldTransactions)}catch(rollbackError){}showToast('Hindi na-save ang wallet data. Check browser storage space.','error');return false}send('DGC_WALLET_UPDATE',{wallets:walletMap,transactions:walletTransactions});return true}
+function showToast(message,type='success'){const box=$('toast');box.textContent=message;box.style.background=type==='error'?'#8f1d35':'#073f45';box.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>box.classList.remove('show'),3200)}
+function customerById(id){return customers.find(c=>c.id===id)}
+function selectedCustomer(){return customerById($('walletCustomer').value)}
+function recordWalletTransaction(c,amount,type,reason){
+ const value=Math.round(Number(amount)*100)/100;if(!c||!Number.isFinite(value)||value<=0)throw new Error('Enter a valid wallet amount.');
+ const old=getWalletBalance(c);if(type==='debit'&&old<value)throw new Error('Insufficient wallet balance.');
+ if(!saveCustomers())throw new Error('Unable to save customer records. No wallet update was made.');
+ const next=Math.round((type==='credit'?old+value:old-value)*100)/100,now=Date.now();
+ const previousWalletMap=walletMap,previousTransactions=walletTransactions;
+ walletMap={...walletMap,[c.id]:{customerId:c.id,customerName:c.name,balance:next,updatedAt:now}};
+ walletTransactions=[{id:'wtx-'+now.toString(36)+'-'+Math.random().toString(36).slice(2,6),customerId:c.id,customerName:c.name,type,amount:value,balanceAfter:next,reason:clean(reason)||'Wallet adjustment',date:now},...walletTransactions].slice(0,1000);
+ if(!saveWalletData()){walletMap=previousWalletMap;walletTransactions=previousTransactions;throw new Error('Unable to save wallet transaction. Please check storage before retrying.');}
+ return next;
+}
+function refreshCustomerSelect(){const select=$('walletCustomer'),keep=select.value;select.innerHTML='<option value="">Select customer</option>'+customers.slice().sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).map(c=>`<option value="${safe(c.id)}">${safe(c.name)}</option>`).join('');if(customers.some(c=>c.id===keep))select.value=keep;else select.value='';}
+function renderSelectedWallet(){const c=selectedCustomer();$('selectedBalance').textContent=c?money(getWalletBalance(c)):'₱0.00';$('selectedCustomerName').textContent=c?c.name:'No customer selected';$('selectedCustomerMeta').textContent=c?[c.ign&&c.ign!==c.name?'IGN: '+c.ign:'',c.gameId?'Game ID: '+c.gameId:''].filter(Boolean).join(' · ')||'DGC eStore customer wallet':'Select a customer to view wallet details.';$('selectedUpdated').textContent=c&&getWalletUpdated(c)?new Date(getWalletUpdated(c)).toLocaleString('en-PH'):'No update recorded';}
+function renderCustomers(){
+ const q=clean($('customerSearch').value).toLowerCase(),rows=customers.filter(c=>[c.name,c.ign,c.id,c.gameId].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+ $('walletBalanceRows').innerHTML=rows.length?rows.map(c=>{const updated=getWalletUpdated(c),selected=$('walletCustomer').value===c.id;return `<tr><td><span class="customer-name">${safe(c.name)}</span>${c.ign&&c.ign!==c.name?`<small class="cell-muted">IGN: ${safe(c.ign)}</small>`:''}</td><td>${safe(c.id)}</td><td><strong>${money(getWalletBalance(c))}</strong></td><td>${updated?new Date(updated).toLocaleString('en-PH'):'—'}</td><td><button class="select-row" type="button" data-select-customer="${safe(c.id)}">${selected?'Selected':'Select Wallet'}</button></td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty"><i class="fas fa-users"></i><br>No matching customer wallet records.</div></td></tr>';
+}
+function renderTransactions(){
+ const q=clean($('transactionSearch').value).toLowerCase(),type=$('transactionType').value;
+ const rows=walletTransactions.slice().sort((a,b)=>(Number(b.date)||0)-(Number(a.date)||0)).filter(x=>{
+  const name=x.customerName||customerById(x.customerId)?.name||'';
+  const matches=[name,x.id,x.reason,x.type,x.customerId].join(' ').toLowerCase().includes(q);
+  return matches&&(type==='all'||String(x.type).toLowerCase()===type);
+ });
+ $('walletTransactionRows').innerHTML=rows.length?rows.slice(0,500).map(x=>{const credit=String(x.type).toLowerCase()==='credit',name=x.customerName||customerById(x.customerId)?.name||'Unknown customer';return `<tr><td>${x.date?new Date(x.date).toLocaleString('en-PH'):'—'}</td><td><span class="customer-name">${safe(name)}</span></td><td>${safe(x.id||'—')}</td><td><span class="tag ${credit?'credit':'debit'}">${credit?'CREDIT':'DEBIT'}</span></td><td>${safe(x.reason||'Wallet adjustment')}</td><td class="${credit?'amount-positive':'amount-negative'}">${credit?'+':'−'}${money(x.amount)}</td><td>${money(x.balanceAfter)}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty"><i class="fas fa-receipt"></i><br>No matching wallet transactions.</div></td></tr>';
+ $('transactionCount').textContent=rows.length.toLocaleString('en-PH')+' transaction(s)'+(rows.length>500?' · showing latest 500':'');
+}
+function renderStats(){
+ const total=customers.reduce((s,c)=>s+getWalletBalance(c),0),accounts=customers.filter(c=>getWalletBalance(c)!==0).length;
+ const start=new Date();start.setHours(0,0,0,0);const today=walletTransactions.filter(x=>Number(x.date)>=start.getTime());
+ const credits=today.filter(x=>String(x.type).toLowerCase()==='credit').reduce((s,x)=>s+Number(x.amount||0),0),debits=today.filter(x=>String(x.type).toLowerCase()==='debit').reduce((s,x)=>s+Number(x.amount||0),0);
+ $('statTotal').textContent=money(total);$('statAccounts').textContent=accounts.toLocaleString('en-PH');$('statCredits').textContent=money(credits);$('statDebits').textContent=money(debits);
+}
+function renderAll(){refreshCustomerSelect();renderSelectedWallet();renderCustomers();renderTransactions();renderStats()}
+function handleWalletAction(type){if(busy)return;const c=selectedCustomer();if(!c){showToast('Select a customer first.','error');return}const amount=Number($('walletAmount').value),reason=$('walletReason').value;if(!Number.isFinite(amount)||amount<=0){showToast('Enter a valid wallet amount.','error');$('walletAmount').focus();return}if(type==='debit'&&!confirm(`Deduct ${money(amount)} from ${c.name}'s wallet?`))return;busy=true;$('walletCreditBtn').disabled=$('walletDebitBtn').disabled=true;try{const next=recordWalletTransaction(c,amount,type,reason);$('walletAmount').value='';$('walletReason').value='';renderAll();showToast(`${type==='credit'?'Credited':'Deducted'} ${money(amount)}. New balance: ${money(next)}.`)}catch(e){showToast(e.message||'Wallet transaction failed.','error')}finally{busy=false;$('walletCreditBtn').disabled=$('walletDebitBtn').disabled=false}}
+function onSharedMessage(data){
+ if(data.type==='DGC_CUSTOMER_RECORDS_UPDATE'&&Array.isArray(data.items)){customers=data.items.map(normalizeCustomer).filter(c=>c.name);renderAll()}
+ else if(data.type==='DGC_CUSTOMERS_UPDATE'||data.type==='DGC_REWARDS_UPDATE'){loadCustomers();renderAll()}
+ else if(data.type==='DGC_WALLET_UPDATE'){walletMap=readJSON(WALLET_KEY,{});walletTransactions=readJSON(WALLET_TX_KEY,[]);renderAll()}
+}
+function exportTransactions(){
+ const head=['Date','Customer','Customer ID','Transaction ID','Type','Reason / Reference','Amount','Balance After'];
+ const rows=walletTransactions.slice().sort((a,b)=>(Number(b.date)||0)-(Number(a.date)||0)).map(x=>[x.date?new Date(x.date).toISOString():'',x.customerName||customerById(x.customerId)?.name||'',x.customerId||'',x.id||'',x.type||'',x.reason||'',Number(x.amount||0).toFixed(2),Number(x.balanceAfter||0).toFixed(2)]);
+ const csv=[head,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DGC-eStore-Wallet-Transactions-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('Wallet transactions exported.');
+}
+$('walletCustomer').addEventListener('change',renderSelectedWallet);$('walletCreditBtn').addEventListener('click',()=>handleWalletAction('credit'));$('walletDebitBtn').addEventListener('click',()=>handleWalletAction('debit'));
+$('customerSearch').addEventListener('input',renderCustomers);$('transactionSearch').addEventListener('input',renderTransactions);$('transactionType').addEventListener('change',renderTransactions);$('exportTransactionsBtn').addEventListener('click',exportTransactions);
+$('walletBalanceRows').addEventListener('click',e=>{const button=e.target.closest('[data-select-customer]');if(!button)return;$('walletCustomer').value=button.dataset.selectCustomer;renderSelectedWallet();renderCustomers();$('walletAmount').focus()});
+window.addEventListener('storage',e=>{if([CUSTOMER_KEY,NAME_KEY,ORDER_KEY].includes(e.key)){loadCustomers();renderAll()}if(e.key===WALLET_KEY)walletMap=readJSON(WALLET_KEY,{});if(e.key===WALLET_TX_KEY)walletTransactions=readJSON(WALLET_TX_KEY,[]);if([WALLET_KEY,WALLET_TX_KEY].includes(e.key))renderAll()});
+window.addEventListener('message',e=>{if(e.origin===location.origin)onSharedMessage(e.data||{})});
+let musicOn=false;$('musicToggle').addEventListener('click',e=>{e.preventDefault();musicOn=!musicOn;if(musicOn){$('bgMusic').play().then(()=>$('musicToggle').classList.add('playing')).catch(()=>{musicOn=false;showToast('Background music could not be played.','error')})}else{$('bgMusic').pause();$('musicToggle').classList.remove('playing')}});
+(()=>{const mottos=[['fas fa-bolt','I know you can do it Julie, You will be Successful'],['fas fa-crown','You are a beautiful QUEEN JULIE'],['fas fa-money-bill','You will become rich Julie'],['fas fa-heart','I Love you Julie']];const m=mottos[Math.floor(Math.random()*mottos.length)];$('motto').innerHTML=`<i class="${m[0]}"></i>${m[1]}`})();
+loadCustomers();renderAll();
+</script>
+</body>
+</html>
+
