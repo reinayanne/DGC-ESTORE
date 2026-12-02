@@ -197,10 +197,22 @@ function load(){
  customerRecords=Array.isArray(raw)?raw.map(normalizeRecord).filter(x=>x.name):[];
  let names=readJSON(NAME_KEY,null);
  if(!Array.isArray(names)){for(const k of ALT){const a=readJSON(k,null);if(Array.isArray(a)){names=a;break}}}
- if(Array.isArray(names))names.forEach(v=>{const n=clean(typeof v==='string'?v:v?.name||v?.customerName);if(n&&!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});
+ if(Array.isArray(names))names.forEach(v=>{const n=clean(typeof v==='string'?v:v?.name||v?.customerName);if(n)addCustomerFromOrderName(n)});
+ // IMPORTANT: Order Management is the source of truth for customers too.
+ // Include every distinct customer appearing in any saved receipt order,
+ // even if the name was never manually added to the Customer page/list.
+ readReceiptOrders().forEach(order=>{
+  const n=orderCustomerName(order);
+  if(n)addCustomerFromOrderName(n);
+ });
  customerRecords.forEach(c=>{if(!c.ign)c.ign=''});
  customers=[...new Set(customerRecords.map(c=>c.name).filter(Boolean))];
  render();renderTopCustomers();
+}
+function addCustomerFromOrderName(name){
+ const n=clean(name);if(!n)return;
+ const existing=customerRecords.find(c=>clean(c.name).toLowerCase()===n.toLowerCase());
+ if(!existing)customerRecords.push(normalizeRecord(n));
 }
 function persist(){
  customerRecords=customerRecords.filter(c=>clean(c.name));
@@ -213,9 +225,9 @@ function persist(){
 function onSharedMessage(data){
  if(data.type==='DGC_CUSTOMERS_UPDATE'&&Array.isArray(data.items)){
   const incoming=data.items.map(clean).filter(Boolean);
-  incoming.forEach(n=>{if(!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});
+  incoming.forEach(addCustomerFromOrderName);
   // Keep profile records and update the receipt-generator name list.
-  incoming.forEach(n=>{if(!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});customers=[...new Set(incoming)];store(NAME_KEY,customers);store(CUSTOMER_KEY,customerRecords);render();renderTopCustomers();
+  customers=[...new Set([...customerRecords.map(c=>c.name),...incoming])];store(NAME_KEY,customers);store(CUSTOMER_KEY,customerRecords);render();renderTopCustomers();
  }
  if(data.type==='DGC_CUSTOMER_RECORDS_UPDATE'&&Array.isArray(data.items)){
   customerRecords=data.items.map(normalizeRecord).filter(c=>c.name);customers=[...new Set(customerRecords.map(c=>c.name))];store(CUSTOMER_KEY,customerRecords);store(NAME_KEY,customers);render();renderTopCustomers();
@@ -256,10 +268,21 @@ function readReceiptOrders(){
  try{const value=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');return Array.isArray(value)?value:[]}
  catch(e){return []}
 }
+function orderCustomerName(order){
+ const fields=order?.fields||{};
+ return clean(order?.customer||order?.customerName||order?.name||fields.f_cust||fields.customer||fields['customer name']);
+}
+function orderAmount(order){
+ const direct=Number(order?.amount);
+ if(Number.isFinite(direct)&&direct>0)return direct;
+ const raw=String(order?.fields?.f_price??order?.price??'').replace(/[^0-9.]/g,'');
+ const parsed=Number(raw);
+ return Number.isFinite(parsed)?parsed:0;
+}
 function customerOrders(name){
  const key=clean(name).toLowerCase();
- return readReceiptOrders().filter(o=>clean(o.customer||o.fields?.f_cust).toLowerCase()===key)
-  .sort((a,b)=>new Date(b.createdAt||b.updatedAt||0)-new Date(a.createdAt||a.updatedAt||0));
+ return readReceiptOrders().filter(o=>orderCustomerName(o).toLowerCase()===key)
+  .sort((a,b)=>new Date(b.createdAt||b.updatedAt||b.date||0)-new Date(a.createdAt||a.updatedAt||a.date||0));
 }
 function orderStatusLabel(status){
  return ['Pending Order','Payment Confirmed','Processing','Completed'][Number(status)]||'Pending Order';
@@ -267,7 +290,7 @@ function orderStatusLabel(status){
 function showDetails(id){
  const c=customerRecords.find(x=>x.id===id);if(!c)return;detailId=id;
  const orders=customerOrders(c.name);
- const total=orders.reduce((sum,o)=>sum+Number(o.amount||0),0);
+ const total=orders.reduce((sum,o)=>sum+orderAmount(o),0);
  const completed=orders.filter(o=>Number(o.status)===3).length;
  const spent=orders.length?total:Number(c.totalSpent||0);
  const count=orders.length?orders.length:Number(c.orderCount||0);
@@ -289,9 +312,9 @@ function showDetails(id){
    <h4 style="color:var(--pink);font-size:13px;margin:12px 0 8px">Purchase History</h4>
    ${orders.length?orders.map(o=>`<div class="detail" style="margin-bottom:8px">
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-     <strong>${safe(o.product||o.fields?.f_order||'Purchase')}</strong><strong>${money(o.amount)}</strong>
+     <strong>${safe(o.product||o.fields?.f_order||'Purchase')}</strong><strong>${money(orderAmount(o))}</strong>
     </div>
-    <div class="item-meta">${safe(o.category||o.fields?.f_category||'')} · ${safe(orderStatusLabel(o.status))} · ${safe(o.createdAt?new Date(o.createdAt).toLocaleString('en-PH'):'Date unavailable')}</div>
+    <div class="item-meta">${safe(o.category||o.fields?.f_category||'')} · ${safe(orderStatusLabel(o.status))} · ${safe((o.createdAt||o.updatedAt||o.date)?new Date(o.createdAt||o.updatedAt||o.date).toLocaleString('en-PH'):'Date unavailable')}</div>
     <div class="item-meta">Receipt: ${safe(o.id||'—')}</div>
    </div>`).join(''):'<div class="empty">No purchase records found for this customer yet.</div>'}
   </div>`;
@@ -319,7 +342,7 @@ function topCustomers(period=topPeriod){
  return customerRecords.map(c=>{
   const orders=customerOrders(c.name);
   if(!orders.length)return {...c};
-  return {...c,totalSpent:orders.reduce((sum,o)=>sum+Number(o.amount||0),0),orderCount:orders.length,completedCount:orders.filter(o=>Number(o.status)===3).length};
+  return {...c,totalSpent:orders.reduce((sum,o)=>sum+orderAmount(o),0),orderCount:orders.length,completedCount:orders.filter(o=>Number(o.status)===3).length};
  }).filter(c=>{
   if(period==='overall')return true;
   // If records include dated order aggregates from dgcreceipt, retain their available stats;
