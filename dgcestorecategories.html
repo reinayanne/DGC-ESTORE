@@ -1,1 +1,795 @@
 
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DGC eStore — Categories</title>
+<link rel="icon" href="adminfavicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--pink:#d63384;--pink2:#ef70ad;--pale:#fff1f7;--line:#f2c9dc;--ink:#79304f;--muted:#a45d7c;--gold:#c59a35;--green:#188a57;--red:#b42318}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:url("adminbackground.png") center/cover fixed no-repeat;color:var(--ink);overflow-x:hidden}
+body{padding:0 16px 40px}
+
+/* Matching DGC Receipt Generator header */
+.topbar{
+  position:sticky;top:0;z-index:1000;width:100vw;
+  margin:0 0 22px calc(50% - 50vw);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:14px 18px;backdrop-filter:blur(18px);
+  background:linear-gradient(270deg,#ff4fa3,#ff7bbf,#ffb3d9);
+  background-size:400% 400%;animation:flow 12s ease infinite;
+  box-shadow:0 6px 24px rgba(255,79,163,.35);color:#fff;
+}
+@keyframes flow{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.topbar-inner{width:100%;max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.header-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.header-left img{height:40px;max-height:40px;width:auto}
+.motto{font-size:14px;font-weight:600;font-style:italic;letter-spacing:.4px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.motto i{opacity:.95;font-size:14px;flex-shrink:0}
+.header-icons{display:flex;align-items:center;gap:6px;flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
+.header-icons::-webkit-scrollbar{display:none}
+.header-icons a{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;transition:.3s;flex-shrink:0;cursor:pointer;text-decoration:none}
+.header-icons i{font-size:16px}
+.header-icons a:hover{box-shadow:0 0 14px rgba(255,79,163,.8);background:rgba(255,255,255,.12)}
+main{max-width:1120px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:10px 0 18px}
+.page-head h1{margin:0;color:var(--pink);font-size:27px}
+.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+
+.game-selector{margin:0 0 18px}
+.game-selector h2{margin:0 0 11px;color:var(--pink);font-size:15px;letter-spacing:.04em}
+.game-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.game-card{--game-color:var(--pink);position:relative;display:flex;align-items:center;gap:10px;min-height:68px;padding:12px;border:1px solid color-mix(in srgb,var(--game-color) 28%,white);border-radius:14px;background:linear-gradient(135deg,#fff,#fff8fc);color:var(--ink);text-align:left;cursor:pointer;transition:.18s ease}
+.game-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #7c285018;border-color:var(--game-color)}
+.game-card.active{border-color:var(--game-color);background:linear-gradient(135deg,color-mix(in srgb,var(--game-color) 13%,white),#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--game-color) 18%,transparent)}
+.game-card-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--game-color) 12%,white);color:var(--game-color);font-size:18px}
+.game-card-title{font-size:12px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.game-card-count{display:block;margin-top:4px;font-size:10px;font-weight:700;color:var(--muted)}
+.game-card:focus-visible{outline:3px solid #ef70ad66;outline-offset:2px}
+.game-card[draggable="true"]{cursor:grab}.game-card.dragging{opacity:.42}.game-card.drag-over{outline:2px dashed var(--game-color);outline-offset:3px}
+.game-card-tools{display:flex;gap:5px;margin-left:auto;align-self:flex-start}.game-card-tools[hidden],.game-manage-bar[hidden]{display:none!important}.game-card-check{width:17px;height:17px;accent-color:var(--pink);flex:0 0 auto}.game-card-picture{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:11px;border:1px solid #f1d9e5}.game-manage-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fffafd}.game-manage-bar .muted{margin:0}.game-card.selected-for-delete{outline:2px solid var(--pink);outline-offset:2px}.game-card-tool{border:0;background:transparent;color:var(--muted);padding:3px 5px;border-radius:6px;cursor:pointer;font-size:11px}.game-card-tool:hover{background:#fce7f3;color:var(--pink)}
+.game-manager-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.game-editor{margin:0 0 16px}.game-editor[hidden]{display:none!important}.game-keywords-hint{font-size:11px;color:var(--muted);margin-top:5px}
+@media(max-width:480px){.game-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.game-card{padding:10px;min-height:62px}}
+
+.layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.layout.form-open{grid-template-columns:minmax(280px,390px) 1fr}
+#addCategoryPanel[hidden],.list-toolbar[hidden]{display:none!important}
+.item{cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.item:hover{border-color:#e8a7c6;box-shadow:0 5px 16px #7c285016;transform:translateY(-1px)}
+.item:focus-visible{outline:3px solid #ef70ad66;outline-offset:2px}
+.item-main{flex:1}
+@media(max-width:760px){.layout.form-open{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 25px #7c28500c}
+.panel h2{margin:0 0 14px;color:var(--pink);font-size:15px;letter-spacing:.04em}
+.field{margin:12px 0}
+.field label{display:block;font-size:12px;font-weight:800;color:#a23a70;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink2);box-shadow:0 0 0 3px #ef70ad20}
+.field input[type=color]{height:44px;padding:5px;cursor:pointer}
+.field input[type=file]{padding:9px;background:#fffafd;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:var(--pale);color:var(--pink);font-weight:850;font-size:12px;cursor:pointer}
+.btn.primary{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border:0}
+.btn.danger{background:#fff0f0;color:var(--red);border-color:#f2c4c4}
+.btn:hover{filter:brightness(.98);transform:translateY(-1px)}
+.muted{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{max-width:300px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.items{display:grid;gap:9px}
+.item{border:1px solid #f1d9e5;border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#fffafd,#fff);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.item:hover{border-color:#e8a7c6;box-shadow:0 5px 16px #7c285016;transform:translateY(-1px)}
+.item:focus-visible{outline:3px solid #ef70ad66;outline-offset:2px}
+.item-main{min-width:0;display:flex;align-items:center;gap:11px}
+.category-check{width:18px;height:18px;flex:0 0 18px;accent-color:var(--pink);cursor:pointer}
+.list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:#fffafd}
+.list-toolbar-left,.list-toolbar-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.check-label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer}
+.check-label input{width:16px;height:16px;margin:0;accent-color:var(--pink);cursor:pointer}
+#selectedCount{font-size:11px;color:var(--muted);font-weight:750}
+#deleteSelectedBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@media(max-width:760px){.list-toolbar{align-items:flex-start}.list-toolbar-right{width:100%;justify-content:flex-end}}
+.item-visual{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;overflow:hidden;border:1px solid #f1d9e5;background:#fff1f7;font-size:18px}
+.item-visual img{width:100%;height:100%;object-fit:cover}
+.item-title{font-weight:850;color:#87365c;overflow-wrap:anywhere}
+.item-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.item-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.item-actions .btn{padding:7px 9px;font-size:10px}
+.empty{border:1px dashed var(--line);padding:28px;text-align:center;border-radius:13px;color:#ad7891;font-size:13px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff1f7;color:#b22d70;font-size:10px;font-weight:850}
+.notice{padding:11px 13px;border-radius:11px;background:#fff8e7;border:1px solid #f1dfad;color:#85651d;font-size:12px;line-height:1.5;margin-bottom:15px}
+.design-grid{display:grid;grid-template-columns:1fr 100px;gap:10px;align-items:end}
+.picture-preview{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border:1px dashed var(--line);border-radius:11px;background:#fffafd}
+.picture-preview img{width:42px;height:42px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.picture-preview i{width:42px;height:42px;display:grid;place-items:center;border-radius:9px;font-size:18px;background:#fff1f7}
+.picture-preview span{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.live-state{display:inline-flex;align-items:center;gap:6px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#188a57;box-shadow:0 0 0 3px #188a571c}
+@media(max-width:760px){.layout.form-open{grid-template-columns:1fr}.topbar{padding:12px 14px}.topbar-inner{gap:8px}.header-left img{height:36px;max-height:36px}.motto{font-size:12px}.page-head h1{font-size:23px}.item{align-items:flex-start;flex-direction:column}.item-actions{justify-content:flex-start}.item-actions .btn{font-size:11px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-left">
+      <img src="adminlogo.png" alt="DGC eStore Logo">
+      <div class="motto" id="motto"></div>
+    </div>
+    <div class="header-icons">
+      <a href="juliesitemap.html" aria-label="Open sitemap" title="Sitemap"><i class="fas fa-map"></i></a>
+      <a href="#" id="musicToggle" role="button" aria-label="Toggle background music" title="Toggle music"><i class="fas fa-music"></i></a>
+    </div>
+  </div>
+</header>
+<audio id="bgMusic" src="coffee.mp3" loop preload="none"></audio>
+<main>
+  <div class="page-head">
+    <div><h1>Category Manager</h1><p>Edit categories, customer forms, and the visual identity for each category.</p></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="pill live-state"><span class="live-dot"></span><span id="syncState">Live sync enabled</span></span>
+      <span class="pill" id="count">0 categories</span>
+    </div>
+  </div>
+  <div class="notice">Changes to categories, game cards, forms, icons, colors, keywords, and pictures are saved locally and synchronized across open pages. Cloud sync also includes game settings through the DGC Firebase project when database access is allowed.</div>
+  <div class="layout" id="categoryLayout">
+    <section class="panel" id="addCategoryPanel" hidden>
+      <h2 id="formTitle">Add Category</h2>
+      <div class="field"><label for="categoryName">Category Name *</label><input id="categoryName" placeholder="e.g. Mobile Legends" maxlength="70"></div>
+      <div class="field">
+        <label for="categoryIcon">Font Awesome Icon Class</label>
+        <input id="categoryIcon" value="fas fa-tag" placeholder="e.g. fas fa-gamepad" maxlength="100">
+        <p class="muted">Use a Font Awesome class such as <b>fas fa-gamepad</b>, <b>fas fa-gem</b>, or <b>fab fa-steam</b>.</p>
+      </div>
+      <div class="design-grid">
+        <div class="field"><label for="categoryColor">Category Color</label><input id="categoryColor" type="color" value="#d63384"></div>
+        <div class="field"><label>Preview</label><div id="designPreview" class="picture-preview"><i class="fas fa-tag"></i><span>Category style preview</span></div></div>
+      </div>
+      <div class="field">
+        <label for="categoryImage">Optional Category Picture</label>
+        <input id="categoryImage" type="file" accept="image/*">
+        <div class="picture-preview" id="imagePreview" style="margin-top:8px"><i class="fas fa-image"></i><span>No picture selected. The icon will be used in Order Management.</span></div>
+        <div class="actions" style="margin-top:8px"><button class="btn danger" id="removeImageBtn" type="button">Remove Picture</button></div>
+        <p class="muted">The picture is resized before saving so it can sync with the category. It appears beside the category name in Order Management.</p>
+      </div>
+      <div class="field"><label for="categoryForm">Customer Form Template *</label><textarea id="categoryForm" rows="15" spellcheck="false" placeholder="Enter the exact form customers will copy and fill out..."></textarea></div>
+      <div class="actions"><button class="btn primary" id="saveBtn">Save Category &amp; Form</button><button class="btn" id="clearBtn" type="button">Clear</button></div>
+      <p class="muted">Each category has its own saved customer form. Edit the labels, order, and fields for this category only. Use <b>{{CATEGORY}}</b> wherever you want the selected category name to appear. Keep labels such as Order, Price, IGN, User ID, Server, Discount, Admin Note, and Voucher when you want the receipt parser to recognize those values automatically.</p>
+    </section>
+    <section class="panel game-selector" aria-label="Choose a game">
+      <div class="toolbar"><h2 style="margin:0">Choose a Game</h2><button class="btn" id="manageGamesBtn" type="button"><i class="fas fa-sliders"></i> Manage Games</button></div>
+      <div class="game-cards" id="gameCards"></div>
+      <div class="game-manage-bar" id="gameManageBar" hidden><span class="muted" id="gameSelectedCount">Manage mode is on.</span><button class="btn primary" id="addGameBtn" type="button"><i class="fas fa-plus"></i> Add Game</button><button class="btn danger" id="deleteSelectedGamesBtn" type="button" disabled><i class="fas fa-trash"></i> Delete Selected</button><button class="btn" id="exitGameManageBtn" type="button">Done</button></div>
+    </section>
+    <section class="panel game-editor" id="gameEditor" hidden>
+      <h2 id="gameEditorTitle">Add Game</h2>
+      <div class="field"><label for="gameName">Game Name *</label><input id="gameName" maxlength="70" placeholder="e.g. Mobile Legends"></div>
+      <div class="field"><label for="gameIcon">Font Awesome Icon Class</label><input id="gameIcon" maxlength="100" value="fas fa-gamepad" placeholder="e.g. fas fa-gamepad"></div>
+      <div class="field"><label for="gameColor">Game Color</label><input id="gameColor" type="color" value="#d63384"></div>
+      <div class="field"><label for="gameImage">Game Picture</label><input id="gameImage" type="file" accept="image/*"><div class="picture-preview" id="gameImagePreview"><i class="fas fa-image"></i><span>No game picture selected. Icon will be used instead.</span></div><button class="btn danger" id="removeGameImageBtn" type="button" style="margin-top:8px">Remove Picture</button><p class="muted">Picture is resized before saving and appears on this game card.</p></div>
+      <div class="field"><label for="gameKeywords">Category Keywords</label><textarea id="gameKeywords" rows="3" placeholder="mobile legends, mlbb, diamond, starlight"></textarea><div class="game-keywords-hint">Separate keywords with commas. Categories matching any keyword will appear under this game. Unmatched categories stay under Other Games.</div></div>
+      <div class="actions"><button class="btn primary" id="saveGameBtn" type="button">Save Game</button><button class="btn" id="cancelGameBtn" type="button">Cancel</button></div>
+    </section>
+    <section class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0">Saved Categories</h2>
+        <div class="list-toolbar-left">
+          <button class="btn primary" id="addCategoryBtn" type="button"><i class="fas fa-plus"></i> Add Category</button>
+          <button class="btn danger" id="toggleDeleteModeBtn" type="button"><i class="fas fa-trash"></i> Delete Categories</button>
+        </div>
+        <input id="search" placeholder="Search categories…">
+      </div>
+      <div class="list-toolbar" id="deleteModeToolbar" hidden>
+        <div class="list-toolbar-left">
+          <label class="check-label" for="selectAllCategories"><input type="checkbox" id="selectAllCategories"> Select shown</label>
+          <span id="selectedCount">0 selected</span>
+        </div>
+        <div class="list-toolbar-right">
+          <button class="btn danger" id="deleteSelectedBtn" type="button" disabled><i class="fas fa-trash"></i> Delete Selected</button>
+          <button class="btn" id="cancelDeleteModeBtn" type="button">Cancel</button>
+        </div>
+      </div>
+      <p class="muted" style="margin:0 0 10px">Choose a game above to show its categories. Click a category card to open its Edit Category &amp; Form details.</p>
+      <div class="items" id="list"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const CHANNEL_NAME="dgc-estore-sync";
+const KEY="dgcEstoreCategories",FORM_KEY="dgcEstoreCategoryForms_v1",PRODUCT_KEY="dgcEstoreProducts";
+const META_KEY="dgcEstoreCategoryMeta_v1",REV_KEY="dgcEstoreCategoryManagerUpdatedAt_v1",GAME_KEY="dgcEstoreGames_v1";
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyAeN8HFUvdfCH4U7veGjo-a9-Pqv6Nd008",
+  authDomain:"dgc-estore.firebaseapp.com",
+  databaseURL:"https://dgc-estore-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"dgc-estore",
+  storageBucket:"dgc-estore.firebasestorage.app"
+};
+const FIREBASE_APP_NAME="DGCStarlightReceiptBridge",FIREBASE_PATH="dgcestore_category_manager";
+const DEFAULTS=["MLBB","CODM","Genshin Impact","Honor of Kings (HOK)","PUBG Mobile","Roblox","Other","💎 Diamonds","⭐ Starlight","🔥 MLBB Booster","🟣 Verified Squad","🎁 Skin Gifting","Subscription","Pilot"];
+const DEFAULT_DESIGNS={
+  "MLBB":{icon:"fas fa-gamepad",color:"#d63384"},
+  "CODM":{icon:"fas fa-crosshairs",color:"#c2410c"},
+  "Genshin Impact":{icon:"fas fa-wand-magic-sparkles",color:"#287f75"},
+  "Honor of Kings (HOK)":{icon:"fas fa-crown",color:"#b48b29"},
+  "PUBG Mobile":{icon:"fas fa-parachute-box",color:"#52769a"},
+  "Roblox":{icon:"fas fa-cubes",color:"#4b5563"},
+  "Other":{icon:"fas fa-tags",color:"#8b5cf6"},
+  "💎 Diamonds":{icon:"fas fa-gem",color:"#289cc9"},
+  "⭐ Starlight":{icon:"fas fa-star",color:"#d8a52b"},
+  "🔥 MLBB Booster":{icon:"fas fa-rocket",color:"#ea580c"},
+  "🟣 Verified Squad":{icon:"fas fa-shield-halved",color:"#8b5cf6"},
+  "🎁 Skin Gifting":{icon:"fas fa-gift",color:"#db2777"},
+  "Subscription":{icon:"fas fa-repeat",color:"#0f766e"},
+  "Pilot":{icon:"fas fa-user-astronaut",color:"#475569"}
+};
+let channel=null,categories=[],formTemplates={},categoryMeta={},editing=null,selectedImageData="",revision=0,cloudRef=null,cloudReady=false,deleteMode=false,selectedGame="all",games=[],editingGameId=null,draggedGameId=null,gameManageMode=false,selectedGames=new Set(),editingGameImage="";
+const selectedCategories=new Set();
+
+try{
+  if("BroadcastChannel" in window){
+    channel=new BroadcastChannel(CHANNEL_NAME);
+    channel.onmessage=e=>onSharedMessage(e.data||{});
+  }
+}catch(e){}
+
+function readJSON(key,fallback){
+  try{const v=JSON.parse(localStorage.getItem(key)||"null");return v??fallback;}catch(e){return fallback;}
+}
+function writeStore(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value));return true;}
+  catch(e){console.warn("Category settings could not be stored locally.",e);return false;}
+}
+function cleanColor(value){return /^#[0-9a-f]{6}$/i.test(String(value||""))?String(value):"#d63384";}
+function cleanIcon(value){
+  const allowed=new Set(["fas","far","fab","fa-solid","fa-regular","fa-brands"]);
+  const tokens=String(value||"").trim().split(/\s+/).filter(Boolean);
+  const safe=tokens.filter(token=>allowed.has(token)||/^fa-[a-z0-9-]+$/i.test(token));
+  return safe.length?safe.join(" "):"fas fa-tag";
+}
+function defaultMeta(name){return DEFAULT_DESIGNS[name]||{icon:"fas fa-tag",color:"#d63384"};}
+function getMeta(name){
+  const saved=categoryMeta[name]&&typeof categoryMeta[name]==="object"?categoryMeta[name]:{};
+  const fallback=defaultMeta(name);
+  return {icon:cleanIcon(saved.icon||fallback.icon),color:cleanColor(saved.color||fallback.color),image:typeof saved.image==="string"?saved.image:""};
+}
+function send(type,payload={}){
+  const message={type,...payload};
+  try{channel?.postMessage(message);}catch(e){}
+  try{if(window.opener&&!window.opener.closed)window.opener.postMessage(message,location.origin);}catch(e){}
+}
+function defaultTemplate(name){
+  const low=String(name||"Other").toLowerCase();
+  const head=`📋 𝗗𝗚𝗖 𝗲𝗦𝘁𝗼𝗿𝗲 𝗙𝗢𝗥𝗠\n\n𝗖𝗮𝘁𝗲𝗴𝗼𝗿𝘆: {{CATEGORY}}\n`;
+  if(low.includes("roblox"))return head+"𝗥𝗼𝗯𝗹𝗼𝘅 𝗨𝘀𝗲𝗿𝗻𝗮𝗺𝗲:\n𝗢𝗿𝗱𝗲𝗿 / 𝗣𝗮𝗰𝗸𝗮𝗴𝗲:\n𝗣𝗿𝗶𝗰𝗲: ₱\n\nDiscount:\nAdmin Note:\nVoucher:";
+  if(low.includes("subscription"))return head+"𝗣𝗹𝗮𝘁𝗳𝗼𝗿𝗺:\n𝗦𝘂𝗯𝘀𝗰𝗿𝗶𝗽𝘁𝗶𝗼𝗻 / 𝗣𝗹𝗮𝗻:\n𝗔𝗰𝗰𝗼𝘂𝗻𝘁 𝗨𝘀𝗲𝗿𝗻𝗮𝗺𝗲:\n𝗣𝗿𝗶𝗰𝗲: ₱\n\nDiscount:\nAdmin Note:\nVoucher:";
+  if(low.includes("pilot")||low.includes("booster"))return head+"𝗚𝗮𝗺𝗲 / 𝗦𝗲𝗿𝘃𝗶𝗰𝗲:\n𝗖𝘂𝗿𝗿𝗲𝗻𝘁 𝗥𝗮𝗻𝗸:\n𝗧𝗮𝗿𝗴𝗲𝘁 𝗥𝗮𝗻𝗸:\n𝗣𝗿𝗶𝗰𝗲: ₱\n\n𝗜𝗚𝗡:\n𝗨𝘀𝗲𝗿 𝗜𝗗:\n𝗦𝗲𝗿𝘃𝗲𝗿:\n\nDiscount:\nAdmin Note:\nVoucher:";
+  if(low.includes("verified squad"))return head+"𝗦𝗾𝘂𝗮𝗱 𝗡𝗮𝗺𝗲:\n𝗦𝗾𝘂𝗮𝗱 𝗕𝗮𝗱𝗴𝗲 / 𝗗𝘂𝗿𝗮𝘁𝗶𝗼𝗻:\n𝗣𝗿𝗶𝗰𝗲: ₱\n\n𝗜𝗚𝗡:\n𝗨𝘀𝗲𝗿 𝗜𝗗:\n𝗦𝗲𝗿𝘃𝗲𝗿:\n\nDiscount:\nAdmin Note:\nVoucher:";
+  if(low.includes("skin gifting"))return head+"𝗛𝗲𝗿𝗼 / 𝗦𝗸𝗶𝗻 𝗡𝗮𝗺𝗲:\n𝗚𝗶𝗳𝘁𝗲𝗲 𝗜𝗚𝗡:\n𝗨𝘀𝗲𝗿 𝗜𝗗:\n𝗦𝗲𝗿𝘃𝗲𝗿:\n𝗣𝗿𝗶𝗰𝗲: ₱\n\nDiscount:\nAdmin Note:\nVoucher:";
+  return head+"𝗢𝗿𝗱𝗲𝗿:\n𝗣𝗿𝗶𝗰𝗲: ₱\n\n𝗜𝗚𝗡:\n𝗨𝘀𝗲𝗿 𝗜𝗗:\n𝗦𝗲𝗿𝘃𝗲𝗿:\n\nDiscount:\nAdmin Note:\nVoucher:";
+}
+function formValue(value){
+  if(typeof value==="string")return value;
+  if(value&&typeof value.template==="string")return value.template;
+  return "";
+}
+function load(){
+  const raw=readJSON(KEY,null);
+  categories=Array.isArray(raw)?raw.map(x=>typeof x==="string"?x:(x?.name||x?.category||x?.title||"")).filter(Boolean):[...DEFAULTS];
+  if(!categories.length)categories=[...DEFAULTS];
+  categories=[...new Set(categories.map(String))];
+  const forms=readJSON(FORM_KEY,{});
+  formTemplates=forms&&typeof forms==="object"&&!Array.isArray(forms)?forms:{};
+  const meta=readJSON(META_KEY,{});
+  categoryMeta=meta&&typeof meta==="object"&&!Array.isArray(meta)?meta:{};
+  games=normalizeGames(readJSON(GAME_KEY,DEFAULT_GAMES));
+  if(!readJSON(GAME_KEY,null))saveGames();
+  let addedDefaultDesigns=false;
+  categories.forEach(name=>{
+    if(!categoryMeta[name]){categoryMeta[name]={...defaultMeta(name)};addedDefaultDesigns=true;}
+  });
+  if(addedDefaultDesigns)writeStore(META_KEY,categoryMeta);
+  revision=Number(localStorage.getItem(REV_KEY)||0)||0;
+  render();
+}
+function cloudPayload(){
+  return {
+    categories,
+    forms:categories.map(name=>({name,value:formTemplates[name]??null})),
+    designs:categories.map(name=>({name,value:categoryMeta[name]??defaultMeta(name)})),
+    games,
+    updatedAt:new Date(revision||Date.now()).toISOString(),
+    updatedAtMs:revision||Date.now()
+  };
+}
+function publishCloud(){
+  const ref=getCloudRef();
+  if(!ref)return;
+  ref.set(cloudPayload()).then(()=>{cloudReady=true;setSyncState("Cloud sync connected");})
+    .catch(error=>{cloudReady=false;setSyncState("Local live sync active");console.warn("Category Firebase sync failed; local live sync is still active.",error);});
+}
+function persist(broadcast=true){
+  categories=[...new Set(categories.map(x=>String(x).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  revision=Date.now();
+  writeStore(KEY,categories);writeStore(FORM_KEY,formTemplates);writeStore(META_KEY,categoryMeta);
+  try{localStorage.setItem(REV_KEY,String(revision));}catch(e){}
+  if(broadcast){
+    send("DGC_CATEGORIES_UPDATE",{items:categories,meta:categoryMeta});
+    send("DGC_CATEGORY_FORMS_UPDATE",{forms:formTemplates});
+    send("DGC_CATEGORY_META_UPDATE",{meta:categoryMeta});
+  }
+  publishCloud();
+  render();
+}
+function setSyncState(value){const el=document.getElementById("syncState");if(el)el.textContent=value;}
+function getCloudRef(){
+  if(cloudRef)return cloudRef;
+  if(typeof firebase==="undefined"||!firebase.database)return null;
+  try{
+    let app;
+    try{app=firebase.app(FIREBASE_APP_NAME);}
+    catch(_){app=firebase.initializeApp(FIREBASE_CONFIG,FIREBASE_APP_NAME);}
+    cloudRef=app.database().ref(FIREBASE_PATH);
+    return cloudRef;
+  }catch(error){console.warn("Firebase category sync could not start.",error);return null;}
+}
+function applyCloudData(data){
+  if(!data||!Array.isArray(data.categories))return;
+  const remoteRevision=Number(data.updatedAtMs||0);
+  if(remoteRevision<=revision)return;
+  categories=[...new Set(data.categories.map(String).filter(Boolean))];
+  [...selectedCategories].forEach(name=>{if(!categories.includes(name))selectedCategories.delete(name);});
+  formTemplates={};
+  (Array.isArray(data.forms)?data.forms:[]).forEach(item=>{if(item&&typeof item.name==="string")formTemplates[item.name]=item.value;});
+  categoryMeta={};
+  (Array.isArray(data.designs)?data.designs:[]).forEach(item=>{if(item&&typeof item.name==="string")categoryMeta[item.name]=item.value||{};});
+  games=normalizeGames(Array.isArray(data.games)?data.games:DEFAULT_GAMES);
+  revision=remoteRevision;
+  writeStore(KEY,categories);writeStore(FORM_KEY,formTemplates);writeStore(META_KEY,categoryMeta);saveGames();
+  try{localStorage.setItem(REV_KEY,String(revision));}catch(e){}
+  send("DGC_CATEGORIES_UPDATE",{items:categories,meta:categoryMeta});
+  send("DGC_CATEGORY_FORMS_UPDATE",{forms:formTemplates});
+  send("DGC_CATEGORY_META_UPDATE",{meta:categoryMeta});
+  render();
+}
+function startCloudSync(){
+  const ref=getCloudRef();
+  if(!ref){setSyncState("Local live sync active");return;}
+  ref.once("value").then(snapshot=>{
+    const remote=snapshot.val(),remoteRevision=Number(remote?.updatedAtMs||0);
+    if(remote&&remoteRevision>revision){
+      applyCloudData(remote);
+    }else if(!remote || revision>remoteRevision){
+      if(!revision){revision=Date.now();try{localStorage.setItem(REV_KEY,String(revision));}catch(e){}}
+      publishCloud();
+    }
+    cloudReady=true;
+    setSyncState("Cloud sync connected");
+    ref.on("value",snap=>applyCloudData(snap.val()),error=>{setSyncState("Local live sync active");console.warn("Firebase category listener failed.",error);});
+  }).catch(error=>{setSyncState("Local live sync active");console.warn("Firebase category sync unavailable; using local live sync.",error);});
+}
+function fillEditor(name="",template="",meta=null){
+  const design=meta||getMeta(name);
+  document.getElementById("categoryName").value=name;
+  document.getElementById("categoryForm").value=template||defaultTemplate(name||"Other");
+  document.getElementById("categoryIcon").value=design.icon||"fas fa-tag";
+  document.getElementById("categoryColor").value=cleanColor(design.color);
+  selectedImageData=design.image||"";
+  renderImagePreview();
+  renderDesignPreview();
+  document.getElementById("categoryImage").value="";
+}
+function showEditor(){
+  const panel=document.getElementById("addCategoryPanel");
+  panel.hidden=false;
+  document.getElementById("categoryLayout").classList.add("form-open");
+}
+function hideEditor(){
+  document.getElementById("addCategoryPanel").hidden=true;
+  document.getElementById("categoryLayout").classList.remove("form-open");
+}
+function clearForm(keepOpen=false){
+  editing=null;selectedImageData="";
+  fillEditor("","","");
+  document.getElementById("formTitle").textContent="Add Category";
+  document.getElementById("saveBtn").textContent="Save Category & Form";
+  if(keepOpen)showEditor();else hideEditor();
+}
+function edit(name){
+  if(deleteMode)return;
+  editing=name;
+  fillEditor(name,formValue(formTemplates[name])||defaultTemplate(name),getMeta(name));
+  document.getElementById("formTitle").textContent="Edit Category & Form";
+  document.getElementById("saveBtn").textContent="Update Category & Form";
+  showEditor();
+  document.getElementById("addCategoryPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function setDeleteMode(enabled){
+  deleteMode=!!enabled;
+  selectedCategories.clear();
+  const toolbar=document.getElementById("deleteModeToolbar");
+  const toggle=document.getElementById("toggleDeleteModeBtn");
+  toolbar.hidden=!deleteMode;
+  toggle.innerHTML=deleteMode?'<i class="fas fa-times"></i> Cancel Delete':'<i class="fas fa-trash"></i> Delete Categories';
+  toggle.classList.toggle("danger",deleteMode);
+  render();
+}
+function updateBulkControls(shown){
+  const selected=[...selectedCategories].filter(name=>categories.includes(name));
+  selectedCategories.clear();selected.forEach(name=>selectedCategories.add(name));
+  const visibleSelected=shown.filter(name=>selectedCategories.has(name)).length;
+  const selectAll=document.getElementById("selectAllCategories");
+  const deleteButton=document.getElementById("deleteSelectedBtn");
+  const selectedCount=document.getElementById("selectedCount");
+  if(selectAll){
+    selectAll.checked=shown.length>0&&visibleSelected===shown.length;
+    selectAll.indeterminate=visibleSelected>0&&visibleSelected<shown.length;
+    selectAll.disabled=!shown.length;
+  }
+  if(deleteButton)deleteButton.disabled=selected.length===0;
+  if(selectedCount)selectedCount.textContent=selected.length+" selected";
+}
+function toggleCategorySelection(name,checked){
+  if(checked)selectedCategories.add(name);else selectedCategories.delete(name);
+  const q=document.getElementById("search").value.toLowerCase();
+  updateBulkControls(categories.filter(n=>n.toLowerCase().includes(q)));
+}
+
+const DEFAULT_GAMES=[
+  {id:"mlbb",name:"Mobile Legends",short:"MLBB",icon:"fas fa-gamepad",color:"#d63384",keywords:["mlbb","mobile legends","diamond","starlight","booster","verified squad","skin gifting"]},
+  {id:"codm",name:"Call of Duty",short:"CODM",icon:"fas fa-crosshairs",color:"#c2410c",keywords:["codm","call of duty"]},
+  {id:"genshin",name:"Genshin Impact",short:"Genshin",icon:"fas fa-wand-magic-sparkles",color:"#287f75",keywords:["genshin"]},
+  {id:"hok",name:"Honor of Kings",short:"HOK",icon:"fas fa-crown",color:"#b48b29",keywords:["honor of kings","hok"]},
+  {id:"pubg",name:"PUBG Mobile",short:"PUBG",icon:"fas fa-parachute-box",color:"#52769a",keywords:["pubg"]},
+  {id:"roblox",name:"Roblox",short:"Roblox",icon:"fas fa-cubes",color:"#4b5563",keywords:["roblox"]},
+  {id:"other",name:"Other Games",short:"Other",icon:"fas fa-layer-group",color:"#8b5cf6",keywords:[],isOther:true}
+];
+function normalizeGames(input){
+  const source=Array.isArray(input)?input:DEFAULT_GAMES;
+  const cleaned=source.filter(g=>g&&typeof g.name==="string"&&g.name.trim()).map((g,i)=>({
+    id:String(g.id||("game_"+i+"_"+Date.now())),name:g.name.trim(),short:String(g.short||g.name.trim()),
+    icon:cleanIcon(g.icon||"fas fa-gamepad"),color:cleanColor(g.color),image:typeof g.image==="string"?g.image:"",
+    keywords:Array.isArray(g.keywords)?g.keywords.map(x=>String(x).trim().toLowerCase()).filter(Boolean):[],isOther:!!g.isOther
+  }));
+  const other=cleaned.find(g=>g.isOther||g.id==="other")||{...DEFAULT_GAMES[DEFAULT_GAMES.length-1]};
+  other.id="other";other.isOther=true;other.name="Other Games";other.short="Other";other.keywords=[];
+  return [...cleaned.filter(g=>g!==other&&!g.isOther&&g.id!=="other"),other];
+}
+function gameForCategory(name){
+  const value=String(name||"").toLowerCase();
+  for(const game of games){if(game.id==="other")continue;if(game.keywords.some(keyword=>keyword&&value.includes(keyword)))return game.id;}
+  return "other";
+}
+function saveGames(){writeStore(GAME_KEY,games);}
+function openGameEditor(game=null){
+  editingGameId=game?game.id:null;
+  document.getElementById("gameEditorTitle").textContent=game?"Edit Game":"Add Game";
+  document.getElementById("gameName").value=game?game.name:"";
+  document.getElementById("gameIcon").value=game?game.icon:"fas fa-gamepad";
+  document.getElementById("gameColor").value=game?game.color:"#d63384";
+  document.getElementById("gameKeywords").value=game?game.keywords.join(", "):"";
+  editingGameImage=game?.image||"";renderGameImagePreview();document.getElementById("gameImage").value="";
+  document.getElementById("saveGameBtn").textContent=game?"Update Game":"Save Game";
+  document.getElementById("gameEditor").hidden=false;
+  document.getElementById("gameEditor").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeGameEditor(){document.getElementById("gameEditor").hidden=true;editingGameId=null;}
+function commitGames(){
+  games=normalizeGames(games);saveGames();
+  revision=Date.now();try{localStorage.setItem(REV_KEY,String(revision));}catch(e){}
+  send("DGC_GAMES_UPDATE",{games});publishCloud();renderGameCards();render();
+}
+function reorderGame(sourceId,targetId){
+  if(!sourceId||!targetId||sourceId===targetId)return;
+  const from=games.findIndex(g=>g.id===sourceId),to=games.findIndex(g=>g.id===targetId);
+  if(from<0||to<0||sourceId==="other")return;
+  const [moved]=games.splice(from,1);games.splice(to,0,moved);
+  const otherIndex=games.findIndex(g=>g.id==="other");if(otherIndex!==games.length-1){const [other]=games.splice(otherIndex,1);games.push(other);}
+  commitGames();
+}
+function renderGameCards(){
+  const host=document.getElementById("gameCards");if(!host)return;
+  const counts={all:categories.length};games.forEach(game=>counts[game.id]=categories.filter(name=>gameForCategory(name)===game.id).length);
+  const cards=[{id:"all",name:"All Categories",icon:"fas fa-th-large",color:"#a45d7c",isAll:true},...games];
+  host.innerHTML="";
+  cards.forEach(game=>{
+    const count=counts[game.id]||0;
+    if(!game.isAll&&game.id!=="other"&&count===0&&!gameManageMode)return;
+    const button=document.createElement("div");button.className="game-card"+(selectedGame===game.id?" active":"")+(selectedGames.has(game.id)?" selected-for-delete":"");button.setAttribute("role","button");button.tabIndex=0;button.setAttribute("aria-pressed",String(selectedGame===game.id));button.style.setProperty("--game-color",game.color||"#d63384");
+    if(!game.isAll&&game.id!=="other")button.draggable=!gameManageMode;
+    if(game.image&&!game.isAll){const img=document.createElement("img");img.className="game-card-picture";img.src=game.image;img.alt=game.name+" picture";button.append(img);}
+    else{const icon=document.createElement("span");icon.className="game-card-icon";const iconEl=document.createElement("i");iconEl.className=game.icon;icon.append(iconEl);button.append(icon);}
+    const info=document.createElement("span");const title=document.createElement("span");title.className="game-card-title";title.textContent=game.name;
+    const countEl=document.createElement("span");countEl.className="game-card-count";countEl.textContent=count+" "+(count===1?"category":"categories");info.append(title,countEl);button.append(info);
+    if(gameManageMode&&!game.isAll&&game.id!=="other"){
+      const check=document.createElement("input");check.type="checkbox";check.className="game-card-check";check.checked=selectedGames.has(game.id);check.setAttribute("aria-label","Select "+game.name+" for deletion");
+      check.addEventListener("click",e=>e.stopPropagation());check.addEventListener("change",()=>toggleGameSelection(game.id,check.checked));button.append(check);
+      const tools=document.createElement("span");tools.className="game-card-tools";
+      const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="game-card-tool";editBtn.title="Edit game";editBtn.setAttribute("aria-label","Edit "+game.name);editBtn.innerHTML='<i class="fas fa-pen"></i>';
+      editBtn.addEventListener("click",e=>{e.stopPropagation();openGameEditor(game);});
+      const delBtn=document.createElement("button");delBtn.type="button";delBtn.className="game-card-tool";delBtn.title="Delete game";delBtn.setAttribute("aria-label","Delete "+game.name);delBtn.innerHTML='<i class="fas fa-trash"></i>';
+      delBtn.addEventListener("click",e=>{e.stopPropagation();if(!confirm('Delete game "'+game.name+'"? Its categories will move to Other Games.'))return;games=games.filter(g=>g.id!==game.id);selectedGames.delete(game.id);if(selectedGame===game.id)selectedGame="other";commitGames();});
+      tools.append(editBtn,delBtn);button.append(tools);
+    }
+    if(!game.isAll&&game.id!=="other"&&!gameManageMode){
+      button.addEventListener("dragstart",e=>{draggedGameId=game.id;button.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",game.id);});
+      button.addEventListener("dragend",()=>{draggedGameId=null;host.querySelectorAll(".drag-over,.dragging").forEach(el=>el.classList.remove("drag-over","dragging"));});
+      button.addEventListener("dragover",e=>{if(draggedGameId&&draggedGameId!==game.id){e.preventDefault();button.classList.add("drag-over");}});
+      button.addEventListener("dragleave",()=>button.classList.remove("drag-over"));
+      button.addEventListener("drop",e=>{e.preventDefault();button.classList.remove("drag-over");reorderGame(e.dataTransfer.getData("text/plain")||draggedGameId,game.id);});
+    }
+    button.addEventListener("click",()=>{if(gameManageMode){if(!game.isAll&&game.id!=="other")toggleGameSelection(game.id,!selectedGames.has(game.id));return;}selectedGame=game.id;renderGameCards();render();});
+    button.addEventListener("keydown",e=>{if(e.target===button&&(e.key==="Enter"||e.key===" ")){e.preventDefault();button.click();}});host.appendChild(button);
+  });
+  const bar=document.getElementById("gameManageBar");if(bar)bar.hidden=!gameManageMode;
+  const manage=document.getElementById("manageGamesBtn");if(manage)manage.innerHTML=gameManageMode?'<i class="fas fa-times"></i> Close Manage':'<i class="fas fa-sliders"></i> Manage Games';
+  updateGameBulkControls();
+}
+function toggleGameSelection(id,checked){if(checked)selectedGames.add(id);else selectedGames.delete(id);renderGameCards();}
+function updateGameBulkControls(){
+  const count=[...selectedGames].filter(id=>games.some(g=>g.id===id&&id!=="other")).length;
+  const label=document.getElementById("gameSelectedCount"),del=document.getElementById("deleteSelectedGamesBtn");
+  if(label)label.textContent=count+" game"+(count===1?"":"s")+" selected";
+  if(del)del.disabled=count===0;
+}
+function setGameManageMode(enabled){gameManageMode=!!enabled;selectedGames.clear();renderGameCards();}
+function renderGameImagePreview(){
+  const box=document.getElementById("gameImagePreview");if(!box)return;box.innerHTML="";
+  if(editingGameImage){const img=document.createElement("img");img.src=editingGameImage;img.alt="Game picture preview";const label=document.createElement("span");label.textContent="Game picture selected";box.append(img,label);}
+  else{const icon=document.createElement("i");icon.className="fas fa-image";const label=document.createElement("span");label.textContent="No game picture selected. Icon will be used instead.";box.append(icon,label);}
+}
+
+function render(){
+  const q=document.getElementById("search").value.toLowerCase(),list=document.getElementById("list");
+  list.innerHTML="";
+  const shown=categories.filter(n=>(selectedGame==="all"||gameForCategory(n)===selectedGame)&&n.toLowerCase().includes(q));
+  document.getElementById("count").textContent=categories.length+" categories";
+  renderGameCards();
+  if(!shown.length){list.innerHTML='<div class="empty">No categories found.</div>';updateBulkControls(shown);renderDesignPreview();return;}
+  shown.forEach(name=>{
+    const meta=getMeta(name);
+    const row=document.createElement("div");row.className="item";row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label",deleteMode?"Select category "+name:"Edit category "+name);
+    const main=document.createElement("div");main.className="item-main";
+    if(deleteMode){
+      const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.className="category-check";checkbox.checked=selectedCategories.has(name);checkbox.setAttribute("aria-label","Select "+name);
+      checkbox.addEventListener("click",event=>event.stopPropagation());
+      checkbox.addEventListener("change",()=>toggleCategorySelection(name,checkbox.checked));
+      main.append(checkbox);
+    }
+    const visual=document.createElement("div");visual.className="item-visual";
+    visual.style.color=meta.color;visual.style.backgroundColor=meta.color+"14";visual.style.borderColor=meta.color+"55";
+    if(meta.image){const img=document.createElement("img");img.src=meta.image;img.alt="";visual.appendChild(img);}
+    else{const icon=document.createElement("i");icon.className=meta.icon;visual.appendChild(icon);}
+    const details=document.createElement("div");details.className="item-details";
+    const title=document.createElement("div");title.className="item-title";title.textContent=name;
+    const metaLine=document.createElement("div");metaLine.className="item-meta";
+    metaLine.textContent=(formTemplates[name]?"Customized customer form saved":"Default customer form ready")+" · "+(meta.image?"Picture saved":meta.icon)+" · "+meta.color;
+    details.append(title,metaLine);main.append(visual,details);
+    row.append(main);
+    row.addEventListener("click",()=>{
+      if(deleteMode){
+        const isSelected=selectedCategories.has(name);
+        toggleCategorySelection(name,!isSelected);
+        const box=row.querySelector(".category-check");if(box)box.checked=!isSelected;
+      }else edit(name);
+    });
+    row.addEventListener("keydown",event=>{
+      if(event.target!==row)return;
+      if(event.key==="Enter"||event.key===" "){event.preventDefault();row.click();}
+    });
+    list.append(row);
+  });
+  updateBulkControls(shown);
+  renderDesignPreview();
+}
+async function fileToSmallPng(file){
+  if(!file||!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
+  if(file.size>5*1024*1024)throw new Error("Image must be 5 MB or smaller.");
+  const data=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read image."));
+    reader.readAsDataURL(file);
+  });
+  const image=await new Promise((resolve,reject)=>{
+    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Image could not be opened."));img.src=data;
+  });
+  const max=280,scale=Math.min(1,max/Math.max(image.width,image.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL("image/png");
+}
+function renderImagePreview(){
+  const box=document.getElementById("imagePreview");box.innerHTML="";
+  if(selectedImageData){
+    const img=document.createElement("img");img.src=selectedImageData;img.alt="Category picture preview";
+    const label=document.createElement("span");label.textContent="Category picture selected";
+    box.append(img,label);
+  }else{
+    const icon=document.createElement("i");icon.className="fas fa-image";
+    const label=document.createElement("span");label.textContent="No picture selected. The category icon will appear in Order Management.";
+    box.append(icon,label);
+  }
+  renderDesignPreview();
+}
+function renderDesignPreview(){
+  const box=document.getElementById("designPreview");if(!box)return;
+  const color=cleanColor(document.getElementById("categoryColor")?.value);
+  const iconClass=cleanIcon(document.getElementById("categoryIcon")?.value);
+  box.innerHTML="";
+  if(selectedImageData){const img=document.createElement("img");img.src=selectedImageData;img.alt="";box.appendChild(img);}
+  else{const icon=document.createElement("i");icon.className=iconClass;icon.style.cssText="width:42px;height:42px;display:grid;place-items:center;border-radius:9px;font-size:18px;";icon.style.backgroundColor=color+"18";icon.style.color=color;box.appendChild(icon);}
+  const label=document.createElement("span");label.textContent=document.getElementById("categoryName")?.value||"Category style preview";box.appendChild(label);
+}
+function onSharedMessage(data){
+  if(!data||typeof data!=="object")return;
+  if(data.type==="DGC_CATEGORIES_UPDATE"&&Array.isArray(data.items)){
+    categories=data.items.map(String);
+    if(data.meta&&typeof data.meta==="object")categoryMeta=data.meta;
+    writeStore(KEY,categories);writeStore(META_KEY,categoryMeta);
+    render();
+  }
+  if(data.type==="DGC_GAMES_UPDATE"&&Array.isArray(data.games)){
+    games=normalizeGames(data.games);saveGames();if(!games.some(g=>g.id===selectedGame))selectedGame="all";render();
+  }
+  if(data.type==="DGC_CATEGORY_FORMS_UPDATE"&&data.forms&&typeof data.forms==="object"){
+    formTemplates=data.forms;writeStore(FORM_KEY,formTemplates);render();
+  }
+  if((data.type==="DGC_CATEGORY_META_UPDATE"||data.type==="DGC_CATEGORY_DESIGNS_UPDATE")&&data.meta&&typeof data.meta==="object"){
+    categoryMeta=data.meta;writeStore(META_KEY,categoryMeta);render();
+  }
+}
+document.getElementById("saveBtn").addEventListener("click",()=>{
+  const name=document.getElementById("categoryName").value.trim();
+  const template=document.getElementById("categoryForm").value.trim();
+  if(!name){alert("Enter a category name.");return;}
+  if(!template){alert("Enter the customer form template for this category.");return;}
+  if(categories.some(x=>x.toLowerCase()===name.toLowerCase()&&x!==editing)){alert("This category already exists.");return;}
+  const old=editing;
+  if(old&&old!==name){
+    categories=categories.map(x=>x===old?name:x);
+    if(formTemplates[old]&&!formTemplates[name])formTemplates[name]=formTemplates[old];
+    if(categoryMeta[old]&&!categoryMeta[name])categoryMeta[name]=categoryMeta[old];
+    delete formTemplates[old];delete categoryMeta[old];
+    const products=readJSON(PRODUCT_KEY,[]);
+    if(Array.isArray(products)){
+      products.forEach(product=>{if(product?.category===old)product.category=name;});
+      writeStore(PRODUCT_KEY,products);
+      send("DGC_PRODUCTS_UPDATE",{items:products});
+    }
+  }else if(!old)categories.push(name);
+  formTemplates[name]={template,updatedAt:new Date().toISOString()};
+  categoryMeta[name]={
+    icon:cleanIcon(document.getElementById("categoryIcon").value),
+    color:cleanColor(document.getElementById("categoryColor").value),
+    image:selectedImageData,
+    updatedAt:new Date().toISOString()
+  };
+  persist(true);
+  clearForm();
+});
+document.getElementById("clearBtn").addEventListener("click",()=>clearForm(true));
+document.getElementById("addCategoryBtn").addEventListener("click",()=>{
+  if(deleteMode)setDeleteMode(false);
+  clearForm(true);
+  const panel=document.getElementById("addCategoryPanel");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("categoryName").focus({preventScroll:true});
+});
+document.getElementById("toggleDeleteModeBtn").addEventListener("click",()=>setDeleteMode(!deleteMode));
+document.getElementById("cancelDeleteModeBtn").addEventListener("click",()=>setDeleteMode(false));
+document.getElementById("selectAllCategories").addEventListener("change",event=>{
+  const q=document.getElementById("search").value.toLowerCase();
+  const shown=categories.filter(name=>name.toLowerCase().includes(q));
+  shown.forEach(name=>{if(event.target.checked)selectedCategories.add(name);else selectedCategories.delete(name);});
+  render();
+});
+document.getElementById("deleteSelectedBtn").addEventListener("click",()=>{
+  const selected=[...selectedCategories].filter(name=>categories.includes(name));
+  if(!selected.length)return;
+  if(selected.length>=categories.length){alert("At least one category must remain. Please leave one category unchecked.");return;}
+  const preview=selected.slice(0,5).join(", ");
+  const extra=selected.length>5?" and "+(selected.length-5)+" more":"";
+  if(!confirm("Delete "+selected.length+" selected categor"+(selected.length===1?"y":"ies")+":\n"+preview+extra+"?\n\nTheir saved forms and designs will also be deleted."))return;
+  selected.forEach(name=>{
+    categories=categories.filter(item=>item!==name);
+    delete formTemplates[name];
+    delete categoryMeta[name];
+    selectedCategories.delete(name);
+    if(editing===name)clearForm();
+  });
+  setDeleteMode(false);
+  persist(true);
+});
+document.getElementById("saveGameBtn").addEventListener("click",()=>{
+  const name=document.getElementById("gameName").value.trim();
+  if(!name){alert("Enter a game name.");return;}
+  if(games.some(g=>g.name.toLowerCase()===name.toLowerCase()&&g.id!==editingGameId)){alert("A game with this name already exists.");return;}
+  const keywords=[...new Set(document.getElementById("gameKeywords").value.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))];
+  if(!keywords.length){alert("Enter at least one category keyword so categories can be assigned automatically.");return;}
+  const game={id:editingGameId||("game_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)),name,short:name,icon:cleanIcon(document.getElementById("gameIcon").value),color:cleanColor(document.getElementById("gameColor").value),image:editingGameImage,keywords};
+  if(editingGameId){const index=games.findIndex(g=>g.id===editingGameId);if(index>=0)games[index]=game;}else games.splice(Math.max(0,games.length-1),0,game);
+  selectedGame=game.id;closeGameEditor();commitGames();
+});
+document.getElementById("cancelGameBtn").addEventListener("click",closeGameEditor);
+document.getElementById("manageGamesBtn").addEventListener("click",()=>setGameManageMode(!gameManageMode));
+document.getElementById("exitGameManageBtn").addEventListener("click",()=>setGameManageMode(false));
+document.getElementById("addGameBtn").addEventListener("click",()=>openGameEditor());
+document.getElementById("deleteSelectedGamesBtn").addEventListener("click",()=>{
+  const ids=[...selectedGames].filter(id=>games.some(g=>g.id===id&&id!=="other"));if(!ids.length)return;
+  const names=games.filter(g=>ids.includes(g.id)).map(g=>g.name);
+  if(!confirm("Delete "+ids.length+" selected game"+(ids.length===1?"":"s")+"?\n\n"+names.slice(0,6).join(", ")+(names.length>6?" and "+(names.length-6)+" more":"")+"\n\nTheir categories will move to Other Games."))return;
+  games=games.filter(g=>!ids.includes(g.id));if(ids.includes(selectedGame))selectedGame="other";setGameManageMode(false);commitGames();
+});
+document.getElementById("gameImage").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{editingGameImage=await fileToSmallPng(file);renderGameImagePreview();}catch(err){alert(err.message||"Game picture upload failed.");e.target.value="";}});
+document.getElementById("removeGameImageBtn").addEventListener("click",()=>{editingGameImage="";document.getElementById("gameImage").value="";renderGameImagePreview();});
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("categoryName").addEventListener("input",renderDesignPreview);
+document.getElementById("categoryIcon").addEventListener("input",renderDesignPreview);
+document.getElementById("categoryColor").addEventListener("input",renderDesignPreview);
+document.getElementById("categoryImage").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{selectedImageData=await fileToSmallPng(file);renderImagePreview();}
+  catch(error){alert(error.message||"Image upload failed.");event.target.value="";}
+});
+document.getElementById("removeImageBtn").addEventListener("click",()=>{
+  selectedImageData="";document.getElementById("categoryImage").value="";renderImagePreview();
+});
+window.addEventListener("storage",event=>{
+  if([KEY,FORM_KEY,META_KEY,REV_KEY,GAME_KEY].includes(event.key))load();
+});
+function startLocalStorageLiveSync(){
+  // BroadcastChannel handles instant same-origin updates; storage events cover other tabs.
+  window.addEventListener("focus",load);
+}
+load();
+startCloudSync();
+startLocalStorageLiveSync();
+</script>
+<script>
+/* Same rotating motto and music toggle used by the DGC Receipt Generator. */
+const categoryMotto = document.getElementById("motto");
+const categoryMusic = document.getElementById("bgMusic");
+const categoryMusicToggle = document.getElementById("musicToggle");
+const categoryMottos = [
+  ['fas fa-bolt','I know you can do it Julie, You will be Successful'],
+  ['fas fa-crown','You are a beautiful QUEEN JULIE'],
+  ['fas fa-money-bill','You will become rich Julie'],
+  ['fas fa-heart','I Love you Julie']
+];
+const selectedMotto = categoryMottos[Math.random() * categoryMottos.length | 0];
+if (categoryMotto) categoryMotto.innerHTML = `<i class="${selectedMotto[0]}"></i>${selectedMotto[1]}`;
+
+let categoryMusicOn = false;
+if (categoryMusicToggle && categoryMusic) {
+  categoryMusicToggle.addEventListener("click", async event => {
+    event.preventDefault();
+    categoryMusicOn = !categoryMusicOn;
+    if (categoryMusicOn) {
+      try {
+        await categoryMusic.play();
+        categoryMusicToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+        categoryMusicToggle.setAttribute("aria-label", "Turn background music off");
+      } catch (error) {
+        categoryMusicOn = false;
+        categoryMusicToggle.innerHTML = '<i class="fas fa-music"></i>';
+        console.warn("Background music could not be played.", error);
+      }
+    } else {
+      categoryMusic.pause();
+      categoryMusicToggle.innerHTML = '<i class="fas fa-music"></i>';
+      categoryMusicToggle.setAttribute("aria-label", "Turn background music on");
+    }
+  });
+}
+</script>
+</body>
+</html>
+
