@@ -294,9 +294,19 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 .order-filters{display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:9px;margin-bottom:12px;}
 .order-filters input,.order-filters select{background:#fff;color:#d63384;border:1px solid rgba(214,51,132,.28);min-width:0;}
 .table-wrap{overflow-x:auto;border:1px solid rgba(214,51,132,.18);border-radius:12px;}
-.orders-table{width:100%;border-collapse:collapse;min-width:1240px;background:#fff;}
-.orders-table th{padding:12px 10px;text-align:left;background:#fff1f7;color:#a92367;font-size:11px;letter-spacing:.03em;white-space:nowrap;}
-.orders-table td{padding:11px 10px;border-top:1px solid #f6dce9;color:#73304f;font-size:12px;vertical-align:middle;}
+.orders-table{width:100%;border-collapse:collapse;min-width:1060px;background:#fff;}
+.orders-table th{padding:8px 6px;text-align:left;background:#fff1f7;color:#a92367;font-size:10px;letter-spacing:.025em;white-space:nowrap;}
+.orders-table td{padding:7px 6px;border-top:1px solid #f6dce9;color:#73304f;font-size:11px;vertical-align:middle;}
+.orders-table th:nth-child(1),.orders-table td:nth-child(1){width:34px;}
+.orders-table th:nth-child(2),.orders-table td:nth-child(2){width:38px;}
+.orders-table th:nth-child(3),.orders-table td:nth-child(3){min-width:118px;}
+.orders-table th:nth-child(4),.orders-table td:nth-child(4){min-width:112px;}
+.orders-table th:nth-child(5),.orders-table td:nth-child(5){min-width:88px;}
+.orders-table th:nth-child(6),.orders-table td:nth-child(6){min-width:145px;white-space:nowrap;}
+.orders-table th:nth-child(7),.orders-table td:nth-child(7){min-width:78px;}
+.orders-table th:nth-child(8),.orders-table td:nth-child(8){min-width:130px;}
+.orders-table th:nth-child(9),.orders-table td:nth-child(9){min-width:115px;}
+.orders-table th:nth-child(10),.orders-table td:nth-child(10){min-width:78px;white-space:nowrap;}
 .orders-table .empty-orders{text-align:center;padding:28px;color:#a56a87;}
 .status-chip{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:900;white-space:nowrap;}
 .status-chip.s0{background:#fff2dc;color:#a45100;}.status-chip.s1{background:#eaf2ff;color:#1d4ed8;}.status-chip.s2{background:#e6fbf8;color:#0f766e;}.status-chip.s3{background:#e8fff4;color:#0f8a52;}
@@ -305,6 +315,36 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 .order-category-badge{display:inline-flex;align-items:center;gap:7px;max-width:240px;padding:5px 9px;border:1px solid;border-radius:18px;font-size:11px;font-weight:850;white-space:nowrap;}
 .order-category-badge i{font-size:13px;flex:0 0 auto;}
 .order-category-image{width:22px;height:22px;object-fit:cover;border-radius:50%;border:1px solid currentColor;flex:0 0 auto;}
+.order-category-cell{cursor:pointer;}
+.order-category-cell:hover .order-category-badge{filter:brightness(.97);box-shadow:0 0 0 2px rgba(214,51,132,.08);}
+.order-category-picker{min-width:145px;width:100%;}
+.order-category-picker .category-picker-trigger{padding:5px 7px;font-size:11px;gap:5px;}
+.order-category-picker .category-picker-current{gap:6px;}
+.order-category-picker .category-picker-mark{width:22px;height:22px;flex-basis:22px;}
+.order-category-picker .category-picker-text{font-size:11px;}
+.order-category-picker .category-picker-chevron{font-size:10px;}
+.order-category-picker .category-picker-menu{z-index:2500;}
+
+/* Rich category dropdowns: show the Category Manager image/icon and assigned color. */
+.category-picker{position:relative;width:100%;min-width:0;}
+.category-picker select.category-picker-native{display:none!important;}
+.category-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;padding:10px 12px;border:1px solid rgba(214,51,132,.30);border-radius:12px;background:#fff;color:#d63384;font:inherit;font-size:14px;text-align:left;cursor:pointer;}
+.category-picker-trigger:focus{outline:none;border-color:#e84393;box-shadow:0 0 0 3px rgba(232,67,147,.14);}
+.category-picker-current{display:flex;align-items:center;gap:9px;min-width:0;overflow:hidden;}
+.category-picker-current-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;}
+.category-picker-chevron{flex:0 0 auto;color:#bd2873;font-size:12px;transition:transform .18s ease;}
+.category-picker.open .category-picker-chevron{transform:rotate(180deg);}
+.category-picker-menu{display:none;position:absolute;z-index:1300;top:calc(100% + 6px);left:0;right:0;max-height:270px;overflow-y:auto;padding:5px;background:#fff;border:1px solid rgba(214,51,132,.25);border-radius:12px;box-shadow:0 12px 28px rgba(80,20,50,.18);}
+.category-picker.open .category-picker-menu{display:block;}
+.category-picker-option{display:flex;align-items:center;width:100%;padding:8px 9px;border:0;border-radius:9px;background:#fff;color:#73304f;text-align:left;font:inherit;font-size:13px;cursor:pointer;}
+.category-picker-option:hover,.category-picker-option[aria-selected="true"]{background:#fff1f7;}
+.category-picker-option:focus{outline:2px solid rgba(232,67,147,.35);outline-offset:-2px;}
+.category-picker-visual{display:inline-flex;align-items:center;gap:8px;min-width:0;}
+.category-picker-mark{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 27px;overflow:hidden;border:1px solid currentColor;border-radius:50%;}
+.category-picker-mark i{font-size:13px;}
+.category-picker-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.category-picker-text{min-width:0;overflow-wrap:anywhere;font-weight:750;}
+@media(max-width:560px){.category-picker-menu{max-height:230px;}}
 
 @media(max-width:950px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:560px){.row3{grid-template-columns:1fr;}.payment-manage{grid-template-columns:1fr 1fr;}.payment-manage input{grid-column:1/-1;}.order-filters{grid-template-columns:1fr;}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.order-dashboard{margin-left:6px;margin-right:6px;padding:15px;}}
@@ -565,8 +605,8 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
     <p class="hint bulk-selection-hint">Tick the checklist beside each order to copy, download, or delete multiple receipts.</p>
     <div class="table-wrap">
       <table class="orders-table">
-        <thead><tr><th class="select-column"><input id="orders_select_all" type="checkbox" aria-label="Select all visible orders"></th><th>#</th><th>Order ID</th><th>Order / Product</th><th>Category</th><th>Customer</th><th>Amount</th><th>Status</th><th id="reminder_date_header">Reminder Date</th><th>PNG Copy / Download Date</th><th>Action</th></tr></thead>
-        <tbody id="orders_table_body"><tr><td colspan="11" class="empty-orders">No saved orders yet.</td></tr></tbody>
+        <thead><tr><th class="select-column"><input id="orders_select_all" type="checkbox" aria-label="Select all visible orders"></th><th>#</th><th>Category</th><th>Action</th><th>Status</th><th id="activity_date_header">DATE</th><th>ID</th><th>ORDER</th><th>Customer</th><th>Amount</th></tr></thead>
+        <tbody id="orders_table_body"><tr><td colspan="10" class="empty-orders">No saved orders yet.</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -732,6 +772,7 @@ let receiptInlineMode="";
 let existingOrderSaveTimer=null;
 let editingExistingOrderId="";
 let lastSavedReceiptSignature="";
+let topReceiptActionInProgress=false;
 const selectedOrderIds=new Set();
 let lastVisibleOrderIds=[];
 
@@ -904,12 +945,12 @@ function handleExternalMessage(event){
       categoryMeta=d.meta;
       try{localStorage.setItem(CATEGORY_META_KEY,JSON.stringify(categoryMeta));}catch(e){}
     }else categoryMeta=readCategoryMeta();
-    populateCategoryOptions();populateOrderCategoryFilter();renderCategoryFormPreview();renderOrderDashboard();
+    populateCategoryOptions();populateOrderCategoryFilter();refreshAllCategoryPickers();renderCategoryFormPreview();renderOrderDashboard();
   }
   if((d.type==="DGC_CATEGORY_META_UPDATE"||d.type==="DGC_CATEGORY_DESIGNS_UPDATE") && d.meta && typeof d.meta==="object"){
     categoryMeta=d.meta;
     try{localStorage.setItem(CATEGORY_META_KEY,JSON.stringify(categoryMeta));}catch(e){}
-    renderOrderDashboard();
+    refreshAllCategoryPickers();renderOrderDashboard();
   }
   if(d.type==="DGC_CATEGORY_FORMS_UPDATE" && d.forms && typeof d.forms==="object"){
     try{localStorage.setItem(CATEGORY_FORM_KEY,JSON.stringify(d.forms));}catch(e){}
@@ -975,8 +1016,8 @@ function cleanCategoryColor(value){
   return /^#[0-9a-f]{6}$/i.test(color)?color:"#d63384";
 }
 function cleanCategoryIcon(value){
-  const allowedPrefixes=new Set(["fas","far","fab","fa-solid","fa-regular","fa-brands"]);
-  const tokens=String(value||"").trim().split(/\\s+/).filter(Boolean);
+  const allowedPrefixes=new Set(["fa","fas","far","fab","fa-solid","fa-regular","fa-brands"]);
+  const tokens=String(value||"").trim().split(/\s+/).filter(Boolean);
   const clean=tokens.filter(token=>allowedPrefixes.has(token)||/^fa-[a-z0-9-]+$/i.test(token));
   return clean.length?clean.join(" "):"fas fa-tag";
 }
@@ -1002,6 +1043,7 @@ function makeOrderCategoryBadge(name){
     img.src=meta.image;
     img.alt="";
     img.loading="lazy";
+    img.onerror=()=>{const icon=document.createElement("i");icon.className=meta.icon;icon.setAttribute("aria-hidden","true");badge.replaceChild(icon,img);};
     badge.appendChild(img);
   }else{
     const icon=document.createElement("i");
@@ -1014,6 +1056,73 @@ function makeOrderCategoryBadge(name){
   badge.appendChild(label);
   return badge;
 }
+
+const categoryPickerInstances=new Map();
+let categoryPickerOutsideHandlerReady=false;
+function makeCategoryPickerVisual(name,label,isAll=false){
+  const meta=isAll?{icon:"fas fa-layer-group",color:"#d63384",image:""}:getCategoryMeta(name);
+  const visual=document.createElement("span");visual.className="category-picker-visual";
+  const mark=document.createElement("span");mark.className="category-picker-mark";
+  mark.style.color=meta.color;mark.style.borderColor=categoryColorRgba(meta.color,.5);mark.style.backgroundColor=categoryColorRgba(meta.color,.12);
+  const appendIcon=()=>{const icon=document.createElement("i");icon.className=cleanCategoryIcon(meta.icon);icon.setAttribute("aria-hidden","true");mark.replaceChildren(icon);};
+  if(meta.image){
+    const img=document.createElement("img");img.src=meta.image;img.alt="";img.loading="lazy";img.onerror=appendIcon;mark.appendChild(img);
+  }else appendIcon();
+  const text=document.createElement("span");text.className="category-picker-text";text.textContent=label;
+  text.style.color=meta.color;
+  visual.append(mark,text);
+  return visual;
+}
+function ensureCategoryPicker(selectId){
+  const select=document.getElementById(selectId);if(!select)return null;
+  let instance=categoryPickerInstances.get(selectId);if(instance)return instance;
+  const wrapper=document.createElement("div");wrapper.className="category-picker";
+  select.parentNode.insertBefore(wrapper,select);wrapper.appendChild(select);
+  select.classList.add("category-picker-native");select.setAttribute("aria-hidden","true");select.tabIndex=-1;
+  const trigger=document.createElement("button");trigger.type="button";trigger.className="category-picker-trigger";
+  trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+  const current=document.createElement("span");current.className="category-picker-current";
+  const chevron=document.createElement("i");chevron.className="fas fa-chevron-down category-picker-chevron";chevron.setAttribute("aria-hidden","true");
+  trigger.append(current,chevron);
+  const menu=document.createElement("div");menu.className="category-picker-menu";menu.setAttribute("role","listbox");
+  wrapper.append(trigger,menu);
+  instance={select,wrapper,trigger,current,menu};categoryPickerInstances.set(selectId,instance);
+  trigger.addEventListener("click",()=>{
+    const open=!wrapper.classList.contains("open");
+    categoryPickerInstances.forEach(other=>{other.wrapper.classList.remove("open");other.trigger.setAttribute("aria-expanded","false");});
+    wrapper.classList.toggle("open",open);trigger.setAttribute("aria-expanded",String(open));
+  });
+  if(!categoryPickerOutsideHandlerReady){
+    document.addEventListener("pointerdown",event=>{
+      categoryPickerInstances.forEach(other=>{if(!other.wrapper.contains(event.target)){other.wrapper.classList.remove("open");other.trigger.setAttribute("aria-expanded","false");}});
+    });
+    document.addEventListener("keydown",event=>{if(event.key==="Escape")categoryPickerInstances.forEach(other=>{other.wrapper.classList.remove("open");other.trigger.setAttribute("aria-expanded","false");});});
+    categoryPickerOutsideHandlerReady=true;
+  }
+  return instance;
+}
+function refreshCategoryPicker(selectId){
+  const instance=ensureCategoryPicker(selectId);if(!instance)return;
+  const {select,wrapper,trigger,current,menu}=instance;
+  const selected=[...select.options].find(option=>option.value===select.value)||select.options[0];
+  current.replaceChildren();
+  if(selected){
+    const isAll=selected.value==="all";
+    current.appendChild(makeCategoryPickerVisual(selected.value,selected.textContent,isAll));
+  }else current.textContent="Select category";
+  menu.replaceChildren();
+  [...select.options].forEach(option=>{
+    const item=document.createElement("button");item.type="button";item.className="category-picker-option";
+    item.setAttribute("role","option");item.setAttribute("aria-selected",String(option.value===select.value));
+    item.appendChild(makeCategoryPickerVisual(option.value,option.textContent,option.value==="all"));
+    item.addEventListener("click",()=>{
+      select.value=option.value;wrapper.classList.remove("open");trigger.setAttribute("aria-expanded","false");
+      refreshCategoryPicker(selectId);select.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    menu.appendChild(item);
+  });
+}
+function refreshAllCategoryPickers(){refreshCategoryPicker("f_category");refreshCategoryPicker("orders_category_filter");}
 function getCategoryManagerFirebaseRef(){
   if(categoryManagerCloudRef)return categoryManagerCloudRef;
   if(typeof firebase==="undefined"||!firebase.database)return null;
@@ -1070,6 +1179,7 @@ function populateCategoryOptions(){
   sel.innerHTML="";
   list.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);});
   sel.value=list.includes(current)?current:(list[0]||"");
+  refreshCategoryPicker("f_category");
 }
 function setReceiptCategory(category){
   const value=String(category||"").trim();
@@ -1077,6 +1187,7 @@ function setReceiptCategory(category){
   const sel=document.getElementById("f_category"); if(!sel)return;
   if(![...sel.options].some(option=>option.value===value))return;
   sel.value=value;
+  refreshCategoryPicker("f_category");
   renderCategoryFormPreview();
   populateOrderCategoryFilter();
 }
@@ -1593,7 +1704,10 @@ function stampPngActionForOrder(id,action,refresh=true){
   const recordedAt=new Date().toISOString();
   const previous=Array.isArray(orderRecords[index].pngActions)?orderRecords[index].pngActions:[];
   const pngActions=[...previous,{action,at:recordedAt}].slice(-100);
-  const patch={pngActionAt:recordedAt,copyAt:recordedAt,downloadAt:recordedAt};
+  const patch={lastActivityAt:recordedAt,lastActivity:action};
+  if(action==="Generated")patch.generatedAt=recordedAt;
+  if(action==="Copied"){patch.copyAt=recordedAt;patch.pngActionAt=recordedAt;}
+  if(action==="Downloaded"){patch.downloadAt=recordedAt;patch.pngActionAt=recordedAt;}
   orderRecords[index]={...orderRecords[index],...patch,pngActions,updatedAt:recordedAt};
   saveOrderRecords();
   syncStarlightOrder(orderRecords[index]);
@@ -1605,6 +1719,47 @@ function recordPngAction(action){
   upsertCurrentOrder();
   const id=normalizeOrderId(document.getElementById("f_orderno").value);
   stampPngActionForOrder(id,action,true);
+}
+async function generateNewOrderForTopAction(){
+  const orderInput=document.getElementById("f_orderno");
+  const currentId=normalizeOrderId(orderInput.value);
+  const idAlreadySaved=!!currentId&&orderRecords.some(order=>normalizeOrderId(order.id)===currentId);
+  const isLoadedOrder=!!editingExistingOrderId&&currentId===normalizeOrderId(editingExistingOrderId);
+
+  /* Keep a manually entered, unused Order #; otherwise allocate a fresh unique one.
+     This ensures repeat Generate / Copy / Download clicks create separate records,
+     including when every receipt field is identical. */
+  if(!currentId||idAlreadySaved||isLoadedOrder){
+    orderInput.value="#"+genUniqueOrderNo();
+  }else{
+    orderInput.value="#"+currentId;
+  }
+  editingExistingOrderId="";
+  lastSavedReceiptSignature="";
+  saveState();
+  await render();
+  upsertCurrentOrder();
+
+  const newId=normalizeOrderId(orderInput.value);
+  stampPngActionForOrder(newId,"Generated",true);
+  return newId;
+}
+async function runTopReceiptAction(task){
+  if(topReceiptActionInProgress)return;
+  topReceiptActionInProgress=true;
+  ["btn_gen","btn_dl","btn_copy"].forEach(id=>{
+    const button=document.getElementById(id);
+    if(button)button.disabled=true;
+  });
+  try{
+    return await task();
+  }finally{
+    topReceiptActionInProgress=false;
+    ["btn_gen","btn_dl","btn_copy"].forEach(id=>{
+      const button=document.getElementById(id);
+      if(button)button.disabled=false;
+    });
+  }
 }
 function updateExistingOrderStatus(){
   const id=normalizeOrderId(document.getElementById("f_orderno").value);
@@ -1641,14 +1796,13 @@ function scheduleExistingOrderSave(){
 }
 function localDateKey(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function formatRecordedAt(value){if(!value)return "—";const d=new Date(value);if(Number.isNaN(d.getTime()))return "—";return d.toLocaleString("en-PH",{timeZone:"Asia/Manila",dateStyle:"medium",timeStyle:"short"});}
-function getPngActionTimestamp(record){
-  const values=[record?.pngActionAt,record?.copyAt,record?.downloadAt]
-    .filter(Boolean)
-    .map(value=>({value,time:new Date(value).getTime()}))
-    .filter(item=>Number.isFinite(item.time))
-    .sort((a,b)=>b.time-a.time);
-  return values[0]?.value||"";
+function getOrderActivityTimestamp(record){
+  const values=[record?.lastActivityAt,record?.generatedAt,record?.pngActionAt,record?.copyAt,record?.downloadAt];
+  if(Array.isArray(record?.pngActions))record.pngActions.forEach(item=>{if(item?.at)values.push(item.at);});
+  const latest=values.filter(Boolean).map(value=>({value,time:new Date(value).getTime()})).filter(item=>Number.isFinite(item.time)).sort((a,b)=>b.time-a.time);
+  return latest[0]?.value||record?.createdAt||record?.date||"";
 }
+function getPngActionTimestamp(record){return getOrderActivityTimestamp(record); }
 function populateOrderCategoryFilter(){
   const sel=document.getElementById("orders_category_filter");if(!sel)return;
   const current=sel.value||"all";
@@ -1659,6 +1813,7 @@ function populateOrderCategoryFilter(){
   const all=document.createElement("option");all.value="all";all.textContent="All Types/category";sel.appendChild(all);
   values.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);});
   sel.value=values.includes(current)?current:"all";
+  refreshCategoryPicker("orders_category_filter");
 }
 function updateBulkSelectionUI(){
   const validSelected=[...selectedOrderIds].filter(id=>orderRecords.some(order=>normalizeOrderId(order.id)===id));
@@ -1676,6 +1831,88 @@ function updateBulkSelectionUI(){
     selectAll.indeterminate=selectedVisible>0 && selectedVisible<visible.length;
     selectAll.disabled=visible.length===0;
   }
+}
+let orderCategoryEditorSequence=0;
+function closeOrderCategoryEditor(pickerId){
+  const instance=categoryPickerInstances.get(pickerId);
+  if(instance){
+    instance.wrapper.classList.remove("open");
+    instance.trigger.setAttribute("aria-expanded","false");
+    categoryPickerInstances.delete(pickerId);
+  }
+}
+function openOrderCategoryEditor(cell,order){
+  const existingPicker=cell.querySelector(".category-picker");
+  if(existingPicker){
+    const trigger=existingPicker.querySelector(".category-picker-trigger");
+    if(trigger)trigger.click();
+    return;
+  }
+  const orderId=normalizeOrderId(order.id);
+  const currentCategory=getOrderCategory(order)||"";
+  const source=document.getElementById("f_category");
+  const pickerId="order_category_editor_"+(++orderCategoryEditorSequence);
+  const select=document.createElement("select");
+  select.id=pickerId;
+  select.setAttribute("aria-label","Change category for order #"+orderId);
+  [...source.options].forEach(option=>{
+    const copy=document.createElement("option");
+    copy.value=option.value;copy.textContent=option.textContent;
+    select.appendChild(copy);
+  });
+  if(currentCategory&&!([...select.options].some(option=>option.value===currentCategory))){
+    const retained=document.createElement("option");
+    retained.value=currentCategory;retained.textContent=currentCategory;
+    select.appendChild(retained);
+  }
+  select.value=currentCategory;
+  cell.replaceChildren(select);
+  const instance=ensureCategoryPicker(pickerId);
+  if(!instance)return;
+  instance.wrapper.classList.add("order-category-picker");
+  refreshCategoryPicker(pickerId);
+  instance.menu.style.position="fixed";
+  instance.menu.style.minWidth="190px";
+  instance.menu.style.width=Math.max(190,instance.trigger.getBoundingClientRect().width)+"px";
+  instance.menu.style.maxHeight="270px";
+  select.addEventListener("change",()=>{
+    const nextCategory=String(select.value||"").trim();
+    const index=orderRecords.findIndex(item=>normalizeOrderId(item.id)===orderId);
+    closeOrderCategoryEditor(pickerId);
+    if(index<0){renderOrderDashboard();return;}
+    const previous=orderRecords[index];
+    if(!nextCategory||nextCategory===getOrderCategory(previous)){
+      renderOrderDashboard();
+      return;
+    }
+    const updatedAt=new Date().toISOString();
+    const updated={
+      ...previous,
+      category:nextCategory,
+      fields:{...(previous.fields||{}),f_category:nextCategory},
+      updatedAt
+    };
+    orderRecords[index]=updated;
+    if(normalizeOrderId(editingExistingOrderId)===orderId){
+      document.getElementById("f_category").value=nextCategory;
+      refreshCategoryPicker("f_category");
+      renderCategoryFormPreview();
+      saveState();
+      lastSavedReceiptSignature=receiptContentSignature();
+      render();
+    }
+    saveOrderRecords();
+    syncStarlightOrder(updated);
+    renderOrderDashboard();
+  },{once:true});
+  const anchor=instance.trigger.getBoundingClientRect();
+  const menuHeight=Math.min(270,Math.max(100,window.innerHeight-24));
+  const below=window.innerHeight-anchor.bottom-12;
+  const top=below>=Math.min(menuHeight,180)?anchor.bottom+6:Math.max(8,anchor.top-menuHeight-6);
+  instance.menu.style.top=top+"px";
+  instance.menu.style.left=Math.max(8,Math.min(window.innerWidth-Math.max(190,anchor.width)-8,anchor.left))+"px";
+  instance.menu.style.maxHeight=Math.min(270,Math.max(100,window.innerHeight-top-12))+"px";
+  instance.trigger.click();
 }
 function renderOrderDashboard(){
   populateOrderCategoryFilter();
@@ -1704,15 +1941,16 @@ function renderOrderDashboard(){
     const matchesStatus=sf==="all"||String(o.status)===sf;
     const matchesCategory=cf==="all"||getOrderCategory(o)===cf;
     return matchesSearch&&matchesStatus&&matchesCategory;
+  }).sort((a,b)=>{
+    const aTime=new Date(getOrderActivityTimestamp(a)||a.createdAt||0).getTime()||0;
+    const bTime=new Date(getOrderActivityTimestamp(b)||b.createdAt||0).getTime()||0;
+    return bTime-aTime;
   });
   lastVisibleOrderIds=filtered.map(o=>normalizeOrderId(o.id));
-  const showReminderDate=orderRecords.some(o=>String(o.date||o.fields?.f_date||"").trim());
-  const reminderHeader=document.getElementById("reminder_date_header");
-  if(reminderHeader)reminderHeader.style.display=showReminderDate?"":"none";
   const body=document.getElementById("orders_table_body");body.innerHTML="";
   if(!filtered.length){
     const tr=document.createElement("tr"),td=document.createElement("td");
-    td.colSpan=11;td.className="empty-orders";
+    td.colSpan=10;td.className="empty-orders";
     td.textContent=orderRecords.length?"No orders match your filters.":"No saved orders yet. Generate, copy, or download a receipt to add an order.";
     tr.appendChild(td);body.appendChild(tr);updateBulkSelectionUI();return;
   }
@@ -1723,36 +1961,43 @@ function renderOrderDashboard(){
     const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.className="order-select-checkbox";checkbox.checked=selectedOrderIds.has(orderId);checkbox.setAttribute("aria-label","Select order #"+orderId);
     checkbox.addEventListener("change",()=>{if(checkbox.checked)selectedOrderIds.add(orderId);else selectedOrderIds.delete(orderId);updateBulkSelectionUI();});
     selectCell.appendChild(checkbox);tr.appendChild(selectCell);
-    const dateValue=o.date||o.fields?.f_date||"";
-    const date=dateValue?new Date(dateValue).toLocaleString("en-PH",{dateStyle:"short",timeStyle:"short"}):"";
-    const product=o.product||o.fields?.f_order||"—";
-    const customer=o.customer||o.fields?.f_cust||"—";
+
+    const rowNumber=document.createElement("td");rowNumber.textContent=String(i+1);tr.appendChild(rowNumber);
+
+    const categoryCell=document.createElement("td");
+    categoryCell.className="order-category-cell";
     const category=getOrderCategory(o)||"—";
-    const cells=[String(i+1),"#"+orderId,product,category,customer,money(o.amount),STATUS_NAMES[o.status]||"Pending",date,formatRecordedAt(getPngActionTimestamp(o))];
-    cells.forEach((value,j)=>{
-      const td=document.createElement("td");td.textContent=value;
-      if(j===3){td.textContent="";td.appendChild(makeOrderCategoryBadge(category));}
-      if(j===7&&!showReminderDate)td.style.display="none";
-      if(j===6){const chip=document.createElement("span");chip.className="status-chip s"+o.status;chip.textContent=value;td.textContent="";td.appendChild(chip);}
-      tr.appendChild(td);
+    categoryCell.appendChild(makeOrderCategoryBadge(category));
+    categoryCell.title="Double-click to change category";
+    categoryCell.addEventListener("dblclick",event=>{
+      event.preventDefault();event.stopPropagation();
+      openOrderCategoryEditor(categoryCell,o);
     });
-    const action=document.createElement("td");
+    tr.appendChild(categoryCell);
+
+    const actionCell=document.createElement("td");
     const load=document.createElement("button");load.className="order-action";load.type="button";load.textContent="Load";load.addEventListener("click",()=>loadOrderIntoForm(o.id));
+    actionCell.appendChild(load);
     if(isStarlightOrder(o)){
       const starlight=document.createElement("button");starlight.className="order-action";starlight.type="button";starlight.textContent="⭐ Starlight";
       starlight.addEventListener("click",()=>openStarlightForOrder(o.id));
-      action.appendChild(starlight);
+      actionCell.appendChild(starlight);
     }
-    const del=document.createElement("button");del.className="order-action delete";del.type="button";del.textContent="Delete";
-    del.addEventListener("click",()=>{
-      if(confirm("Delete order #"+orderId+"?")){
-        if(isStarlightOrder(o))removeStarlightOrder(o.id);
-        deleteReceiptOrderFromFirebase(o.id);
-        orderRecords=orderRecords.filter(x=>normalizeOrderId(x.id)!==orderId);
-        selectedOrderIds.delete(orderId);saveOrderRecords();renderOrderDashboard();
-      }
-    });
-    action.append(load,del);tr.appendChild(action);body.appendChild(tr);
+    tr.appendChild(actionCell);
+
+    const statusCell=document.createElement("td");
+    const statusValue=STATUS_NAMES[o.status]||"Pending";
+    const chip=document.createElement("span");chip.className="status-chip s"+o.status;chip.textContent=statusValue;
+    statusCell.appendChild(chip);tr.appendChild(statusCell);
+
+    const activityCell=document.createElement("td");activityCell.textContent=formatRecordedAt(getOrderActivityTimestamp(o));tr.appendChild(activityCell);
+
+    const orderIdCell=document.createElement("td");orderIdCell.textContent="#"+orderId;tr.appendChild(orderIdCell);
+    const productCell=document.createElement("td");productCell.textContent=o.product||o.fields?.f_order||"—";tr.appendChild(productCell);
+    const customerCell=document.createElement("td");customerCell.textContent=o.customer||o.fields?.f_cust||"—";tr.appendChild(customerCell);
+    const amountCell=document.createElement("td");amountCell.textContent=money(o.amount);tr.appendChild(amountCell);
+
+    body.appendChild(tr);
   });
   updateBulkSelectionUI();
 }
@@ -1777,7 +2022,7 @@ function loadOrderIntoForm(id){
   saveState();render();window.scrollTo({top:0,behavior:"smooth"});
 }
 function exportOrders(){
-  const cols=["Order ID","Order / Product","Category","Customer","Amount","Status","Reminder Date","PNG Copy / Download Date","PNG Activity History"];
+  const cols=["Order ID","Order / Product","Category","Customer","Amount","Status","Reminder Date","Generate / PNG Copy / Download Date","Receipt Activity History"];
   const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const rows=orderRecords.map(o=>["#"+o.id,o.product||o.fields?.f_order||"",getOrderCategory(o),o.customer||o.fields?.f_cust||"",Number(o.amount||0).toFixed(2),STATUS_NAMES[o.status]||"Pending",o.date,formatRecordedAt(getPngActionTimestamp(o)),(Array.isArray(o.pngActions)?o.pngActions:[]).map(x=>`${x.action} — ${formatRecordedAt(x.at)}`).join(" | ")]);
   const csv="\ufeff"+[cols,...rows].map(r=>r.map(esc).join(",")).join("\r\n");
@@ -1934,14 +2179,14 @@ document.querySelectorAll("#status_row button").forEach(b=>{
   };
 });
 
-document.getElementById("btn_gen").onclick=async()=>{
-  ensureUniqueOrderNoForNewReceipt();
-  saveState();await render();upsertCurrentOrder();
-};
+document.getElementById("btn_gen").onclick=()=>runTopReceiptAction(async()=>{
+  await generateNewOrderForTopAction();
+});
 document.getElementById("btn_reset").onclick=()=>{
   editingExistingOrderId="";lastSavedReceiptSignature="";
   FIELD_IDS.forEach(id=>{const el=document.getElementById(id);if(el) el.value="";});
   document.getElementById("f_category").value="MLBB";
+  refreshCategoryPicker("f_category");
   document.getElementById("f_customer_mode").value="ign";
   document.getElementById("f_customer_select").value="__IGN__";
   document.getElementById("f_ign_label").value="IGN";
@@ -1966,16 +2211,14 @@ document.getElementById("btn_qr_default").onclick=()=>{
   document.getElementById("f_qr").value="https://m.me/dgcestore";
   saveState(); render();
 };
-document.getElementById("btn_dl").onclick=async()=>{
-  ensureUniqueOrderNoForNewReceipt();
-  saveState();
-  await render();
+document.getElementById("btn_dl").onclick=()=>runTopReceiptAction(async()=>{
+  const orderId=await generateNewOrderForTopAction();
   const a=document.createElement("a");
-  a.download="DGC-eStore-Receipt-"+Date.now()+".png";
+  a.download="DGC-eStore-Receipt-"+orderId+".png";
   a.href=document.getElementById("cv").toDataURL("image/png");
   a.click();
-  recordPngAction("Downloaded");
-};
+  stampPngActionForOrder(orderId,"Downloaded",true);
+});
 FIELD_IDS.forEach(id=>{
   const el=document.getElementById(id); if(!el) return;
   const update=()=>{saveState(); if(id!=="f_qr"){clearTimeout(window.__t);window.__t=setTimeout(render,350);} scheduleExistingOrderSave();};
@@ -1983,6 +2226,7 @@ FIELD_IDS.forEach(id=>{
   el.addEventListener("change",update);
 });
 document.getElementById("f_category").addEventListener("change",()=>{
+  refreshCategoryPicker("f_category");
   renderCategoryFormPreview();
   saveState();
   populateOrderCategoryFilter();
@@ -2043,7 +2287,7 @@ window.addEventListener("storage",event=>{
     populateCategoryOptions();populateOrderCategoryFilter();renderOrderDashboard();
   }
   if(event.key===CATEGORY_FORM_KEY){renderCategoryFormPreview();}
-  if(event.key===CATEGORY_META_KEY){categoryMeta=readCategoryMeta();renderOrderDashboard();}
+  if(event.key===CATEGORY_META_KEY){categoryMeta=readCategoryMeta();refreshAllCategoryPickers();renderOrderDashboard();}
   if(CUSTOMER_KEYS.includes(event.key)||key.includes("customer")){populateCustomerOptions();}
   if(event.key===PRODUCT_STORAGE_KEY||key.includes("product")){populateProductOptions();}
   if(REMINDER_KEYS.includes(event.key)||key.includes("reminder")){if(event.newValue){document.getElementById("f_date").value=event.newValue;saveState();render();}}
@@ -2107,6 +2351,7 @@ function commitReceiptInlineSelect(){
   const mode=editor.dataset.mode;
   if(mode==="category"){
     document.getElementById("f_category").value=editor.value;
+    refreshCategoryPicker("f_category");
     renderCategoryFormPreview();
     populateOrderCategoryFilter();
   }else if(mode==="status"){
@@ -2254,35 +2499,36 @@ document.getElementById("btn_parse").addEventListener("click", () => {
 /* ================= COPY PNG FOR MESSENGER =================
    Copies the rendered receipt canvas itself as a PNG image straight to
    the clipboard, so it can be pasted directly into Messenger chats. */
-document.getElementById("btn_copy").addEventListener("click", async () => {
-  ensureUniqueOrderNoForNewReceipt();
-  const b = document.getElementById("btn_copy");
-  const done = () => {
-    saveState();
-    recordPngAction("Copied");
-    b.textContent = "✅ Copied! Paste sa Messenger";
-    setTimeout(() => b.textContent = "\ud83d\udccb Copy PNG", 2000);
-  };
-  const fail = () => alert("Hindi na-copy ang PNG dito. Gamitin mo na lang ang \u2b07\ufe0f Download PNG, tapos i-attach sa Messenger. \ud83d\udccb");
-  const cv = document.getElementById("cv");
-  saveState();
-  await render();
+document.getElementById("btn_copy").addEventListener("click", () => runTopReceiptAction(async () => {
+  const b=document.getElementById("btn_copy");
+  const orderId=await generateNewOrderForTopAction();
+  const cv=document.getElementById("cv");
+  const fail=()=>alert("Hindi na-copy ang PNG dito. Gamitin mo na lang ang ⬇️ Download PNG, tapos i-attach sa Messenger. 📋");
 
-  if (navigator.clipboard && window.isSecureContext && window.ClipboardItem) {
-    cv.toBlob(blob => {
-      if (!blob) return fail();
-      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
-        .then(done).catch(fail);
-    }, "image/png");
-  } else {
+  if(navigator.clipboard&&window.isSecureContext&&window.ClipboardItem){
+    await new Promise(resolve=>{
+      cv.toBlob(blob=>{
+        if(!blob){fail();resolve();return;}
+        navigator.clipboard.write([new ClipboardItem({"image/png":blob})])
+          .then(()=>{
+            stampPngActionForOrder(orderId,"Copied",true);
+            b.textContent="✅ Copied! Paste sa Messenger";
+            setTimeout(()=>b.textContent="📋 Copy PNG",2000);
+            resolve();
+          })
+          .catch(()=>{fail();resolve();});
+      },"image/png");
+    });
+  }else{
     fail();
   }
-});
+}));
 populateCategoryOptions();
 populateCustomerOptions();
 populateProductOptions();
 renderPaymentMethods();
 restoreState();
+refreshAllCategoryPickers();
 retryStarlightCloudSync();
 renderCategoryFormPreview();
 renderOrderDashboard();
