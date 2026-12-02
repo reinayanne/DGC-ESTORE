@@ -1,3 +1,6 @@
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +16,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Firebase bridge to Starlight Monitor (same DGC eStore project) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <style>
 :root{
@@ -236,7 +243,7 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 .card .status-row button.active[data-i="2"]{background:#e6fbf8;border-color:#0d9488;color:#0f766e;}
 .card .status-row button.active[data-i="3"]{background:#e8fff4;border-color:#1abc75;color:#0f8a52;}
 .card .canvas-box{
-  background:#ffffff;
+  background:repeating-conic-gradient(#ededed 0% 25%,#ffffff 0% 50%) 50% / 20px 20px;
   border-color:rgba(214,51,132,.24);
 }
 .card .hint{color:#d63384;}
@@ -247,6 +254,16 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
   border-color:rgba(214,51,132,.25);
 }
 
+
+
+/* Compact expandable controls: keep the main receipt workflow short. */
+.compact-disclosure{margin:14px 0;border:1px solid rgba(214,51,132,.22);border-radius:12px;background:#fffafd;overflow:hidden;}
+.compact-disclosure>summary{list-style:none;cursor:pointer;padding:12px 14px;color:#bd2873;font-size:12px;font-weight:800;user-select:none;}
+.compact-disclosure>summary::-webkit-details-marker{display:none;}
+.compact-disclosure>summary::after{content:"＋";float:right;font-size:15px;}
+.compact-disclosure[open]>summary::after{content:"−";}
+.compact-disclosure .disclosure-content{padding:0 13px 13px;}
+.order-dashboard{margin:14px 6px 22px!important;scroll-margin-top:90px;}
 
 /* Order/customer/category integration and management dashboard */
 .integration-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
@@ -277,7 +294,7 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 .order-filters{display:grid;grid-template-columns:1.4fr .8fr 1fr;gap:9px;margin-bottom:12px;}
 .order-filters input,.order-filters select{background:#fff;color:#d63384;border:1px solid rgba(214,51,132,.28);min-width:0;}
 .table-wrap{overflow-x:auto;border:1px solid rgba(214,51,132,.18);border-radius:12px;}
-.orders-table{width:100%;border-collapse:collapse;min-width:880px;background:#fff;}
+.orders-table{width:100%;border-collapse:collapse;min-width:1240px;background:#fff;}
 .orders-table th{padding:12px 10px;text-align:left;background:#fff1f7;color:#a92367;font-size:11px;letter-spacing:.03em;white-space:nowrap;}
 .orders-table td{padding:11px 10px;border-top:1px solid #f6dce9;color:#73304f;font-size:12px;vertical-align:middle;}
 .orders-table .empty-orders{text-align:center;padding:28px;color:#a56a87;}
@@ -287,6 +304,20 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 .order-action.delete{background:#fff0f0;color:#b42318;border-color:#f3c2c2;}
 @media(max-width:950px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:560px){.row3{grid-template-columns:1fr;}.payment-manage{grid-template-columns:1fr 1fr;}.payment-manage input{grid-column:1/-1;}.order-filters{grid-template-columns:1fr;}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.order-dashboard{margin-left:6px;margin-right:6px;padding:15px;}}
+
+/* Bulk receipt checklist and actions. */
+.dashboard-actions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25);}
+.bulk-selection-hint{margin:0 0 9px!important;font-size:11px!important;}
+.orders-table .select-column{width:42px;text-align:center;}
+.orders-table input[type="checkbox"]{width:17px;height:17px;padding:0!important;margin:0;border:0;border-radius:4px;background:transparent;accent-color:#d63384;cursor:pointer;vertical-align:middle;}
+.orders-table td.select-cell{text-align:center;padding-left:8px;padding-right:8px;}
+@media(max-width:560px){.dashboard-actions button{flex:1 1 100%;}}
+/* Inline editing directly on the receipt canvas. */
+.card .canvas-box{position:relative;}
+#cv{cursor:crosshair;}
+#receipt_inline_editor{display:none;position:absolute;z-index:20;max-width:calc(100% - 16px);min-width:150px;width:190px;padding:9px 10px;border:2px solid #e84393;border-radius:10px;background:#fff;color:#a92367;font-family:inherit;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(80,20,50,.2);}
+#receipt_inline_editor.show{display:block;}
+
 
 
 
@@ -330,16 +361,11 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
     </div>
   </header>
 
+
+
   <div class="grid">
     <div class="card">
       <div class="top-status-actions">
-        <label>Transaction Status — click a step (unreached steps stay gray)</label>
-        <div class="status-row" id="status_row">
-          <button data-i="0">PENDING</button>
-          <button data-i="1">PAID</button>
-          <button data-i="2">PROCESSING</button>
-          <button data-i="3" class="active">COMPLETED</button>
-        </div>
         <div class="btns top-receipt-actions">
           <button class="primary" id="btn_gen">⚡ Generate</button>
           <button class="ghost" id="btn_dl">⬇ Download PNG</button>
@@ -354,6 +380,10 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
         <button class="ghost" id="btn_parse" style="flex:1;">🔍 Parse &amp; Fill Form</button>
       </div>
 
+
+      <details class="compact-disclosure">
+        <summary>＋ Optional Receipt Settings</summary>
+        <div class="disclosure-content">
       <h2><i class="fas fa-clipboard-list"></i> DGC eStore FORM</h2>
 
       <label>Category *</label>
@@ -370,9 +400,14 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
         <a class="ghost integration-link" href="dgcestorecategories.html?source=receipt-generator" target="_blank" rel="noopener">⚙ Manage Categories &amp; Forms</a>
         <button class="ghost" id="btn_copy_form" type="button">📋 Copy Selected Category Form</button>
       </div>
-      <label for="category_form_preview">Selected Category's Customer Form</label>
-      <textarea id="category_form_preview" class="paste-area" rows="8" readonly spellcheck="false" aria-label="Preview of the selected category form"></textarea>
-      <p class="hint mini-hint">Each category has its own editable customer form in Category Manager. Changing the category updates this preview and the Copy Form button.</p>
+      <details class="compact-disclosure">
+        <summary>＋ Show Selected Category's Customer Form</summary>
+        <div class="disclosure-content">
+          <label for="category_form_preview">Selected Category's Customer Form</label>
+          <textarea id="category_form_preview" class="paste-area" rows="8" readonly spellcheck="false" aria-label="Preview of the selected category form"></textarea>
+          <p class="hint mini-hint">Each category has its own editable customer form in Category Manager. Changing the category updates this preview and the Copy Form button.</p>
+        </div>
+      </details>
 
       <label>Select or Add Customer</label>
       <select id="f_customer_select">
@@ -386,14 +421,14 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
         <a class="ghost integration-link" href="dgcestorecustomer.html?source=receipt-generator" target="_blank" rel="noopener">👤 Open Customer List</a>
       </div>
 
-      <label>Order *</label>
+      <label>Order / Product *</label>
       <select id="f_product_select" aria-label="Quick select saved product">
         <option value="">Choose a saved product (optional)</option>
       </select>
       <div class="integration-actions">
         <a class="ghost integration-link" href="dgcestoreproducts.html?source=receipt-generator" target="_blank" rel="noopener">🛍 Manage Products</a>
       </div>
-      <input id="f_order" placeholder="e.g. Starlight Normal" value="Starlight Normal">
+      <input id="f_order" placeholder="Enter order / product name">
 
       <label>Price (₱) *</label>
       <input id="f_price" placeholder="e.g. 179" value="179">
@@ -406,7 +441,14 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 
       <label>Server *</label>
       <input id="f_server" placeholder="e.g. 10110" value="10110">
-
+      <label>Transaction Status — click a step (unreached steps stay gray)</label>
+      <div class="status-row" id="status_row">
+        <button type="button" data-i="0">PENDING</button>
+        <button type="button" data-i="1">PAID</button>
+        <button type="button" data-i="2">PROCESSING</button>
+        <button type="button" data-i="3" class="active">COMPLETED</button>
+      </div>
+      <p class="hint mini-hint">You can also click the transaction status directly on the receipt preview.</p>
       <label>Editable Receipt Titles (optional)</label>
       <div class="row3">
         <input id="f_ign_label" value="IGN" aria-label="IGN receipt title" placeholder="IGN title">
@@ -464,13 +506,18 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
         <button class="ghost" id="btn_qr_default" style="flex:1;">Restore Default QR</button>
       </div>
       <p class="hint" style="margin-top:6px;">The original DGC Messenger QR stays as the default. A new QR is generated only when you click Generate New QR.</p>
+        </div>
+      </details>
 
     </div>
 
     <div class="card preview-card">
       <h2>Receipt Preview — 1080 × 1920</h2>
-      <div class="canvas-box"><canvas id="cv" width="1080" height="1920"></canvas></div>
-      <p class="hint">Tip: fields marked * are required. A receipt number is generated automatically and saved with the form. Your latest entries and selected status stay saved after refresh. Admin Note and Discount appear separately. The barcode encodes the receipt number; the default QR is preserved until you generate a replacement.</p>
+      <div class="canvas-box">
+          <canvas id="cv" width="1080" height="1920" aria-label="Editable receipt preview"></canvas>
+          <select id="receipt_inline_editor" aria-label="Edit receipt value"></select>
+        </div>
+      <p class="hint">Tip: fields marked * are required. Double-click Category on the receipt to choose a category. Click receipt details to edit them, or click Transaction Status to change its step. Generated, copied, and downloaded receipts are recorded in Order Management and Firebase. The barcode follows the receipt number; the default QR is preserved until you generate a replacement.</p>
     </div>
   </div>
 
@@ -478,10 +525,13 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
     <div class="dashboard-heading">
       <div>
         <h2><i class="fas fa-list-check"></i> Order Management</h2>
-        <p class="hint">Saved orders from this receipt generator. Generate a receipt to add or update an order.</p>
+        <p class="hint">Saved orders from this receipt generator. Generate, copy, or download a receipt to save or update an order.</p>
       </div>
       <div class="dashboard-actions">
         <button class="ghost" id="btn_export_orders" type="button">⬇ Export to Excel</button>
+        <button class="ghost" id="btn_bulk_copy" type="button" disabled title="Copies selected receipt PNGs when supported; otherwise copies receipt details as text">📋 Copy Selected Receipts</button>
+        <button class="ghost" id="btn_bulk_download" type="button" disabled>⬇ Download Selected Receipts</button>
+        <button class="ghost danger-soft" id="btn_bulk_delete" type="button" disabled>🗑 Delete Selected</button>
         <button class="ghost danger-soft" id="btn_delete_all_orders" type="button">Delete All</button>
       </div>
     </div>
@@ -497,7 +547,7 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 
     <div class="management-title">
       <h3>Order Management</h3>
-      <span id="queue_count">0 in queue</span>
+      <span><span id="queue_count">0 in queue</span> · <span id="selected_orders_count">0 selected</span></span>
     </div>
     <div class="order-filters">
       <input id="orders_search" placeholder="Search orders..." aria-label="Search orders">
@@ -506,16 +556,17 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
       </select>
       <select id="orders_category_filter" aria-label="Filter by category">
         <option value="all">All Types/category</option>
-        <option>💎 Diamonds</option><option>⭐ Starlight</option><option>🔥 MLBB Booster</option><option>🟣 Verified Squad</option><option>🎁 Skin Gifting</option><option>Roblox</option><option>Subscription</option><option>Pilot</option>
       </select>
     </div>
+    <p class="hint bulk-selection-hint">Tick the checklist beside each order to copy, download, or delete multiple receipts.</p>
     <div class="table-wrap">
       <table class="orders-table">
-        <thead><tr><th>#</th><th>Order ID</th><th>Product</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
-        <tbody id="orders_table_body"><tr><td colspan="8" class="empty-orders">No saved orders yet.</td></tr></tbody>
+        <thead><tr><th class="select-column"><input id="orders_select_all" type="checkbox" aria-label="Select all visible orders"></th><th>#</th><th>Order ID</th><th>Order / Product</th><th>Category</th><th>Customer</th><th>Amount</th><th>Status</th><th id="reminder_date_header">Reminder Date</th><th>PNG Copy / Download Date</th><th>Action</th></tr></thead>
+        <tbody id="orders_table_body"><tr><td colspan="11" class="empty-orders">No saved orders yet.</td></tr></tbody>
       </table>
     </div>
   </section>
+
 </div>
 
 
@@ -570,6 +621,50 @@ function genOrderNo(){
   let s=""; for(let i=0;i<7;i++) s+=ch[Math.floor(Math.random()*ch.length)];
   return "#DGCESTORE-"+s;
 }
+function normalizeOrderId(value){return String(value||"").trim().replace(/^#/ ,"");}
+const RECEIPT_SIGNATURE_FIELDS=["f_category","f_cust","f_order","f_price","f_ign","f_uid","f_server","f_ign_label","f_uid_label","f_server_label","f_discount","f_admin","f_pay","f_voucher","f_footer1","f_handle","f_date","f_qr"];
+function receiptFieldsSignature(){
+  const values=RECEIPT_SIGNATURE_FIELDS.map(id=>{const el=document.getElementById(id);return [id,el?String(el.value||""):""];});
+  return JSON.stringify(values);
+}
+function savedOrderFieldsSignature(order){
+  if(order?.fields)return JSON.stringify(RECEIPT_SIGNATURE_FIELDS.map(id=>[id,String(order.fields[id]??"")]));
+  const fallback={f_category:order?.category||"",f_cust:order?.customer||"",f_order:order?.product||"",f_price:String(order?.amount??"")};
+  return JSON.stringify(RECEIPT_SIGNATURE_FIELDS.map(id=>[id,String(fallback[id]??"")]));
+}
+function receiptContentSignature(){return JSON.stringify([JSON.parse(receiptFieldsSignature()),statusIdx]);}
+function savedOrderContentSignature(order){
+  if(order?.fields){
+    const values=RECEIPT_SIGNATURE_FIELDS.map(id=>[id,String(order.fields[id]??"")]);
+    return JSON.stringify([values,Math.max(0,Math.min(3,Number(order.status)||0))]);
+  }
+  const fallback={f_category:order?.category||"",f_cust:order?.customer||"",f_order:order?.product||"",f_price:String(order?.amount??"")};
+  const values=RECEIPT_SIGNATURE_FIELDS.map(id=>[id,String(fallback[id]??"")]);
+  return JSON.stringify([values,Math.max(0,Math.min(3,Number(order?.status)||0))]);
+}
+function genUniqueOrderNo(){
+  let candidate="";
+  do{candidate=normalizeOrderId(genOrderNo());}
+  while(orderRecords.some(order=>normalizeOrderId(order.id)===candidate));
+  return candidate;
+}
+function ensureUniqueOrderNoForNewReceipt(){
+  const input=document.getElementById("f_orderno");
+  const currentId=normalizeOrderId(input.value);
+  const isExplicitEdit=!!editingExistingOrderId && currentId===normalizeOrderId(editingExistingOrderId);
+  const existing=currentId?orderRecords.find(order=>normalizeOrderId(order.id)===currentId):null;
+  const currentSignature=receiptContentSignature();
+  const matchesSaved=!!existing && (currentSignature===savedOrderContentSignature(existing) || currentSignature===lastSavedReceiptSignature);
+  if(!isExplicitEdit && existing && !matchesSaved){
+    input.value="#"+genUniqueOrderNo();
+    lastSavedReceiptSignature="";
+    saveState();
+  }else if(!currentId){
+    input.value="#"+genUniqueOrderNo();
+    saveState();
+  }
+  return normalizeOrderId(input.value);
+}
 function fmtDate(dt){
   if(!dt) dt=new Date();
   const M=dt.getMonth()+1, D=dt.getDate(), Y=dt.getFullYear();
@@ -588,6 +683,22 @@ const STATUS_MESSAGES=[
 const STATUS_COLORS=[[217,119,6],[37,99,235],[13,148,136],[26,188,117]];
 const STORAGE_KEY="dgcReceiptGeneratorState_v2";
 const ORDER_STORAGE_KEY="dgcEstoreReceiptOrders_v1";
+const STARLIGHT_STORAGE_KEY="dgcEstoreStarlightOrders_v1";
+const STARLIGHT_CURRENT_ORDER_KEY="dgcEstoreStarlightCurrentOrder_v1";
+const STARLIGHT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAeN8HFUvdfCH4U7veGjo-a9-Pqv6Nd008",
+  authDomain: "dgc-estore.firebaseapp.com",
+  databaseURL: "https://dgc-estore-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dgc-estore",
+  storageBucket: "dgc-estore.firebasestorage.app"
+};
+const STARLIGHT_FIREBASE_APP_NAME = "DGCStarlightReceiptBridge";
+const STARLIGHT_FIREBASE_PATH = "starlight_receipt_orders";
+const RECEIPT_ORDERS_FIREBASE_PATH = "receipt_generator_orders";
+let receiptOrdersCloudRef = null;
+let receiptOrdersCloudReady = false;
+let receiptOrdersCloudWriteTimer = null;
+let starlightCloudRef = null;
 const PAYMENT_STORAGE_KEY="dgcEstorePaymentMethods_v1";
 const PRODUCT_STORAGE_KEY="dgcEstoreProducts";
 const CATEGORY_FORM_KEY="dgcEstoreCategoryForms_v1";
@@ -606,6 +717,13 @@ let generatedQRObjectUrl=null;
 let activeQRData="";
 let qrCustom=false;
 let qrRequestToken=0;
+let receiptHitAreas=[];
+let receiptInlineMode="";
+let existingOrderSaveTimer=null;
+let editingExistingOrderId="";
+let lastSavedReceiptSignature="";
+const selectedOrderIds=new Set();
+let lastVisibleOrderIds=[];
 
 function safeParse(raw){try{return JSON.parse(raw);}catch(e){return null;}}
 function extractList(value,kind){
@@ -664,7 +782,7 @@ function applyProductToReceipt(product){
   if(!p)return;
   if(p.name||p.product)document.getElementById("f_order").value=String(p.name||p.product);
   if(p.price!==undefined&&p.price!==null&&p.price!=="")document.getElementById("f_price").value=String(p.price);
-  if(p.category){populateCategoryOptions();document.getElementById("f_category").value=String(p.category);}
+  if(p.category){populateCategoryOptions();setReceiptCategory(String(p.category));}
   const sel=document.getElementById("f_product_select"); if(sel){const id=String(p.id||p.name||p.product||"");if([...sel.options].some(o=>o.value===id))sel.value=id;}
   saveState();render();
 }
@@ -674,7 +792,96 @@ function loadPaymentMethods(){
   return [...DEFAULT_PAYMENT_METHODS];
 }
 function loadOrderRecords(){try{const a=JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
-function saveOrderRecords(){try{localStorage.setItem(ORDER_STORAGE_KEY,JSON.stringify(orderRecords));}catch(e){alert("Hindi ma-save ang order records. Check browser storage space/settings.");}}
+function getReceiptOrdersFirebaseRef(){
+  if(receiptOrdersCloudRef)return receiptOrdersCloudRef;
+  if(typeof firebase==="undefined"||!firebase.database)return null;
+  try{
+    let app;
+    try{app=firebase.app(STARLIGHT_FIREBASE_APP_NAME);}
+    catch(_){app=firebase.initializeApp(STARLIGHT_FIREBASE_CONFIG,STARLIGHT_FIREBASE_APP_NAME);}
+    receiptOrdersCloudRef=app.database().ref(RECEIPT_ORDERS_FIREBASE_PATH);
+    return receiptOrdersCloudRef;
+  }catch(error){
+    console.warn("Receipt order Firebase connection unavailable; local backup remains active.",error);
+    return null;
+  }
+}
+function firebaseSafeOrderKey(id){
+  return encodeURIComponent(String(id||"").replace(/^#/,"")).replace(/[.#$\\[\\]]/g,ch=>"%"+ch.charCodeAt(0).toString(16));
+}
+function syncReceiptOrdersToFirebase(){
+  const root=getReceiptOrdersFirebaseRef();
+  if(!root)return Promise.resolve(false);
+  const payload={};
+  orderRecords.forEach(order=>{
+    if(order&&order.id){
+      payload[firebaseSafeOrderKey(order.id)]={
+        ...order,
+        orderId:String(order.id),
+        source:"DGC eStore Receipt Generator",
+        cloudUpdatedAt:new Date().toISOString()
+      };
+    }
+  });
+  // update() merges records. It does not erase cloud orders that are not in this browser's cache.
+  if(!Object.keys(payload).length)return Promise.resolve(true);
+  return root.update(payload).then(()=>{receiptOrdersCloudReady=true;return true;})
+    .catch(error=>{console.warn("Firebase order sync failed. Check Realtime Database rules/network.",error);return false;});
+}
+function startReceiptOrdersFirebaseSync(){
+  const root=getReceiptOrdersFirebaseRef();
+  if(!root)return;
+  root.once("value").then(snapshot=>{
+    const cloud=snapshot.val()||{};
+    const merged=new Map();
+    (Array.isArray(orderRecords)?orderRecords:[]).forEach(o=>{if(o&&o.id)merged.set(String(o.id).replace(/^#/,""),o);});
+    Object.values(cloud).forEach(o=>{
+      if(!o||!o.id)return;
+      const id=String(o.id).replace(/^#/,"");
+      const local=merged.get(id);
+      const localTime=new Date(local?.updatedAt||local?.createdAt||0).getTime();
+      const cloudTime=new Date(o.updatedAt||o.createdAt||o.cloudUpdatedAt||0).getTime();
+      if(!local||cloudTime>=localTime)merged.set(id,o);
+    });
+    orderRecords=[...merged.values()].sort((a,b)=>new Date(b.createdAt||b.updatedAt||0)-new Date(a.createdAt||a.updatedAt||0));
+    try{localStorage.setItem(ORDER_STORAGE_KEY,JSON.stringify(orderRecords));}catch(e){}
+    renderOrderDashboard();
+    receiptOrdersCloudReady=true;
+    syncReceiptOrdersToFirebase();
+  }).catch(error=>console.warn("Could not load receipt orders from Firebase.",error));
+  root.on("child_added",snap=>mergeIncomingFirebaseOrder(snap.val()));
+  root.on("child_changed",snap=>mergeIncomingFirebaseOrder(snap.val()));
+  root.on("child_removed",snap=>{
+    const removedId=normalizeOrderId(snap.val()?.id||snap.key||"");
+    orderRecords=orderRecords.filter(o=>normalizeOrderId(o.id)!==removedId);
+    selectedOrderIds.delete(removedId);
+    try{localStorage.setItem(ORDER_STORAGE_KEY,JSON.stringify(orderRecords));}catch(e){}
+    renderOrderDashboard();
+  });
+}
+function mergeIncomingFirebaseOrder(order){
+  if(!order||!order.id)return;
+  const id=String(order.id).replace(/^#/,"");
+  const i=orderRecords.findIndex(o=>String(o.id).replace(/^#/,"")===id);
+  if(i<0)orderRecords.unshift(order);
+  else{
+    const localTime=new Date(orderRecords[i].updatedAt||orderRecords[i].createdAt||0).getTime();
+    const cloudTime=new Date(order.updatedAt||order.createdAt||order.cloudUpdatedAt||0).getTime();
+    if(cloudTime>=localTime)orderRecords[i]=order;
+  }
+  try{localStorage.setItem(ORDER_STORAGE_KEY,JSON.stringify(orderRecords));}catch(e){}
+  renderOrderDashboard();
+}
+function deleteReceiptOrderFromFirebase(id){
+  const root=getReceiptOrdersFirebaseRef();
+  if(root&&id)root.child(firebaseSafeOrderKey(id)).remove().catch(error=>console.warn("Firebase order deletion failed.",error));
+}
+function saveOrderRecords(){
+  try{localStorage.setItem(ORDER_STORAGE_KEY,JSON.stringify(orderRecords));}
+  catch(e){alert("Hindi ma-save ang order records. Check browser storage space/settings.");}
+  clearTimeout(receiptOrdersCloudWriteTimer);
+  receiptOrdersCloudWriteTimer=setTimeout(syncReceiptOrdersToFirebase,60);
+}
 function handleExternalMessage(event){
   const d=event?.data||{}; if(!d||typeof d!=="object") return;
   if((d.type==="DGC_CATEGORIES_UPDATE"||d.type==="DGC_CATEGORY_LIST_UPDATED") && Array.isArray(d.items)){writeSharedList("category",d.items,false);populateCategoryOptions();populateOrderCategoryFilter();}
@@ -686,7 +893,7 @@ function handleExternalMessage(event){
   if(d.type==="DGC_REMINDER_DATE_SELECTED" && d.date){setReminderDate(d.date,false);}
   if(d.type==="DGC_CATEGORY_SELECTED" && d.category){
     const cat=String(d.category); if(!readSharedList("category").includes(cat)) writeSharedList("category",[...readSharedList("category"),cat]);
-    populateCategoryOptions(); document.getElementById("f_category").value=cat; renderCategoryFormPreview(); saveState(); render();
+    populateCategoryOptions(); setReceiptCategory(cat); saveState(); render();
   }
   if(d.type==="DGC_CUSTOMER_SELECTED" && d.customer){
     const name=String(d.customer); if(!readSharedList("customer").includes(name)) writeSharedList("customer",[...readSharedList("customer"),name]);
@@ -732,11 +939,24 @@ function populateCategoryOptions(){
   const sel=document.getElementById("f_category"); if(!sel)return;
   const current=sel.value||"MLBB";
   const defaults=["MLBB","CODM","Genshin Impact","Honor of Kings (HOK)","PUBG Mobile","Roblox","Other",...DASHBOARD_CATEGORIES];
-  const list=[...new Set([...defaults,...readSharedList("category")])];
+  const productCategories=readSharedProducts().map(product=>String(product.category||"").trim()).filter(Boolean);
+  const orderCategories=orderRecords.map(getOrderCategory).filter(Boolean);
+  const list=[...new Set([...defaults,...readSharedList("category"),...productCategories,...orderCategories])];
   sel.innerHTML="";
   list.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);});
   if(!list.includes(current)){const o=document.createElement("option");o.value=current;o.textContent=current;sel.appendChild(o);}
   sel.value=current;
+}
+function setReceiptCategory(category){
+  const value=String(category||"").trim();
+  if(!value)return;
+  const sel=document.getElementById("f_category"); if(!sel)return;
+  if(![...sel.options].some(option=>option.value===value)){
+    const option=document.createElement("option");option.value=value;option.textContent=value;sel.appendChild(option);
+  }
+  sel.value=value;
+  renderCategoryFormPreview();
+  populateOrderCategoryFilter();
 }
 function populateCustomerOptions(){
   const sel=document.getElementById("f_customer_select"); if(!sel)return;
@@ -761,7 +981,7 @@ function getCustomerName(){
   const typed=document.getElementById("f_cust").value.trim();
   if(typed) return typed;
   const selected=document.getElementById("f_customer_select").value;
-  return selected==="__IGN__"||selected==="__ADD__"?document.getElementById("f_ign").value.trim():selected;
+  return selected==="__IGN__"||selected==="__ADD__"?"":selected;
 }
 function rememberCustomer(){
   if(document.getElementById("f_customer_mode").value!=="custom") return;
@@ -794,9 +1014,16 @@ function restoreState(){
   try{
     const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
     if(!saved) return;
-    if(saved.fields) Object.entries(saved.fields).forEach(([id,value])=>{
-      const el=document.getElementById(id); if(el && value!==undefined) el.value=value;
-    });
+    if(saved.fields){
+      const restoredFields={...saved.fields};
+      if(String(restoredFields.f_order||"").trim().toLowerCase()==="starlight normal" && normalizeCategoryName(restoredFields.f_category||"MLBB")!=="starlight"){
+        restoredFields.f_order="";
+      }
+      Object.entries(restoredFields).forEach(([id,value])=>{
+        const el=document.getElementById(id); if(el && value!==undefined) el.value=value;
+      });
+      if(restoredFields.f_category)setReceiptCategory(restoredFields.f_category);
+    }
     if(Number.isInteger(saved.statusIdx) && saved.statusIdx>=0 && saved.statusIdx<=3) statusIdx=saved.statusIdx;
     qrCustom=!!saved.qrCustom;
     populateCategoryOptions();
@@ -823,9 +1050,11 @@ function drawReceiptBarcode(ctx,receiptNumber){
   for(let i=0;i<encoded.length;i++) total+=15*narrow+gap;
   total-=gap;
   let x=540-total/2;
-  const y=1311;
+  /* Keep the dynamic barcode at its original template position; the spacing
+     belongs above it, not by moving the barcode downward. */
+  const y=1309;
   ctx.save();
-  ctx.fillStyle="#fff"; ctx.fillRect(195,1299,690,75); // erase the template's sample barcode only
+  ctx.fillStyle="#fff"; ctx.fillRect(195,1299,690,100); // restore solid white paper behind and around the dynamic barcode
   ctx.fillStyle=rgba(TEAL);
   for(let ci=0;ci<encoded.length;ci++){
     const pattern=CODE39[encoded[ci]];
@@ -856,9 +1085,18 @@ async function loadCustomQR(content,silent=false){
     const img=new Image();
     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("QR image could not be loaded"));img.src=objectUrl;});
     if(token!==qrRequestToken){URL.revokeObjectURL(objectUrl);return false;}
+    const qrCanvas=document.createElement("canvas");
+    qrCanvas.width=230; qrCanvas.height=230;
+    const qrCtx=qrCanvas.getContext("2d",{willReadFrequently:true});
+    qrCtx.drawImage(img,0,0,230,230);
+    const qrPixels=qrCtx.getImageData(0,0,230,230);
+    for(let i=0;i<qrPixels.data.length;i+=4){
+      if(qrPixels.data[i]>=245 && qrPixels.data[i+1]>=245 && qrPixels.data[i+2]>=245) qrPixels.data[i+3]=0;
+    }
+    qrCtx.putImageData(qrPixels,0,0);
     if(generatedQRObjectUrl) URL.revokeObjectURL(generatedQRObjectUrl);
     generatedQRObjectUrl=objectUrl;
-    generatedQRImage=img;
+    generatedQRImage=qrCanvas;
     activeQRData=data;
     qrCustom=true;
     saveState();
@@ -887,7 +1125,7 @@ async function render(){
   if(!tpl.complete) await new Promise(r=>tpl.onload=r);
 
   const v=id=>document.getElementById(id).value.trim();
-  const ign=v("f_ign"), cust=getCustomerName()||ign, order=v("f_order"),
+  const ign=v("f_ign"), cust=getCustomerName(), order=v("f_order"),
         category=v("f_category"), price=fmtPrice(v("f_price")), uid=v("f_uid"), server=v("f_server"),
         ignLabel=v("f_ign_label")||"", uidLabel=v("f_uid_label")||"", serverLabel=v("f_server_label")||"",
         pay=v("f_pay"), discountInput=v("f_discount"), adminInput=v("f_admin"), note=adminInput,
@@ -900,18 +1138,22 @@ async function render(){
   if(orderno && !orderno.startsWith("#")) orderno="#"+orderno;
   if(!orderno){ orderno=genOrderNo(); document.getElementById("f_orderno").value=orderno; saveState(); }
   else if(v("f_orderno")!==orderno) document.getElementById("f_orderno").value=orderno;
-  let date=v("f_date")?fmtDate(new Date(v("f_date"))):"";
+  /* Always keep the date + time visible below Total Amount. Use the selected date when provided; otherwise show the current local date/time. */
+  let date=fmtDate(v("f_date")?new Date(v("f_date")):new Date());
 
   const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
   ctx.clearRect(0,0,1080,1920);
   ctx.drawImage(tpl,0,0);
   drawReceiptBarcode(ctx,orderno);
-  if(qrCustom && generatedQRImage && generatedQRImage.complete){
-    ctx.fillStyle="#fff"; ctx.fillRect(688,1509,244,242);
+  if(qrCustom && generatedQRImage){
+    ctx.clearRect(688,1509,244,242);
     ctx.drawImage(generatedQRImage,695,1516,230,230);
   }
 
   /* Dynamic status message */
+  receiptHitAreas=[];
+  receiptHitAreas.push({kind:"status-steps",x:CARD_L-20,y:390,w:CARD_R-CARD_L+40,h:120});
+  receiptHitAreas.push({kind:"status",x:CARD_L-20,y:535,w:CARD_R-CARD_L+40,h:90});
   drawTracked(ctx,STATUS_MESSAGES[statusIdx],268,NS(500,24),"#fff",2,CX);
 
   /* Status tracker — previous steps green, current step uses its own status color. */
@@ -939,40 +1181,42 @@ async function render(){
   ctx.beginPath(); ctx.roundRect(CARD_R-pw,py-ph/2,pw,ph,ph/2); ctx.fill();
   drawText(ctx,pt,CARD_R-pw/2,py+1,pf,"#fff","center");
 
-  /* dashed dividers */
+  /* Keep the upper divider fixed; the lower divider follows the detail content. */
   ctx.strokeStyle=rgba(DIVIDER); ctx.lineWidth=3;
-  for(const y of [645,1105]){
-    for(let x=CARD_L;x<CARD_R;x+=21){
-      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(Math.min(x+12,CARD_R),y); ctx.stroke();
-    }
+  for(let x=CARD_L;x<CARD_R;x+=21){
+    ctx.beginPath(); ctx.moveTo(x,645); ctx.lineTo(Math.min(x+12,CARD_R),645); ctx.stroke();
   }
 
-  /* Detail rows reflow automatically. Customer appears first, followed by Category.
-     When Admin Note is blank, add a small spacer after Customer so Category sits lower. */
+  /* If Customer is blank, Category leads the section, followed by a clear spacer
+     before Order, IGN, User ID, Server, and Payment Method. */
+  const hasCustomer=!!String(cust||"").trim();
   const rows=[
-    ["Customer",cust],
-    ["Category",category],
-    ["Order",order],
-    [ignLabel,ign],
-    [uidLabel,uid],
-    [serverLabel,server],
-    ["Payment Method",pay]
+    ...(hasCustomer?[["Customer",cust,"f_cust"]]:[]),
+    ["Category",category,"f_category"],
+    ["Order",order,"f_order"],
+    [ignLabel,ign,"f_ign"],
+    [uidLabel,uid,"f_uid"],
+    [serverLabel,server,"f_server"],
+    ["Payment Method",pay,"f_pay"]
   ].filter(([lab,val])=>String(lab||"").trim() && String(val||"").trim());
-  const rowStart=690, rowGap=50;
+  const rowStart=690, rowGap=hasCustomer?46:50;
   let nextRowY=rowStart, lastRowY=rowStart;
-  rows.forEach(([lab,val])=>{
+  rows.forEach(([lab,val,field])=>{
     const y=nextRowY;
+    receiptHitAreas.push({kind:field==="f_category"?"category":"field",field,label:lab,x:CARD_L-20,y:y-27,w:CARD_R-CARD_L+40,h:54});
     drawText(ctx,lab,CARD_L,y,NS(700,30),rgba(DARK));
     drawText(ctx,val,CARD_R,y,NS(700,28),rgba(VALUE),"right");
     lastRowY=y;
     nextRowY=y+rowGap;
-    if(lab==="Customer" && !note) nextRowY+=32;
+    if(hasCustomer && lab==="Customer") nextRowY+=24;
+    else if(!hasCustomer && lab==="Category") nextRowY+=32;
   });
 
   /* Admin Note — premium gold row with its title on the left and value on the right. */
   const noteBoxY=lastRowY+28;
   if(note){
     const boxX=CARD_L-12, boxY=noteBoxY, boxW=(CARD_R-CARD_L)+24, boxH=80;
+    receiptHitAreas.push({kind:"field",field:"f_admin",label:"Admin Note",x:boxX,y:boxY-8,w:boxW,h:boxH+16});
     ctx.save();
     ctx.fillStyle=rgba(GOLD,.13); ctx.beginPath(); ctx.roundRect(boxX,boxY,boxW,boxH,13); ctx.fill();
     ctx.strokeStyle=rgba(GOLD,.62); ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(boxX,boxY,boxW,boxH,13); ctx.stroke();
@@ -996,37 +1240,55 @@ async function render(){
     }
     ctx.restore();
   }
+  /* With no Admin Note, Payment Method gets one normal spacer (the same
+     spacing used after Category). With a note, keep the existing note/divider flow. */
+  const lowerDividerY = note ? 1105 : lastRowY + rowGap + 32;
+  ctx.strokeStyle=rgba(DIVIDER); ctx.lineWidth=3;
+  for(let x=CARD_L;x<CARD_R;x+=21){
+    ctx.beginPath(); ctx.moveTo(x,lowerDividerY); ctx.lineTo(Math.min(x+12,CARD_R),lowerDividerY); ctx.stroke();
+  }
 
-  /* Total amount — discount is independent from Admin Note. Original is gray, italic and struck through. */
-  drawText(ctx,"Total Amount",CARD_L,1175,NS(900,44),rgba(DARK));
+  /* Total amount and date follow the divider; keep the barcode at its original position. */
+  const totalY = lowerDividerY + 70;
+  const dateY = totalY + 86;
+  receiptHitAreas.push({kind:"field",field:"f_price",label:"Price (₱)",x:CARD_L-20,y:totalY-38,w:CARD_R-CARD_L+40,h:76});
+  drawText(ctx,"Total Amount",CARD_L,totalY,NS(900,44),rgba(DARK));
   if(finalNum!==null){
     const finTxt="₱"+finalNum.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
     const gf=NS(800,46), of=SER(400,30,true);
     ctx.font=gf; const fw=ctx.measureText(finTxt).width;
     ctx.font=of; const ow=ctx.measureText(price).width;
     const gap=26, ox=CARD_R-fw-gap;   /* original ends dito, green starts after gap */
-    drawText(ctx,price,ox,1174,of,rgba(GRAYC),"right");
+    drawText(ctx,price,ox,totalY-1,of,rgba(GRAYC),"right");
     ctx.strokeStyle=rgba(GRAYC); ctx.lineWidth=3; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(ox-ow,1174); ctx.lineTo(ox+2,1174); ctx.stroke();
-    drawText(ctx,finTxt,CARD_R,1174,gf,rgba(GREEN),"right");
+    ctx.beginPath(); ctx.moveTo(ox-ow,totalY-1); ctx.lineTo(ox+2,totalY-1); ctx.stroke();
+    drawText(ctx,finTxt,CARD_R,totalY-1,gf,rgba(GREEN),"right");
   } else {
-    drawText(ctx,price,CARD_R,1174,NS(800,46),rgba(TEAL),"right");
+    drawText(ctx,price,CARD_R,totalY-1,NS(800,46),rgba(TEAL),"right");
   }
 
   /* date + order # */
-  drawText(ctx,date,CARD_L+1,1261,NS(400,26),rgba(GRAYC));
-  drawText(ctx,orderno,932,1261,NS(400,26),rgba(GRAYC),"right");
+  receiptHitAreas.push({kind:"field",field:"f_date",label:"Receipt Date / Reminder Date",x:CARD_L-20,y:dateY-31,w:570,h:62});
+  drawText(ctx,date,CARD_L+1,dateY,NS(400,26),rgba(GRAYC));
+  drawText(ctx,orderno,932,dateY,NS(400,26),rgba(GRAYC),"right");
 
   /* footer gold texts — measured from example PNG */
+  receiptHitAreas.push({kind:"field",field:"f_footer1",label:"Gold Footer Text 1",x:145,y:1584,w:790,h:72});
+  receiptHitAreas.push({kind:"field",field:"f_handle",label:"Gold Footer Handle",x:145,y:1678,w:790,h:70});
   drawText(ctx,footer1,167,1620,SER(400,27,true),rgba(GOLD));
   drawText(ctx,handle,167,1713,SER(700,32,false),rgba(GOLD));
   /* voucher — appear lang kapag may na-input */
-  if(voucher) drawTracked(ctx,`Voucher Code: ${voucher}`,1770,SER(400,20,true),rgba(GOLD),0,820);
+  if(voucher){
+    receiptHitAreas.push({kind:"field",field:"f_voucher",label:"Voucher Code",x:145,y:1740,w:790,h:70});
+    drawTracked(ctx,`Voucher Code: ${voucher}`,1770,SER(400,20,true),rgba(GOLD),0,820);
+  }
 }
 
 /* ================= ORDER MANAGEMENT ================= */
 const STATUS_NAMES=["Pending","Paid","Processing","Completed"];
 function money(value){return "₱"+Number(value||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function getOrderCategory(record){return String(record?.fields?.f_category||record?.category||"").trim();}
+function normalizeCategoryName(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function currentOrderSnapshot(){
   const rawPrice=parseFloat(String(document.getElementById("f_price").value).replace(/[^\d.]/g,""))||0;
   const discount=parseDiscount(document.getElementById("f_discount").value,rawPrice);
@@ -1035,6 +1297,10 @@ function currentOrderSnapshot(){
     id:(document.getElementById("f_orderno").value.trim()||genOrderNo()).replace(/^#/,""),
     category:document.getElementById("f_category").value,
     product:document.getElementById("f_order").value.trim(),
+    quantity:parseStarlightQuantity({
+      product:document.getElementById("f_order").value.trim(),
+      fields:Object.fromEntries(FIELD_IDS.map(id=>{const el=document.getElementById(id);return [id,el?el.value:""];}))
+    }),
     customer:getCustomerName(),
     amount,
     status:statusIdx,
@@ -1044,28 +1310,250 @@ function currentOrderSnapshot(){
     updatedAt:new Date().toISOString()
   };
 }
+function isStarlightOrder(record){
+  return normalizeCategoryName(getOrderCategory(record))==="starlight";
+}
+function parseStarlightQuantity(record){
+  const fields=record?.fields||{};
+  const explicit=Number(record?.quantity ?? record?.starlightQuantity ?? record?.qty ?? fields.f_qty ?? fields.quantity);
+  if(Number.isFinite(explicit)&&explicit>0)return Math.min(999,Math.max(1,Math.floor(explicit)));
+  const product=String(record?.product||record?.itemName||fields.f_order||"");
+  const patterns=[
+    /\b(?:qty|quantity)\s*[:=#-]?\s*(\d+)\b/i,
+    /\b(\d+)\s*(?:pcs?|pieces?)\b/i,
+    /\b(\d+)\s*[x×]\s*(?=(?:starlight|nsl|psl|combo)\b)/i,
+    /\b(?:starlight|nsl|psl|combo)(?:[\s\w-]{0,24})?\s*[x×]\s*(\d+)\b/i
+  ];
+  for(const pattern of patterns){
+    const match=product.match(pattern);
+    if(match){const qty=parseInt(match[1],10);if(Number.isFinite(qty)&&qty>0)return Math.min(999,qty);}
+  }
+  return 1;
+}
+function getStarlightFirebaseRef(){
+  if(starlightCloudRef)return starlightCloudRef;
+  if(typeof firebase==="undefined"||!firebase.database)return null;
+  try{
+    let app;
+    try{app=firebase.app(STARLIGHT_FIREBASE_APP_NAME);}
+    catch(_){app=firebase.initializeApp(STARLIGHT_FIREBASE_CONFIG,STARLIGHT_FIREBASE_APP_NAME);}
+    starlightCloudRef=app.database().ref(STARLIGHT_FIREBASE_PATH);
+    return starlightCloudRef;
+  }catch(error){
+    console.warn("Starlight cloud bridge is unavailable; local bridge remains active.",error);
+    return null;
+  }
+}
+function starlightFirebaseKey(id){
+  return encodeURIComponent(String(id||"").replace(/^#/,"")).replace(/\./g,"%2E");
+}
+function publishStarlightCloudOrder(record){
+  const root=getStarlightFirebaseRef();
+  if(!root||!record||!record.id)return;
+  const fields=record.fields||{};
+  const qty=parseStarlightQuantity(record);
+  const id=String(record.id).replace(/^#/,"");
+  const cloudRecord={
+    orderId:id,
+    source:"DGC eStore Receipt Generator",
+    category:getOrderCategory(record),
+    itemName:record.product||fields.f_order||"",
+    product:record.product||fields.f_order||"",
+    quantity:qty,
+    enteredCustomerName:record.customer||"",
+    customerName:record.customer||"Walk-in",
+    ign:fields.f_ign||"",
+    gameId:fields.f_uid||"",
+    serverId:fields.f_server||"",
+    createdAt:record.createdAt||record.updatedAt||new Date().toISOString(),
+    updatedAt:record.updatedAt||new Date().toISOString(),
+    status:Number(record.status)||0,
+    paymentStatus:Number(record.status)>=1?"Paid":"Unpaid",
+    amount:Number(record.amount)||0,
+    reminderDate:record.date||"",
+    isStarlight:true
+  };
+  root.child(starlightFirebaseKey(id)).set(cloudRecord).catch(error=>{
+    console.warn("Starlight cloud order could not be synced. It remains saved locally for retry.",error);
+  });
+}
+function removeStarlightCloudOrder(id){
+  const root=getStarlightFirebaseRef();
+  if(!root||!id)return;
+  root.child(starlightFirebaseKey(id)).remove().catch(error=>console.warn("Starlight cloud order could not be removed.",error));
+}
+function retryStarlightCloudSync(){
+  const root=getStarlightFirebaseRef();
+  if(!root)return;
+  try{
+    const stored=JSON.parse(localStorage.getItem(STARLIGHT_STORAGE_KEY)||"[]");
+    if(!Array.isArray(stored))return;
+    const valid=stored.filter(isStarlightOrder);
+    const stale=stored.filter(item=>!isStarlightOrder(item));
+    if(stale.length){
+      localStorage.setItem(STARLIGHT_STORAGE_KEY,JSON.stringify(valid));
+      stale.forEach(item=>removeStarlightCloudOrder(item.id));
+      const current=JSON.parse(localStorage.getItem(STARLIGHT_CURRENT_ORDER_KEY)||"null");
+      if(current&&!isStarlightOrder(current)){
+        if(valid.length)localStorage.setItem(STARLIGHT_CURRENT_ORDER_KEY,JSON.stringify(valid[0]));
+        else localStorage.removeItem(STARLIGHT_CURRENT_ORDER_KEY);
+      }
+    }
+    valid.forEach(publishStarlightCloudOrder);
+  }catch(error){console.warn("Unable to retry local Starlight orders.",error);}
+}
+function removeStarlightOrder(id){
+  const cleanId=String(id||"").replace(/^#/,"");
+  if(!cleanId)return;
+  try{
+    const stored=JSON.parse(localStorage.getItem(STARLIGHT_STORAGE_KEY)||"[]");
+    const linkedOrders=Array.isArray(stored)?stored.filter(item=>String(item.id||"").replace(/^#/,"")!==cleanId):[];
+    localStorage.setItem(STARLIGHT_STORAGE_KEY,JSON.stringify(linkedOrders));
+    const current=JSON.parse(localStorage.getItem(STARLIGHT_CURRENT_ORDER_KEY)||"null");
+    if(current&&String(current.id||"").replace(/^#/,"")===cleanId){
+      if(linkedOrders.length)localStorage.setItem(STARLIGHT_CURRENT_ORDER_KEY,JSON.stringify(linkedOrders[0]));
+      else localStorage.removeItem(STARLIGHT_CURRENT_ORDER_KEY);
+    }
+  }catch(e){console.warn("Starlight order removal could not be saved",e);}
+  notifyLinkedPage("DGC_STARLIGHT_ORDER_REMOVE",{orderId:cleanId});
+  removeStarlightCloudOrder(cleanId);
+}
+function syncStarlightOrder(record){
+  if(!record||!record.id)return;
+  const id=String(record.id).replace(/^#/,"");
+  if(!isStarlightOrder(record)){
+    removeStarlightOrder(id);
+    return;
+  }
+  let linkedOrders=[];
+  try{
+    const stored=JSON.parse(localStorage.getItem(STARLIGHT_STORAGE_KEY)||"[]");
+    linkedOrders=Array.isArray(stored)?stored:[];
+  }catch(e){}
+  const index=linkedOrders.findIndex(item=>String(item.id||"").replace(/^#/,"")===id);
+  const linkedRecord={...record,quantity:parseStarlightQuantity(record),source:"DGC eStore Receipt Generator",linkedPage:"starlight.html",syncedAt:new Date().toISOString()};
+  if(index>=0)linkedOrders[index]={...linkedOrders[index],...linkedRecord};
+  else linkedOrders.unshift(linkedRecord);
+  try{
+    localStorage.setItem(STARLIGHT_STORAGE_KEY,JSON.stringify(linkedOrders));
+    localStorage.setItem(STARLIGHT_CURRENT_ORDER_KEY,JSON.stringify(linkedRecord));
+  }catch(e){console.warn("Starlight order sync could not be saved",e);}
+  notifyLinkedPage("DGC_STARLIGHT_ORDER_SYNC",{order:linkedRecord,orderId:id});
+  publishStarlightCloudOrder(linkedRecord);
+}
+function openStarlightForOrder(id){
+  const record=orderRecords.find(item=>String(item.id).replace(/^#/,"")===String(id).replace(/^#/,""));
+  if(!record)return;
+  syncStarlightOrder(record);
+  const url="starlight.html?source=receipt-generator&integration=starlight&orderId="+encodeURIComponent(record.id);
+  const opened=window.open(url,"_blank");
+  if(!opened)alert("Your browser blocked Starlight. Allow pop-ups or open starlight.html from the same folder.");
+}
 function upsertCurrentOrder(){
+  ensureUniqueOrderNoForNewReceipt();
+  saveState();
   const record=currentOrderSnapshot();
   document.getElementById("f_orderno").value="#"+record.id;
-  const i=orderRecords.findIndex(x=>String(x.id).replace(/^#/,"")===record.id);
-  if(i>=0) orderRecords[i]={...orderRecords[i],...record,createdAt:orderRecords[i].createdAt||record.createdAt}; else orderRecords.unshift(record);
-  saveOrderRecords(); rememberCustomer(); renderOrderDashboard();
+  const i=orderRecords.findIndex(x=>normalizeOrderId(x.id)===record.id);
+  if(i>=0)orderRecords[i]={...orderRecords[i],...record,createdAt:orderRecords[i].createdAt||record.createdAt};
+  else orderRecords.unshift(record);
+  const savedRecord=orderRecords.find(x=>String(x.id).replace(/^#/,"")===record.id)||record;
+  saveOrderRecords();
+  syncStarlightOrder(savedRecord);
+  rememberCustomer();
+  lastSavedReceiptSignature=receiptContentSignature();
+  renderOrderDashboard();
+}
+function stampPngActionForOrder(id,action,refresh=true){
+  const normalizedId=normalizeOrderId(id);
+  const index=orderRecords.findIndex(item=>normalizeOrderId(item.id)===normalizedId);
+  if(index<0)return false;
+  const recordedAt=new Date().toISOString();
+  const previous=Array.isArray(orderRecords[index].pngActions)?orderRecords[index].pngActions:[];
+  const pngActions=[...previous,{action,at:recordedAt}].slice(-100);
+  const patch={pngActionAt:recordedAt,copyAt:recordedAt,downloadAt:recordedAt};
+  orderRecords[index]={...orderRecords[index],...patch,pngActions,updatedAt:recordedAt};
+  saveOrderRecords();
+  syncStarlightOrder(orderRecords[index]);
+  if(refresh)renderOrderDashboard();
+  return true;
+}
+function recordPngAction(action){
+  /* Save the order first, then timestamp the successful PNG action. */
+  upsertCurrentOrder();
+  const id=normalizeOrderId(document.getElementById("f_orderno").value);
+  stampPngActionForOrder(id,action,true);
 }
 function updateExistingOrderStatus(){
-  const id=document.getElementById("f_orderno").value.trim().replace(/^#/,"");
-  if(!id)return;
-  const i=orderRecords.findIndex(x=>String(x.id).replace(/^#/,"")===id);
-  if(i>=0){orderRecords[i]={...orderRecords[i],status:statusIdx,updatedAt:new Date().toISOString()};saveOrderRecords();renderOrderDashboard();}
+  const id=normalizeOrderId(document.getElementById("f_orderno").value);
+  const index=orderRecords.findIndex(order=>normalizeOrderId(order.id)===id);
+  if(index>=0 && (!editingExistingOrderId || normalizeOrderId(editingExistingOrderId)!==id) && receiptFieldsSignature()===savedOrderFieldsSignature(orderRecords[index])){
+    const updated={...orderRecords[index],status:statusIdx,updatedAt:new Date().toISOString()};
+    orderRecords[index]=updated;
+    saveOrderRecords();syncStarlightOrder(updated);
+    lastSavedReceiptSignature=receiptContentSignature();
+    renderOrderDashboard();
+    return true;
+  }
+  return persistExistingOrderFromForm();
+}
+function persistExistingOrderFromForm(){
+  const id=normalizeOrderId(document.getElementById("f_orderno").value);
+  if(!id || !editingExistingOrderId || id!==normalizeOrderId(editingExistingOrderId))return false;
+  const i=orderRecords.findIndex(x=>normalizeOrderId(x.id)===id);
+  if(i<0)return false;
+  const previous=orderRecords[i];
+  const snapshot=currentOrderSnapshot();
+  const updated={...previous,...snapshot,id:previous.id,createdAt:previous.createdAt||snapshot.createdAt,updatedAt:new Date().toISOString()};
+  orderRecords[i]=updated;
+  saveOrderRecords();
+  syncStarlightOrder(updated);
+  rememberCustomer();
+  renderOrderDashboard();
+  return true;
+}
+function scheduleExistingOrderSave(){
+  clearTimeout(existingOrderSaveTimer);
+  if(!editingExistingOrderId)return;
+  existingOrderSaveTimer=setTimeout(()=>persistExistingOrderFromForm(),450);
 }
 function localDateKey(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function formatRecordedAt(value){if(!value)return "—";const d=new Date(value);if(Number.isNaN(d.getTime()))return "—";return d.toLocaleString("en-PH",{timeZone:"Asia/Manila",dateStyle:"medium",timeStyle:"short"});}
+function getPngActionTimestamp(record){
+  const values=[record?.pngActionAt,record?.copyAt,record?.downloadAt]
+    .filter(Boolean)
+    .map(value=>({value,time:new Date(value).getTime()}))
+    .filter(item=>Number.isFinite(item.time))
+    .sort((a,b)=>b.time-a.time);
+  return values[0]?.value||"";
+}
 function populateOrderCategoryFilter(){
   const sel=document.getElementById("orders_category_filter");if(!sel)return;
   const current=sel.value||"all";
-  const values=[...new Set([...DASHBOARD_CATEGORIES,...readSharedList("category"),...orderRecords.map(o=>o.category).filter(Boolean)])];
+  populateCategoryOptions();
+  const receiptCategories=document.getElementById("f_category");
+  const values=[...new Set([...receiptCategories.options].map(option=>String(option.value||"").trim()).filter(Boolean))];
   sel.innerHTML="";
   const all=document.createElement("option");all.value="all";all.textContent="All Types/category";sel.appendChild(all);
   values.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);});
   sel.value=values.includes(current)?current:"all";
+}
+function updateBulkSelectionUI(){
+  const validSelected=[...selectedOrderIds].filter(id=>orderRecords.some(order=>normalizeOrderId(order.id)===id));
+  const count=validSelected.length;
+  const countLabel=document.getElementById("selected_orders_count");
+  if(countLabel)countLabel.textContent=count+" selected";
+  ["btn_bulk_copy","btn_bulk_download","btn_bulk_delete"].forEach(id=>{
+    const button=document.getElementById(id);if(button)button.disabled=count===0;
+  });
+  const selectAll=document.getElementById("orders_select_all");
+  if(selectAll){
+    const visible=lastVisibleOrderIds;
+    const selectedVisible=visible.filter(id=>selectedOrderIds.has(id)).length;
+    selectAll.checked=visible.length>0 && selectedVisible===visible.length;
+    selectAll.indeterminate=selectedVisible>0 && selectedVisible<visible.length;
+    selectAll.disabled=visible.length===0;
+  }
 }
 function renderOrderDashboard(){
   populateOrderCategoryFilter();
@@ -1090,47 +1578,220 @@ function renderOrderDashboard(){
   const sf=document.getElementById("orders_status_filter").value;
   const cf=document.getElementById("orders_category_filter").value;
   const filtered=orderRecords.filter(o=>{
-    const matchesSearch=!search||[o.id,o.product,o.customer,o.category].some(x=>String(x||"").toLowerCase().includes(search));
+    const matchesSearch=!search||[o.id,o.product,o.customer,getOrderCategory(o)].some(x=>String(x||"").toLowerCase().includes(search));
     const matchesStatus=sf==="all"||String(o.status)===sf;
-    const matchesCategory=cf==="all"||String(o.category||"")===cf;
+    const matchesCategory=cf==="all"||getOrderCategory(o)===cf;
     return matchesSearch&&matchesStatus&&matchesCategory;
   });
+  lastVisibleOrderIds=filtered.map(o=>normalizeOrderId(o.id));
+  const showReminderDate=orderRecords.some(o=>String(o.date||o.fields?.f_date||"").trim());
+  const reminderHeader=document.getElementById("reminder_date_header");
+  if(reminderHeader)reminderHeader.style.display=showReminderDate?"":"none";
   const body=document.getElementById("orders_table_body");body.innerHTML="";
-  if(!filtered.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.className="empty-orders";td.textContent=orderRecords.length?"No orders match your filters.":"No saved orders yet. Generate a receipt to add an order.";tr.appendChild(td);body.appendChild(tr);return;}
+  if(!filtered.length){
+    const tr=document.createElement("tr"),td=document.createElement("td");
+    td.colSpan=11;td.className="empty-orders";
+    td.textContent=orderRecords.length?"No orders match your filters.":"No saved orders yet. Generate, copy, or download a receipt to add an order.";
+    tr.appendChild(td);body.appendChild(tr);updateBulkSelectionUI();return;
+  }
   filtered.forEach((o,i)=>{
+    const orderId=normalizeOrderId(o.id);
     const tr=document.createElement("tr");
-    const date=o.date?new Date(o.date).toLocaleString("en-PH",{dateStyle:"short",timeStyle:"short"}):"—";
-    const cells=[String(i+1),"#"+o.id,o.product||"—",o.customer||"—",money(o.amount),STATUS_NAMES[o.status]||"Pending",date];
-    cells.forEach((value,j)=>{const td=document.createElement("td");td.textContent=value;if(j===5){const chip=document.createElement("span");chip.className="status-chip s"+o.status;chip.textContent=value;td.textContent="";td.appendChild(chip);}tr.appendChild(td);});
+    const selectCell=document.createElement("td");selectCell.className="select-cell";
+    const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.className="order-select-checkbox";checkbox.checked=selectedOrderIds.has(orderId);checkbox.setAttribute("aria-label","Select order #"+orderId);
+    checkbox.addEventListener("change",()=>{if(checkbox.checked)selectedOrderIds.add(orderId);else selectedOrderIds.delete(orderId);updateBulkSelectionUI();});
+    selectCell.appendChild(checkbox);tr.appendChild(selectCell);
+    const dateValue=o.date||o.fields?.f_date||"";
+    const date=dateValue?new Date(dateValue).toLocaleString("en-PH",{dateStyle:"short",timeStyle:"short"}):"";
+    const product=o.product||o.fields?.f_order||"—";
+    const customer=o.customer||o.fields?.f_cust||"—";
+    const category=getOrderCategory(o)||"—";
+    const cells=[String(i+1),"#"+orderId,product,category,customer,money(o.amount),STATUS_NAMES[o.status]||"Pending",date,formatRecordedAt(getPngActionTimestamp(o))];
+    cells.forEach((value,j)=>{
+      const td=document.createElement("td");td.textContent=value;
+      if(j===7&&!showReminderDate)td.style.display="none";
+      if(j===6){const chip=document.createElement("span");chip.className="status-chip s"+o.status;chip.textContent=value;td.textContent="";td.appendChild(chip);}
+      tr.appendChild(td);
+    });
     const action=document.createElement("td");
     const load=document.createElement("button");load.className="order-action";load.type="button";load.textContent="Load";load.addEventListener("click",()=>loadOrderIntoForm(o.id));
-    const del=document.createElement("button");del.className="order-action delete";del.type="button";del.textContent="Delete";del.addEventListener("click",()=>{if(confirm("Delete order #"+o.id+"?")){orderRecords=orderRecords.filter(x=>String(x.id)!==String(o.id));saveOrderRecords();renderOrderDashboard();}});
+    if(isStarlightOrder(o)){
+      const starlight=document.createElement("button");starlight.className="order-action";starlight.type="button";starlight.textContent="⭐ Starlight";
+      starlight.addEventListener("click",()=>openStarlightForOrder(o.id));
+      action.appendChild(starlight);
+    }
+    const del=document.createElement("button");del.className="order-action delete";del.type="button";del.textContent="Delete";
+    del.addEventListener("click",()=>{
+      if(confirm("Delete order #"+orderId+"?")){
+        if(isStarlightOrder(o))removeStarlightOrder(o.id);
+        deleteReceiptOrderFromFirebase(o.id);
+        orderRecords=orderRecords.filter(x=>normalizeOrderId(x.id)!==orderId);
+        selectedOrderIds.delete(orderId);saveOrderRecords();renderOrderDashboard();
+      }
+    });
     action.append(load,del);tr.appendChild(action);body.appendChild(tr);
   });
+  updateBulkSelectionUI();
 }
 function loadOrderIntoForm(id){
-  const o=orderRecords.find(x=>String(x.id)===String(id));if(!o)return;
+  const o=orderRecords.find(x=>normalizeOrderId(x.id)===normalizeOrderId(id));if(!o)return;
+  editingExistingOrderId=normalizeOrderId(o.id);
   document.getElementById("f_orderno").value="#"+o.id;
-  document.getElementById("f_category").value=o.category||"MLBB";
-  document.getElementById("f_order").value=o.product||"";
+  populateCategoryOptions();
+  setReceiptCategory(getOrderCategory(o)||"MLBB");
+  document.getElementById("f_order").value=o.product||o.fields?.f_order||"";
   if(o.fields){Object.entries(o.fields).forEach(([field,value])=>{const el=document.getElementById(field);if(el&&value!==undefined)el.value=value;});}
   else {
     document.getElementById("f_cust").value=o.customer||"";
     document.getElementById("f_customer_mode").value=o.customer?"custom":"ign";
   }
+  setReceiptCategory(getOrderCategory(o)||"MLBB");
   populateCustomerOptions();
   if(o.customer && [...document.getElementById("f_customer_select").options].some(x=>x.value===o.customer)) document.getElementById("f_customer_select").value=o.customer;
   statusIdx=Number(o.status)||0;
   document.querySelectorAll("#status_row button").forEach(b=>b.classList.toggle("active",+b.dataset.i===statusIdx));
+  lastSavedReceiptSignature=receiptContentSignature();
   saveState();render();window.scrollTo({top:0,behavior:"smooth"});
 }
 function exportOrders(){
-  const cols=["Order ID","Product","Category","Customer","Amount","Status","Reminder Date"];
+  const cols=["Order ID","Order / Product","Category","Customer","Amount","Status","Reminder Date","PNG Copy / Download Date","PNG Activity History"];
   const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const rows=orderRecords.map(o=>["#"+o.id,o.product,o.category,o.customer,Number(o.amount||0).toFixed(2),STATUS_NAMES[o.status]||"Pending",o.date]);
+  const rows=orderRecords.map(o=>["#"+o.id,o.product||o.fields?.f_order||"",getOrderCategory(o),o.customer||o.fields?.f_cust||"",Number(o.amount||0).toFixed(2),STATUS_NAMES[o.status]||"Pending",o.date,formatRecordedAt(getPngActionTimestamp(o)),(Array.isArray(o.pngActions)?o.pngActions:[]).map(x=>`${x.action} — ${formatRecordedAt(x.at)}`).join(" | ")]);
   const csv="\ufeff"+[cols,...rows].map(r=>r.map(esc).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="DGC-eStore-Orders-"+localDateKey(new Date())+".csv";a.click();URL.revokeObjectURL(url);
 }
+function getSelectedOrderRecords(){
+  const selected=new Set([...selectedOrderIds].map(normalizeOrderId));
+  return orderRecords.filter(order=>selected.has(normalizeOrderId(order.id)));
+}
+function receiptTextForOrder(order){
+  const fields=order.fields||{};
+  const line=(label,value)=>String(value??"").trim()?`${label}: ${String(value).trim()}`:"";
+  return [
+    "DGC eStore RECEIPT",
+    line("Order ID","#"+normalizeOrderId(order.id)),
+    line("Category",getOrderCategory(order)),
+    line("Customer",order.customer||fields.f_cust),
+    line("Order",order.product||fields.f_order),
+    line("Price",money(fields.f_price||order.amount)),
+    line("Discount",fields.f_discount),
+    line("Total Amount",money(order.amount)),
+    line("IGN",fields.f_ign),
+    line("User ID / Game ID",fields.f_uid),
+    line("Server",fields.f_server),
+    line("Payment Method",fields.f_pay),
+    line("Status",STATUS_NAMES[Number(order.status)]||"Pending"),
+    line("Reminder Date",order.date||fields.f_date)
+  ].filter(Boolean).join("\n");
+}
+function fallbackCopyText(text){
+  const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+  let copied=false;try{copied=document.execCommand("copy");}catch(e){}
+  area.remove();return copied;
+}
+async function copySelectedReceipts(){
+  const records=getSelectedOrderRecords();if(!records.length){alert("Select at least one order first.");return;}
+  const text=records.map(receiptTextForOrder).join("\n\n------------------------------\n\n");
+  const savedFields={};FIELD_IDS.forEach(id=>{const el=document.getElementById(id);if(el)savedFields[id]=el.value;});
+  const savedStatus=statusIdx,savedEditId=editingExistingOrderId,savedSignature=lastSavedReceiptSignature;
+  let copiedAsImages=false,copiedAsText=false;
+  try{
+    if(!navigator.clipboard?.write||!window.isSecureContext||!window.ClipboardItem)throw new Error("Multiple image clipboard is unavailable");
+    const items=[];
+    for(const order of records){
+      applyOrderToReceiptForm(order);
+      await render();
+      const blob=await new Promise((resolve,reject)=>{
+        document.getElementById("cv").toBlob(value=>value?resolve(value):reject(new Error("Receipt image could not be prepared")),"image/png");
+      });
+      items.push(new ClipboardItem({"image/png":blob}));
+    }
+    await navigator.clipboard.write(items);
+    records.forEach(order=>stampPngActionForOrder(order.id,"Copied",false));
+    copiedAsImages=true;
+  }catch(error){
+    console.warn("Bulk PNG clipboard copy is unavailable; falling back to receipt details text.",error);
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
+      else if(!fallbackCopyText(text))throw new Error("Text clipboard unavailable");
+      copiedAsText=true;
+    }catch(copyError){copiedAsText=fallbackCopyText(text);}
+  }finally{
+    FIELD_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&savedFields[id]!==undefined)el.value=savedFields[id];});
+    statusIdx=savedStatus;editingExistingOrderId=savedEditId;lastSavedReceiptSignature=savedSignature;
+    document.querySelectorAll("#status_row button").forEach(btn=>btn.classList.toggle("active",+btn.dataset.i===statusIdx));
+    populateCategoryOptions();populateCustomerOptions();renderPaymentMethods(document.getElementById("f_pay").value);
+    saveState();await render();renderOrderDashboard();
+  }
+  if(copiedAsImages)alert(records.length+" receipt PNG(s) copied to clipboard.");
+  else if(copiedAsText)alert("The browser could not copy multiple PNG images, so the selected receipt details were copied as text instead.");
+  else alert("Copy failed. Please allow clipboard access and try again.");
+}
+function applyOrderToReceiptForm(order){
+  const category=getOrderCategory(order)||"MLBB";
+  populateCategoryOptions();
+  setReceiptCategory(category);
+  if(order.fields){
+    Object.entries(order.fields).forEach(([field,value])=>{const el=document.getElementById(field);if(el&&value!==undefined)el.value=value;});
+  }else{
+    document.getElementById("f_cust").value=order.customer||"";
+    document.getElementById("f_customer_mode").value=order.customer?"custom":"ign";
+  }
+  document.getElementById("f_orderno").value="#"+normalizeOrderId(order.id);
+  document.getElementById("f_category").value=category;
+  document.getElementById("f_order").value=order.product||order.fields?.f_order||"";
+  document.getElementById("f_customer_mode").value=(order.customer||order.fields?.f_cust)?"custom":"ign";
+  const payment=order.fields?.f_pay||"";
+  if(payment&&!paymentMethods.includes(payment))paymentMethods.push(payment);
+  if(payment)renderPaymentMethods(payment);
+  statusIdx=Math.max(0,Math.min(3,Number(order.status)||0));
+  document.querySelectorAll("#status_row button").forEach(button=>button.classList.toggle("active",+button.dataset.i===statusIdx));
+}
+function downloadCanvasReceipt(order){
+  const a=document.createElement("a");
+  a.download="DGC-eStore-Receipt-"+normalizeOrderId(order.id)+".png";
+  a.href=document.getElementById("cv").toDataURL("image/png");
+  document.body.appendChild(a);a.click();a.remove();
+}
+async function downloadSelectedReceipts(){
+  const records=getSelectedOrderRecords();if(!records.length){alert("Select at least one order first.");return;}
+  const savedFields={};FIELD_IDS.forEach(id=>{const el=document.getElementById(id);if(el)savedFields[id]=el.value;});
+  const savedStatus=statusIdx,savedEditId=editingExistingOrderId,savedSignature=lastSavedReceiptSignature;
+  const button=document.getElementById("btn_bulk_download");
+  if(button){button.disabled=true;button.textContent="Preparing receipts...";}
+  let downloaded=0;
+  try{
+    for(const order of records){
+      applyOrderToReceiptForm(order);
+      await render();
+      downloadCanvasReceipt(order);
+      stampPngActionForOrder(order.id,"Downloaded",false);
+      downloaded++;
+      await new Promise(resolve=>setTimeout(resolve,220));
+    }
+  }catch(error){console.error("Bulk receipt download failed",error);alert("Some receipts could not be downloaded. Please try again.");}
+  finally{
+    FIELD_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&savedFields[id]!==undefined)el.value=savedFields[id];});
+    statusIdx=savedStatus;editingExistingOrderId=savedEditId;lastSavedReceiptSignature=savedSignature;
+    document.querySelectorAll("#status_row button").forEach(btn=>btn.classList.toggle("active",+btn.dataset.i===statusIdx));
+    populateCategoryOptions();populateCustomerOptions();renderPaymentMethods(document.getElementById("f_pay").value);
+    saveState();await render();
+    if(button){button.textContent="⬇ Download Selected Receipts";updateBulkSelectionUI();}
+  }
+  if(downloaded)alert(downloaded+" receipt PNG file(s) downloaded. Your current form was restored.");
+}
+function deleteSelectedOrders(){
+  const records=getSelectedOrderRecords();if(!records.length){alert("Select at least one order first.");return;}
+  if(!confirm("Delete "+records.length+" selected order(s)? This cannot be undone."))return;
+  records.forEach(order=>{
+    if(isStarlightOrder(order))removeStarlightOrder(order.id);
+    deleteReceiptOrderFromFirebase(order.id);
+    selectedOrderIds.delete(normalizeOrderId(order.id));
+  });
+  orderRecords=orderRecords.filter(order=>!records.some(selected=>normalizeOrderId(selected.id)===normalizeOrderId(order.id)));
+  saveOrderRecords();renderOrderDashboard();
+}
+
 function copyCategoryForm(){
   const cat=document.getElementById("f_category").value;
   const form=getCategoryFormTemplate(cat);
@@ -1150,8 +1811,12 @@ document.querySelectorAll("#status_row button").forEach(b=>{
   };
 });
 
-document.getElementById("btn_gen").onclick=async()=>{saveState();await render();upsertCurrentOrder();};
+document.getElementById("btn_gen").onclick=async()=>{
+  ensureUniqueOrderNoForNewReceipt();
+  saveState();await render();upsertCurrentOrder();
+};
 document.getElementById("btn_reset").onclick=()=>{
+  editingExistingOrderId="";lastSavedReceiptSignature="";
   FIELD_IDS.forEach(id=>{const el=document.getElementById(id);if(el) el.value="";});
   document.getElementById("f_category").value="MLBB";
   document.getElementById("f_customer_mode").value="ign";
@@ -1178,15 +1843,19 @@ document.getElementById("btn_qr_default").onclick=()=>{
   document.getElementById("f_qr").value="https://m.me/dgcestore";
   saveState(); render();
 };
-document.getElementById("btn_dl").onclick=()=>{
+document.getElementById("btn_dl").onclick=async()=>{
+  ensureUniqueOrderNoForNewReceipt();
+  saveState();
+  await render();
   const a=document.createElement("a");
   a.download="DGC-eStore-Receipt-"+Date.now()+".png";
   a.href=document.getElementById("cv").toDataURL("image/png");
   a.click();
+  recordPngAction("Downloaded");
 };
 FIELD_IDS.forEach(id=>{
   const el=document.getElementById(id); if(!el) return;
-  const update=()=>{saveState(); if(id!=="f_qr"){clearTimeout(window.__t);window.__t=setTimeout(render,350);}};
+  const update=()=>{saveState(); if(id!=="f_qr"){clearTimeout(window.__t);window.__t=setTimeout(render,350);} scheduleExistingOrderSave();};
   el.addEventListener("input",update);
   el.addEventListener("change",update);
 });
@@ -1194,6 +1863,7 @@ document.getElementById("f_category").addEventListener("change",()=>{
   renderCategoryFormPreview();
   saveState();
   populateOrderCategoryFilter();
+  scheduleExistingOrderSave();
 });
 document.getElementById("f_product_select").addEventListener("change",e=>{
   if(e.target.value)applyProductToReceipt(e.target.value);
@@ -1207,8 +1877,11 @@ document.getElementById("f_customer_select").addEventListener("change",e=>{
   saveState();render();
 });
 document.getElementById("f_cust").addEventListener("input",()=>{
-  document.getElementById("f_customer_mode").value=document.getElementById("f_cust").value.trim()?"custom":"ign";
+  const hasCustomer=!!document.getElementById("f_cust").value.trim();
+  document.getElementById("f_customer_mode").value=hasCustomer?"custom":"ign";
+  if(!hasCustomer)document.getElementById("f_customer_select").value="__IGN__";
   saveState();clearTimeout(window.__customerRenderTimer);window.__customerRenderTimer=setTimeout(render,250);
+  scheduleExistingOrderSave();
 });
 document.getElementById("btn_add_payment").addEventListener("click",()=>{
   const input=document.getElementById("f_pay_new"),name=input.value.trim();if(!name){alert("Enter a payment method first.");return;}
@@ -1223,9 +1896,16 @@ document.getElementById("btn_remove_payment").addEventListener("click",()=>{
 });
 document.getElementById("btn_copy_form").addEventListener("click",copyCategoryForm);
 document.getElementById("btn_export_orders").addEventListener("click",exportOrders);
+document.getElementById("btn_bulk_copy").addEventListener("click",copySelectedReceipts);
+document.getElementById("btn_bulk_download").addEventListener("click",downloadSelectedReceipts);
+document.getElementById("btn_bulk_delete").addEventListener("click",deleteSelectedOrders);
+document.getElementById("orders_select_all").addEventListener("change",event=>{
+  lastVisibleOrderIds.forEach(id=>{if(event.target.checked)selectedOrderIds.add(id);else selectedOrderIds.delete(id);});
+  renderOrderDashboard();
+});
 document.getElementById("btn_delete_all_orders").addEventListener("click",()=>{
   if(!orderRecords.length){alert("There are no saved orders to delete.");return;}
-  if(confirm("Delete ALL saved orders? This cannot be undone.")){orderRecords=[];saveOrderRecords();renderOrderDashboard();}
+  if(confirm("Delete ALL saved orders? This cannot be undone.")){orderRecords.filter(isStarlightOrder).forEach(o=>removeStarlightOrder(o.id));orderRecords.forEach(o=>deleteReceiptOrderFromFirebase(o.id));orderRecords=[];selectedOrderIds.clear();editingExistingOrderId="";lastSavedReceiptSignature="";saveOrderRecords();renderOrderDashboard();}
 });
 ["orders_search","orders_status_filter","orders_category_filter"].forEach(id=>document.getElementById(id).addEventListener(id==="orders_search"?"input":"change",renderOrderDashboard));
 document.getElementById("f_date").addEventListener("change",e=>{
@@ -1242,6 +1922,116 @@ window.addEventListener("storage",event=>{
 });
 window.addEventListener("focus",()=>{populateCategoryOptions();populateCustomerOptions();populateProductOptions();populateOrderCategoryFilter();});
 
+
+/* ================= DIRECT RECEIPT EDITING =================
+   Click a visible receipt value to edit its source form field.
+   Double-click Category for its dropdown; click the status area for status choices. */
+function findReceiptHit(event){
+  const cv=document.getElementById("cv");
+  const rect=cv.getBoundingClientRect();
+  const x=(event.clientX-rect.left)/rect.width*cv.width;
+  const y=(event.clientY-rect.top)/rect.height*cv.height;
+  for(let i=receiptHitAreas.length-1;i>=0;i--){
+    const h=receiptHitAreas[i];
+    if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return {hit:h,x,y};
+  }
+  return null;
+}
+function openReceiptInlineSelect(hit,mode){
+  const editor=document.getElementById("receipt_inline_editor");
+  const box=document.querySelector(".preview-card .canvas-box");
+  const cv=document.getElementById("cv");
+  const cvRect=cv.getBoundingClientRect();
+  const boxRect=box.getBoundingClientRect();
+  const left=cvRect.left-boxRect.left+(hit.x/cv.width)*cvRect.width;
+  const top=cvRect.top-boxRect.top+(hit.y/cv.height)*cvRect.height;
+  editor.innerHTML="";
+  receiptInlineMode=mode;
+  editor.dataset.mode=mode;
+  let options=[];
+  let selected="";
+  if(mode==="category"){
+    const source=document.getElementById("f_category");
+    options=[...source.options].map(o=>({value:o.value,label:o.textContent}));
+    selected=source.value;
+  }else{
+    options=["PENDING","PAID","PROCESSING","COMPLETED"].map((label,i)=>({value:String(i),label}));
+    selected=String(statusIdx);
+  }
+  options.forEach(item=>{
+    const option=document.createElement("option");
+    option.value=item.value;option.textContent=item.label;editor.appendChild(option);
+  });
+  editor.value=selected;
+  const width=Math.min(210,Math.max(150,box.clientWidth-16));
+  editor.style.width=width+"px";
+  editor.style.left=Math.max(8,Math.min(box.clientWidth-width-8,left-width/2))+"px";
+  editor.style.top=Math.max(8,Math.min(box.clientHeight-44,top-18))+"px";
+  editor.classList.add("show");
+  editor.focus();
+}
+function commitReceiptInlineSelect(){
+  const editor=document.getElementById("receipt_inline_editor");
+  if(!editor.classList.contains("show"))return;
+  const mode=editor.dataset.mode;
+  if(mode==="category"){
+    document.getElementById("f_category").value=editor.value;
+    renderCategoryFormPreview();
+    populateOrderCategoryFilter();
+  }else if(mode==="status"){
+    statusIdx=Math.max(0,Math.min(3,Number(editor.value)||0));
+    document.querySelectorAll("#status_row button").forEach(b=>b.classList.toggle("active",+b.dataset.i===statusIdx));
+  }
+  editor.classList.remove("show");
+  saveState();
+  render().then(()=>persistExistingOrderFromForm());
+}
+function editReceiptField(hit){
+  const field=document.getElementById(hit.field);
+  if(!field)return;
+  const original=field.value;
+  const next=window.prompt("Edit "+hit.label+":",original);
+  if(next===null)return;
+  field.value=next;
+  if(hit.field==="f_cust"){
+    const hasCustomer=!!next.trim();
+    document.getElementById("f_customer_mode").value=hasCustomer?"custom":"ign";
+    document.getElementById("f_customer_select").value=hasCustomer?"__ADD__":"__IGN__";
+  }
+  if(hit.field==="f_pay")renderPaymentMethods(next);
+  if(hit.field==="f_date"&&next.trim()){
+    try{REMINDER_KEYS.forEach(k=>localStorage.setItem(k,next));notifyLinkedPage("DGC_REMINDER_DATE_SELECTED",{date:next});}catch(e){}
+  }
+  saveState();
+  render().then(()=>persistExistingOrderFromForm());
+}
+const receiptCanvas=document.getElementById("cv");
+receiptCanvas.addEventListener("click",event=>{
+  const found=findReceiptHit(event);if(!found)return;
+  const hit=found.hit;
+  if(hit.kind==="status")openReceiptInlineSelect(found,"status");
+  else if(hit.kind==="status-steps"){
+    let nearest=0,best=Infinity;
+    cx.forEach((center,i)=>{const distance=Math.abs(found.x-center);if(distance<best){best=distance;nearest=i;}});
+    statusIdx=nearest;
+    document.querySelectorAll("#status_row button").forEach(b=>b.classList.toggle("active",+b.dataset.i===statusIdx));
+    saveState();render().then(()=>persistExistingOrderFromForm());
+  }
+  else if(hit.kind==="field")editReceiptField(hit);
+});
+receiptCanvas.addEventListener("dblclick",event=>{
+  const found=findReceiptHit(event);if(!found||found.hit.kind!=="category")return;
+  event.preventDefault();openReceiptInlineSelect(found,"category");
+});
+receiptCanvas.addEventListener("mousemove",event=>{
+  const found=findReceiptHit(event);
+  receiptCanvas.style.cursor=found?"pointer":"default";
+});
+document.getElementById("receipt_inline_editor").addEventListener("change",commitReceiptInlineSelect);
+document.addEventListener("click",event=>{
+  const editor=document.getElementById("receipt_inline_editor");
+  if(editor.classList.contains("show")&&!editor.contains(event.target)&&event.target!==receiptCanvas)editor.classList.remove("show");
+});
 
 /* ================= SPECIAL FORM PARSER =================
    Parses the DGC "special form" paste (bold unicode labels, emojis, etc.)
@@ -1283,8 +2073,9 @@ document.getElementById("btn_parse").addEventListener("click", () => {
   };
   const setVal = (id, v) => { if (v !== undefined) document.getElementById(id).value = v; };
 
-  setVal("f_category", grab("category", "game", "game category"));
-  setVal("f_order",  grab("order", "order / package", "package", "game / service", "service", "subscription / plan", "plan", "hero / skin name", "skin name", "squad badge / duration"));
+  const parsedCategory=grab("category", "game", "game category");
+  if(parsedCategory!==undefined){populateCategoryOptions();setReceiptCategory(parsedCategory);}
+  setVal("f_order",  grab("order", "order / product", "order / package", "package", "game / service", "service", "subscription / plan", "plan", "hero / skin name", "skin name", "squad badge / duration"));
   setVal("f_price",  (grab("price", "amount", "total") ?? "").replace(/[₱,\s]/g, ""));
   setVal("f_ign",    grab("ign", "ign name", "in-game name", "roblox username", "username", "account username", "player name", "gamertag", "giftee ign", "gift recipient ign"));
   setVal("f_uid",    (grab("user id", "userid", "game id", "id", "open id", "openid", "account id", "player id") ?? "").replace(/\s/g, ""));
@@ -1332,14 +2123,19 @@ document.getElementById("btn_parse").addEventListener("click", () => {
 /* ================= COPY PNG FOR MESSENGER =================
    Copies the rendered receipt canvas itself as a PNG image straight to
    the clipboard, so it can be pasted directly into Messenger chats. */
-document.getElementById("btn_copy").addEventListener("click", () => {
+document.getElementById("btn_copy").addEventListener("click", async () => {
+  ensureUniqueOrderNoForNewReceipt();
   const b = document.getElementById("btn_copy");
   const done = () => {
+    saveState();
+    recordPngAction("Copied");
     b.textContent = "✅ Copied! Paste sa Messenger";
     setTimeout(() => b.textContent = "\ud83d\udccb Copy PNG", 2000);
   };
   const fail = () => alert("Hindi na-copy ang PNG dito. Gamitin mo na lang ang \u2b07\ufe0f Download PNG, tapos i-attach sa Messenger. \ud83d\udccb");
   const cv = document.getElementById("cv");
+  saveState();
+  await render();
 
   if (navigator.clipboard && window.isSecureContext && window.ClipboardItem) {
     cv.toBlob(blob => {
@@ -1356,8 +2152,10 @@ populateCustomerOptions();
 populateProductOptions();
 renderPaymentMethods();
 restoreState();
+retryStarlightCloudSync();
 renderCategoryFormPreview();
 renderOrderDashboard();
+startReceiptOrdersFirebaseSync();
 tpl.onload=render; if(tpl.complete) render();
 </script>
 <script>
