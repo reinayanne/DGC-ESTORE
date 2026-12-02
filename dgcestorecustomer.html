@@ -1,26 +1,327 @@
 
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DGC eStore — Customers</title><style>
-:root{--pink:#d63384;--pink2:#ef70ad;--pale:#fff1f7;--line:#f2c9dc;--ink:#79304f;--muted:#a45d7c;--gold:#c59a35;--green:#188a57;--red:#b42318}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DGC eStore — Customers</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--pink:#ff4fa3;--pink2:#ff7bbf;--pale:#fff1f7;--line:#f2c9dc;--ink:#79304f;--muted:#a45d7c;--gold:#c59a35;--green:#188a57;--red:#b42318}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#fff7fb;color:var(--ink)}
-body{padding:0 16px 40px}.shell{max-width:1120px;margin:0 auto}.topbar{position:sticky;top:0;z-index:10;margin:0 -16px 24px;padding:14px max(16px,calc((100vw - 1120px)/2));background:linear-gradient(110deg,#ff4fa3,#ff7bbf,#ffc0dc);box-shadow:0 5px 18px #d6338428;color:#fff}
-.brandline{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:.04em;font-size:18px}.subtitle{font-size:12px;opacity:.9;margin-top:3px}.nav{display:flex;gap:7px;flex-wrap:wrap}.nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;padding:8px 11px;border-radius:10px;background:#ffffff24;border:1px solid #ffffff55}.nav a.active,.nav a:hover{background:#fff;color:var(--pink)}
-main{max-width:1120px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:10px 0 18px}.page-head h1{margin:0;color:var(--pink);font-size:27px}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.layout{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 25px #7c28500c}.panel h2{margin:0 0 14px;color:var(--pink);font-size:15px;letter-spacing:.04em}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:800;color:#a23a70;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}.field textarea{min-height:84px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink2);box-shadow:0 0 0 3px #ef70ad20}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:var(--pale);color:var(--pink);font-weight:850;font-size:12px;cursor:pointer}.btn.primary{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border:0}.btn.danger{background:#fff0f0;color:var(--red);border-color:#f2c4c4}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.muted{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 0 0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{max-width:300px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink)}.items{display:grid;gap:9px}.item{border:1px solid #f1d9e5;border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#fffafd,#fff)}.item-main{min-width:0}.item-title{font-weight:850;color:#87365c;overflow-wrap:anywhere}.item-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}.item-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.item-actions .btn{padding:7px 9px;font-size:10px}.empty{border:1px dashed var(--line);padding:28px;text-align:center;border-radius:13px;color:#ad7891;font-size:13px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff1f7;color:#b22d70;font-size:10px;font-weight:850}.notice{padding:11px 13px;border-radius:11px;background:#fff8e7;border:1px solid #f1dfad;color:#85651d;font-size:12px;line-height:1.5;margin-bottom:15px}
-.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calendar-head strong{color:var(--pink);font-size:17px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekday{text-align:center;font-size:10px;font-weight:900;color:#a45d7c;padding:6px 0}.day{min-height:80px;border:1px solid #f1dce7;border-radius:10px;background:#fff;padding:7px;text-align:left;color:var(--ink);cursor:pointer}.day.muted-day{opacity:.4}.day.today{border:2px solid var(--pink2)}.day.selected{background:#fff0f7;border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}.day-num{font-weight:900;font-size:12px}.day-count{display:block;margin-top:6px;font-size:9px;color:var(--pink);font-weight:900}.reminder-list{display:grid;gap:8px;margin-top:12px}.reminder{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fffafd}.reminder strong{font-size:12px;color:#87365c}.reminder small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.topbar{position:static}.page-head h1{font-size:23px}.day{min-height:64px;padding:5px}.day-count{font-size:8px}}
-</style></head><body><header class="topbar"><div class="shell brandline"><div><div class="brand">DGC eSTORE</div><div class="subtitle">Connected Business Management</div></div><nav class="nav"><a href="dgcreceipt.html">Receipt</a><a href="dgcestorecustomer.html">Customers</a><a href="dgcestorecalendar.html">Calendar</a><a href="dgcestoreproducts.html">Products</a><a href="dgcestorecategories.html">Categories</a></nav></div></header><main><div class="page-head"><div><h1>Customer Directory</h1><p>Add, edit, and organize customer names shared with the receipt generator.</p></div><span class="pill" id="count">0 customers</span></div><div class="layout"><section class="panel"><h2 id="formTitle">Add Customer</h2><div class="field"><label for="customerName">Customer Name *</label><input id="customerName" placeholder="Enter customer name" maxlength="100"></div><div class="actions"><button class="btn primary" id="saveBtn">Save Customer</button><button class="btn" id="clearBtn" type="button">Clear</button></div><p class="muted">Saved customers appear in the receipt generator's “Select or Add Customer” dropdown.</p></section><section class="panel"><div class="toolbar"><h2 style="margin:0">Saved Customers</h2><input id="search" placeholder="Search customers…"></div><div class="items" id="list"></div></section></div></main><script>
+body{padding:0 16px 40px}
+header{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;margin:0 -16px 18px;backdrop-filter:blur(18px);background:linear-gradient(270deg,#ff4fa3,#ff7bbf,#ffb3d9);background-size:400% 400%;animation:flow 12s ease infinite;box-shadow:0 6px 24px rgba(255,79,163,.35)}
+@keyframes flow{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.header-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.header-left img{height:40px;max-height:40px;width:auto}.motto{font-size:14px;font-weight:600;font-style:italic;letter-spacing:.4px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;color:#fff}.header-icons{display:flex;align-items:center;gap:6px;flex-shrink:0}.header-icons a,.header-icons button{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:#fff;text-decoration:none;transition:.3s;flex-shrink:0;background:transparent;border:0;cursor:pointer}.header-icons i{font-size:16px}.header-icons a:hover,.header-icons button:hover{background:#ffffff30}
+main{max-width:1250px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:10px 0 18px}.page-head h1{margin:0;color:var(--pink);font-size:27px}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.pill{display:inline-block;padding:6px 11px;border-radius:20px;background:#fff1f7;color:#b22d70;font-size:11px;font-weight:850}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 25px #7c28500c;margin-bottom:18px}.panel h2{margin:0;color:var(--pink);font-size:16px}.top-wrap{position:relative}.top-customer{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #efd18d;border-radius:16px;padding:13px 16px;background:linear-gradient(110deg,#fff9e9,#fff);color:#805e12;cursor:pointer}.top-customer .crown{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f5d46d,#c59a35);color:#fff;display:grid;place-items:center;font-size:20px}.top-customer strong{display:block;font-size:14px}.top-customer small{display:block;color:#9b7a2b;margin-top:3px}.top-customer .chevron{margin-left:auto}.top-dropdown{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid #efd18d;border-radius:16px;padding:14px;box-shadow:0 15px 40px #59300b22;z-index:20}.top-dropdown.show{display:block}.top-title{font-weight:850;color:#9a741f;margin-bottom:10px}.periods{display:flex;gap:7px;margin-bottom:10px}.periods button{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--pink);font-size:11px;font-weight:800;cursor:pointer}.periods button.active{background:var(--pink);color:#fff}.rank-row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid #f7e5ee;cursor:pointer}.rank-row:last-child{border-bottom:0}.rank-no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff0c2;color:#9a741f;font-weight:900}.rank-name{font-size:13px;font-weight:800;flex:1}.rank-meta{font-size:11px;color:var(--muted);text-align:right}.rank-cert{border:0;background:#fff7df;color:#9a741f;border-radius:8px;padding:7px 9px;cursor:pointer}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:190px;max-width:360px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--ink);font:inherit}.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:var(--pale);color:var(--pink);font-weight:850;font-size:12px;cursor:pointer}.btn.primary{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border:0}.btn.danger{background:#fff0f0;color:var(--red);border-color:#f2c4c4}.btn:disabled{opacity:.45;cursor:not-allowed}.bulk-bar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;background:#fff5f5;border:1px solid #f2c4c4;border-radius:12px;margin-bottom:12px}.bulk-bar.show{display:flex}.bulk-bar strong{font-size:12px;color:var(--red);margin-right:auto}
+.items{display:grid;gap:9px}.item{border:1px solid #f1d9e5;border-radius:13px;padding:13px;display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#fffafd,#fff);cursor:pointer;transition:.2s}.item:hover{border-color:#efa3c5;box-shadow:0 5px 18px #7c285012;transform:translateY(-1px)}.item.selected{background:#fff0f2;border-color:#e99}.item-check{display:none;width:19px;height:19px;accent-color:var(--red);flex-shrink:0}.selection-mode .item-check{display:block}.avatar{width:42px;height:42px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink2),var(--pink));color:#fff;font-weight:900}.item-main{min-width:0;flex:1}.item-title{font-weight:850;color:#87365c;overflow-wrap:anywhere}.item-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}.item-chevron{color:#d98caf}.empty{border:1px dashed var(--line);padding:28px;text-align:center;border-radius:13px;color:#ad7891;font-size:13px}.muted{font-size:11px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+.overlay{position:fixed;inset:0;background:#32132388;backdrop-filter:blur(7px);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px}.overlay.active{display:flex}.modal{background:#fff;border-radius:20px;width:100%;max-width:760px;max-height:92vh;overflow:hidden;box-shadow:0 25px 80px #32132355;display:flex;flex-direction:column}.modal-head{padding:18px 22px;background:linear-gradient(110deg,#ffe4f0,#fff4f8);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.modal-head h3{margin:0;color:var(--pink);font-size:18px}.close{border:0;background:#fff;color:var(--pink);width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer}.modal-body{padding:20px 22px;overflow:auto}.modal-foot{padding:14px 22px;border-top:1px solid #f5dce8;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.detail-grid,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail{padding:12px;border:1px solid #f4dce7;border-radius:12px;background:#fffafd;min-width:0}.detail label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#b66b8d;font-weight:850;margin-bottom:5px}.detail strong{font-size:13px;color:#79304f;overflow-wrap:anywhere;white-space:pre-wrap}.field{margin-bottom:12px}.field label{display:block;font-size:11px;font-weight:850;color:#a23a70;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none}.field textarea{min-height:75px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--pink2);box-shadow:0 0 0 3px #ef70ad20}.full{grid-column:1/-1}.section-label{grid-column:1/-1;font-size:12px;font-weight:900;color:var(--pink);padding:8px 0 2px;border-bottom:1px solid #f5dce8}
+.certificate{background:linear-gradient(135deg,#fdfcf8 0%,#f7f4ed 50%,#fdfcf8 100%);border:3px solid #c59a35;padding:0;text-align:center;color:#155b60;max-width:800px;margin:auto;position:relative;overflow:hidden;box-shadow:0 0 0 4px rgba(212,175,55,.25),inset 0 0 60px rgba(212,175,55,.05)}
+.certificate:before{content:"";position:absolute;inset:10px;border:2px solid #c59a35;pointer-events:none;z-index:3}
+.certificate:after{content:"";position:absolute;inset:17px;border:1px dashed #5d9da0;pointer-events:none;z-index:3}
+.certificate-header{background:linear-gradient(135deg,#073f45 0%,#16777d 100%);padding:25px 20px;border-bottom:4px solid #c59a35;position:relative;display:flex;align-items:center;justify-content:center;min-height:112px}
+.certificate-header:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(212,175,55,.16),transparent 68%)}
+.certificate-header img{height:68px;width:auto;max-width:80%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 5px 10px rgba(0,0,0,.35))}
+.cert-body{padding:36px 42px 30px;position:relative;z-index:1;background-image:radial-gradient(#0d5d6508 1px,transparent 1px);background-size:18px 18px}
+.cert-presented{font-size:12px;color:#155b60;margin:8px 0 12px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.certificate h2{font-family:Georgia,"Times New Roman",serif;font-size:28px;letter-spacing:3px;margin:10px 0 18px;color:#155b60}
+.certificate .recipient{font-family:Georgia,"Times New Roman",serif;font-size:38px;font-weight:800;color:#155b60;margin:20px 0 12px;overflow-wrap:anywhere}
+.certificate p{font-size:14px;line-height:1.7}
+.cert-divider{width:140px;height:3px;background:linear-gradient(90deg,transparent,#c59a35,transparent);margin:24px auto;border-radius:2px;position:relative}
+.cert-divider:before,.cert-divider:after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);color:#c59a35;font-size:10px}
+.cert-divider:before{left:-16px}.cert-divider:after{right:-16px}
+.cert-achievement{font-size:15px;color:#155b60;font-weight:600;margin:10px 0 0;line-height:1.7}
+.cert-footer{background:linear-gradient(180deg,#f8f9fa 0%,#eef2f5 100%);padding:24px 32px 26px;text-align:center;border-top:2px solid #c59a35;position:relative;z-index:1}
+.cert-signoff-row{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);align-items:start;column-gap:24px;width:100%;max-width:650px;margin:0 auto}
+.cert-date-box,.cert-signature-area{min-width:0;width:100%;text-align:center;display:grid;grid-template-rows:42px 1px auto;align-items:end}
+.cert-date-label,.cert-founder-role{font-family:Arial,sans-serif;font-size:10px;color:#c59a35;text-transform:uppercase;letter-spacing:2px;font-weight:800;line-height:1.2;margin:5px 0 0;white-space:nowrap}.cert-founder-role{grid-row:3}
+.cert-date-value{font-family:Georgia,"Times New Roman",serif;font-size:17px;color:#073f45;font-weight:700;margin:0;align-self:end;justify-self:center;max-width:100%;overflow-wrap:anywhere}
+.cert-date-line,.cert-sign-line{display:block;width:190px;max-width:100%;height:1px;background:#c59a35;margin:0 auto;box-sizing:border-box}
+.cert-logo-box{width:92px;text-align:center;align-self:center}
+.cert-logo-box img{height:62px;width:82px;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.cert-signature-area{position:relative}
+.cert-signature-area .cert-uploaded-signature{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;width:100%;max-width:175px;height:42px;object-fit:contain;margin:0}
+.cert-founder-name{font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:700;color:#073f45;letter-spacing:1px;line-height:1.1}
 
-const CHANNEL_NAME='dgc-estore-sync';let channel=null;try{if('BroadcastChannel'in window){channel=new BroadcastChannel(CHANNEL_NAME);channel.onmessage=e=>onSharedMessage(e.data||{});}}catch(e){}
-function send(type,payload={}){const message={type,...payload};try{channel?.postMessage(message);}catch(e){}try{if(window.opener&&!window.opener.closed)window.opener.postMessage(message,location.origin);}catch(e){}}
-function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback;}catch(e){return fallback;}}
-function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){alert('Unable to save. Check available browser storage.');}}
-function onSharedMessage(data){}
+.signature-preview{max-width:180px;max-height:70px;object-fit:contain;display:block;margin:10px auto}
+.signature-tools{border:1px dashed #dca5bf;border-radius:12px;padding:12px;margin-top:12px;background:#fffafd}
+.signature-tools input{font-size:12px}
+.signature-tools img{max-width:160px;max-height:60px;object-fit:contain;display:block;margin:8px auto 0}
+.signature-note{font-size:11px;color:var(--muted);line-height:1.5}
+@media(max-width:700px){.certificate{padding:0}.cert-body{padding:28px 22px 24px}.certificate h2{font-size:22px;letter-spacing:2px}.certificate .recipient{font-size:29px}.cert-footer{padding:20px 18px}.cert-signoff-row{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);column-gap:10px}.cert-logo-box{width:64px}.cert-logo-box img{width:64px;height:54px}.cert-date-value{font-size:13px}.cert-date-label,.cert-founder-role{font-size:9px;letter-spacing:1px}.cert-signature-area .cert-uploaded-signature{height:34px}.cert-founder-name{font-size:20px}}
+@media(max-width:430px){.cert-signoff-row{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);column-gap:6px}.cert-logo-box{width:52px}.cert-logo-box img{width:52px;height:48px}.cert-date-label,.cert-founder-role{font-size:8px;letter-spacing:.5px}.cert-date-value{font-size:11px}.cert-date-line,.cert-sign-line{width:100%}}
+@media(max-width:700px){body{padding:0 10px 30px}.detail-grid,.form-grid{grid-template-columns:1fr}.full,.section-label{grid-column:1}.cert-signoff{flex-direction:column;align-items:center}.certificate{padding:18px}.certificate h2{font-size:23px}.certificate .recipient{font-size:25px}.cert-stats{gap:16px}.header-left img{height:34px}.motto{font-size:11px}}
+</style>
+</head>
+<body>
+<audio id="bgMusic" src="coffee.mp3" loop></audio>
+<header>
+  <div class="header-left"><img src="adminlogo.png" alt="Logo"><div class="motto" id="motto"></div></div>
+  <div class="header-icons">
+    <a href="juliesitemap.html" title="Site Map" aria-label="Site Map"><i class="fas fa-map"></i></a>
+    <a id="musicToggle" href="#" title="Toggle music" aria-label="Toggle music"><i class="fas fa-music"></i></a>
+  </div>
+</header>
+<main>
+  <div class="top-wrap">
+    <button class="top-customer" id="topCustomerBtn" type="button">
+      <span class="crown"><i class="fas fa-crown"></i></span>
+      <span><strong id="topCustomerName">Loading top customer...</strong><small><i class="fas fa-trophy"></i> Top Customer · All-time ranking</small></span>
+      <i class="fas fa-chevron-down chevron"></i>
+    </button>
+    <div class="top-dropdown" id="topCustomerDropdown">
+      <div class="top-title"><i class="fas fa-trophy"></i> Top Customers</div>
+      <div class="periods">
+        <button class="active" data-period="overall">Overall</button>
+        <button data-period="monthly">This Month</button>
+        <button data-period="yearly">This Year</button>
+      </div>
+      <div id="topCustomerList"></div>
+    </div>
+  </div>
 
-const KEY='dgcEstoreCustomers',ALT=['dgcestoreCustomers','dgcCustomers','dgc_estore_customers'];let customers=[],editing=null;
-function load(){const raw=readJSON(KEY,null);if(Array.isArray(raw))customers=raw.map(x=>typeof x==='string'?x:(x?.name||x?.customerName||'')).filter(Boolean);else{for(const k of ALT){const a=readJSON(k,null);if(Array.isArray(a)){customers=a.map(x=>typeof x==='string'?x:(x?.name||x?.customerName||'')).filter(Boolean);break;}}}customers=[...new Set(customers)];render();}
-function persist(){customers=[...new Set(customers.map(x=>x.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));store(KEY,customers);send('DGC_CUSTOMERS_UPDATE',{items:customers});render();}
-function resetForm(){editing=null;document.getElementById('customerName').value='';document.getElementById('formTitle').textContent='Add Customer';document.getElementById('saveBtn').textContent='Save Customer';}
-function edit(name){editing=name;document.getElementById('customerName').value=name;document.getElementById('formTitle').textContent='Edit Customer';document.getElementById('saveBtn').textContent='Update Customer';document.getElementById('customerName').focus();}
-function use(name){send('DGC_CUSTOMER_SELECTED',{customer:name});localStorage.setItem('dgcEstoreSelectedCustomer',name);alert(name+' selected. Return to the receipt generator.');}
-function render(){const q=document.getElementById('search').value.toLowerCase();const list=document.getElementById('list');list.innerHTML='';const shown=customers.filter(n=>n.toLowerCase().includes(q));document.getElementById('count').textContent=customers.length+' customer'+(customers.length===1?'':'s');if(!shown.length){list.innerHTML='<div class="empty">No customers found. Add a customer using the form.</div>';return;}shown.forEach(name=>{const row=document.createElement('div');row.className='item';const main=document.createElement('div');main.className='item-main';const title=document.createElement('div');title.className='item-title';title.textContent=name;main.append(title);const actions=document.createElement('div');actions.className='item-actions';[['Use in Receipt',()=>use(name),'btn primary'],['Edit',()=>edit(name),'btn'],['Delete',()=>{if(confirm('Delete '+name+'?')){customers=customers.filter(x=>x!==name);persist();if(editing===name)resetForm();}},'btn danger']].forEach(([t,fn,cl])=>{const b=document.createElement('button');b.className=cl;b.textContent=t;b.onclick=fn;actions.append(b);});row.append(main,actions);list.append(row);});}
-document.getElementById('saveBtn').onclick=()=>{const name=document.getElementById('customerName').value.trim();if(!name){alert('Enter a customer name.');return;}const conflict=customers.find(x=>x.toLowerCase()===name.toLowerCase()&&x!==editing);if(conflict){alert('This customer already exists.');return;}if(editing)customers=customers.map(x=>x===editing?name:x);else customers.push(name);persist();resetForm();};document.getElementById('clearBtn').onclick=resetForm;document.getElementById('search').oninput=render;window.addEventListener('storage',e=>{if(e.key===KEY)load();});onSharedMessage=data=>{if(data.type==='DGC_CUSTOMERS_UPDATE'&&Array.isArray(data.items)){customers=data.items.map(String);store(KEY,customers);render();}};load();
-</script></body></html>
+  <div class="page-head"><div><h1><i class="fas fa-users"></i> Customer Directory</h1><p>Complete customer profiles shared with the DGC receipt generator. Double-click a customer to view details and edit.</p></div><span class="pill" id="count">0 customers</span></div>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2><i class="fas fa-address-book"></i> All Customer Details</h2>
+      <input id="search" placeholder="Search name, IGN, game ID, contact...">
+      <div class="toolbar-actions">
+        <button class="btn primary" id="addBtn"><i class="fas fa-user-plus"></i> Add Customer</button>
+        <button class="btn danger" id="deleteModeBtn"><i class="fas fa-trash"></i> Delete</button>
+      </div>
+    </div>
+    <div class="bulk-bar" id="bulkBar"><strong><i class="fas fa-triangle-exclamation"></i> Select customers to delete</strong><span id="selectedCount">0 selected</span><button class="btn danger" id="deleteSelectedBtn" disabled><i class="fas fa-trash"></i> Delete Selected</button><button class="btn" id="cancelDeleteBtn">Cancel</button></div>
+    <div class="items" id="list"></div>
+    <p class="muted"><i class="fas fa-circle-info"></i> Customer records and names sync through the same browser storage / DGC customer update channel used by dgcreceipt.html.</p>
+  </section>
+</main>
+
+<div class="overlay" id="detailOverlay" onclick="if(event.target===this)closeOverlay('detailOverlay')">
+ <div class="modal"><div class="modal-head"><h3><i class="fas fa-user-circle"></i> Customer Details</h3><button class="close" onclick="closeOverlay('detailOverlay')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body"><div class="detail-grid" id="detailGrid"></div><div id="detailHistory"></div></div>
+  <div class="modal-foot"><button class="btn" onclick="closeOverlay('detailOverlay')">Close</button><button class="btn primary" id="editDetailBtn"><i class="fas fa-edit"></i> Edit Customer</button></div>
+ </div>
+</div>
+
+<div class="overlay" id="editOverlay" onclick="if(event.target===this)closeOverlay('editOverlay')">
+ <div class="modal"><div class="modal-head"><h3 id="editTitle"><i class="fas fa-user-plus"></i> Add Customer</h3><button class="close" onclick="closeOverlay('editOverlay')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+   <div class="form-grid">
+    <div class="section-label">Customer & Game Information</div>
+    <div class="field"><label>Customer Name *</label><input id="fName" maxlength="100" placeholder="Customer name"></div>
+    <div class="field"><label>IGN</label><input id="fIgn" placeholder="In-game name"></div>
+    <div class="field"><label>Game ID</label><input id="fGameId" placeholder="Game ID"></div>
+    <div class="field"><label>Server ID</label><input id="fServerId" placeholder="Server ID"></div>
+    <div class="field"><label>Birthday</label><input id="fBirthday" type="date"></div>
+    <div class="field"><label>Phone</label><input id="fPhone" placeholder="09XX XXX XXXX"></div>
+    <div class="field"><label>Email</label><input id="fEmail" type="email" placeholder="email@example.com"></div>
+    <div class="field"><label>GCash Number</label><input id="fGcash" placeholder="09XX XXX XXXX"></div>
+    <div class="section-label">Social Media</div>
+    <div class="field"><label>Facebook</label><input id="fFacebook" placeholder="Facebook profile"></div>
+    <div class="field"><label>Instagram</label><input id="fInstagram" placeholder="@username"></div>
+    <div class="field"><label>Discord</label><input id="fDiscord" placeholder="Discord username"></div>
+    <div class="field full"><label>Notes</label><textarea id="fNotes" placeholder="Notes about this customer..."></textarea></div>
+   </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeOverlay('editOverlay')">Cancel</button><button class="btn primary" id="saveCustomerBtn"><i class="fas fa-save"></i> Save Customer</button></div>
+ </div>
+</div>
+
+<div class="overlay" id="certOverlay" onclick="if(event.target===this)closeOverlay('certOverlay')">
+ <div class="modal"><div class="modal-head"><h3><i class="fas fa-award"></i> Top Customer Certificate</h3><button class="close" onclick="closeOverlay('certOverlay')"><i class="fas fa-times"></i></button></div>
+  <div class="modal-body">
+   <div class="certificate" id="certificate">
+     <div class="certificate-header">
+      <img src="https://i.imgur.com/qZQxKje.png" alt="DGC eStore" crossorigin="anonymous" onerror="this.onerror=null;this.src='dgcestorelogo.png'">
+     </div>
+     <div class="cert-body">
+      <div class="cert-presented">CERTIFICATE OF ACHIEVEMENT</div>
+      <h2>TOP CUSTOMER AWARD</h2>
+      <div class="cert-presented">This certificate is proudly presented to</div>
+      <div class="recipient" id="certRecipient">Valued Customer</div>
+      <div class="cert-divider"></div>
+      <p class="cert-achievement" id="certAchievement">For outstanding loyalty and support</p>
+     </div>
+     <div class="cert-footer">
+      <div class="cert-signoff-row">
+       <div class="cert-date-box">
+        <div class="cert-date-value" id="certDate"></div>
+        <div class="cert-date-line"></div>
+        <div class="cert-date-label">DATE AWARDED</div>
+       </div>
+       <div class="cert-logo-box">
+        <img src="https://i.imgur.com/jiS3Xh7.png" alt="DGC eStore Logo Icon" crossorigin="anonymous" onerror="this.onerror=null;this.src='NEWLOGODGCESTORETRANSPARENT.png'">
+       </div>
+       <div class="cert-signature-area">
+        <img id="certSignature" class="cert-uploaded-signature" alt="Uploaded founder signature" style="display:none">
+        <div class="cert-sign-line"></div>
+        <div class="cert-founder-role">DGC eStore Founder</div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="signature-tools">
+    <label for="signatureUpload"><strong><i class="fas fa-signature"></i> Upload your transparent signature</strong></label>
+    <input id="signatureUpload" type="file" accept="image/png,image/webp">
+    <div class="signature-note">PNG with transparent background is recommended. Your uploaded image is saved in this browser and stays on the certificate unless you remove it or upload a replacement.</div>
+    <img id="signaturePreview" alt="Signature preview" style="display:none">
+    <button class="btn danger" id="removeSignatureBtn" type="button" style="margin-top:8px"><i class="fas fa-trash"></i> Remove Signature</button>
+   </div>
+  </div>
+  <div class="modal-foot"><button class="btn" onclick="closeOverlay('certOverlay')">Close</button><button class="btn primary" id="downloadCertBtn"><i class="fas fa-download"></i> Download Certificate</button></div>
+ </div>
+</div>
+
+<script>
+const CHANNEL_NAME='dgc-estore-sync';
+let channel=null;
+try{if('BroadcastChannel'in window){channel=new BroadcastChannel(CHANNEL_NAME);channel.onmessage=e=>onSharedMessage(e.data||{});}}catch(e){}
+function send(type,payload={}){const message={type,...payload};try{channel?.postMessage(message)}catch(e){}try{if(window.opener&&!window.opener.closed)window.opener.postMessage(message,location.origin)}catch(e){}}
+function readJSON(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch(e){return fallback}}
+function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){alert('Unable to save. Browser storage may be full.');return false}}
+const NAME_KEY='dgcEstoreCustomers', CUSTOMER_KEY='dgc_customers_db', ALT=['dgcestoreCustomers','dgcCustomers','dgc_estore_customers'];
+let customers=[], customerRecords=[], editingId=null, selectedIds=new Set(), selectionMode=false, detailId=null, topPeriod='overall';
+const $=id=>document.getElementById(id);
+const clean=s=>(s??'').toString().trim();
+const money=n=>'₱'+Number(n||0).toLocaleString('en-PH',{maximumFractionDigits:2});
+function safe(v){return (v??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeRecord(x){if(typeof x==='string')return {id:'cust-'+Math.random().toString(36).slice(2),name:x,ign:'',gameId:'',serverId:'',birthday:'',contact:{phone:'',email:'',gcash:''},socials:{facebook:'',instagram:'',discord:''},notes:'',totalSpent:0,orderCount:0,completedCount:0};return {id:x.id||'cust-'+Math.random().toString(36).slice(2),name:clean(x.name||x.customerName),ign:x.ign||'',gameId:x.gameId||'',serverId:x.serverId||'',birthday:x.birthday||'',firstPurchaseDate:x.firstPurchaseDate||null,contact:{phone:x.contact?.phone||'',email:x.contact?.email||'',gcash:x.contact?.gcash||''},socials:{facebook:x.socials?.facebook||'',instagram:x.socials?.instagram||'',discord:x.socials?.discord||''},notes:x.notes||'',totalSpent:Number(x.totalSpent||0),orderCount:Number(x.orderCount||0),completedCount:Number(x.completedCount||0),...x}}
+function load(){
+ const raw=readJSON(CUSTOMER_KEY,[]);
+ customerRecords=Array.isArray(raw)?raw.map(normalizeRecord).filter(x=>x.name):[];
+ let names=readJSON(NAME_KEY,null);
+ if(!Array.isArray(names)){for(const k of ALT){const a=readJSON(k,null);if(Array.isArray(a)){names=a;break}}}
+ if(Array.isArray(names))names.forEach(v=>{const n=clean(typeof v==='string'?v:v?.name||v?.customerName);if(n&&!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});
+ customerRecords.forEach(c=>{if(!c.ign)c.ign=''});
+ customers=[...new Set(customerRecords.map(c=>c.name).filter(Boolean))];
+ render();renderTopCustomers();
+}
+function persist(){
+ customerRecords=customerRecords.filter(c=>clean(c.name));
+ customers=[...new Set(customerRecords.map(c=>clean(c.name)))].sort((a,b)=>a.localeCompare(b));
+ store(CUSTOMER_KEY,customerRecords);store(NAME_KEY,customers);
+ send('DGC_CUSTOMERS_UPDATE',{items:customers});
+ send('DGC_CUSTOMER_RECORDS_UPDATE',{items:customerRecords});
+ render();renderTopCustomers();
+}
+function onSharedMessage(data){
+ if(data.type==='DGC_CUSTOMERS_UPDATE'&&Array.isArray(data.items)){
+  const incoming=data.items.map(clean).filter(Boolean);
+  incoming.forEach(n=>{if(!customerRecords.some(c=>c.name.toLowerCase()===n.toLowerCase()))customerRecords.push(normalizeRecord(n))});
+  // Keep profile records and update the receipt-generator name list.
+  customers=[...new Set(incoming)];store(NAME_KEY,customers);store(CUSTOMER_KEY,customerRecords);render();renderTopCustomers();
+ }
+ if(data.type==='DGC_CUSTOMER_RECORDS_UPDATE'&&Array.isArray(data.items)){
+  customerRecords=data.items.map(normalizeRecord).filter(c=>c.name);customers=[...new Set(customerRecords.map(c=>c.name))];store(CUSTOMER_KEY,customerRecords);store(NAME_KEY,customers);render();renderTopCustomers();
+ }
+}
+function render(){
+ const q=$('search').value.toLowerCase(), list=$('list');list.innerHTML='';
+ const shown=customerRecords.filter(c=>[c.name,c.ign,c.gameId,c.serverId,c.contact?.phone,c.contact?.email,c.contact?.gcash].join(' ').toLowerCase().includes(q));
+ $('count').textContent=customerRecords.length+' customer'+(customerRecords.length===1?'':'s');
+ document.body.classList.toggle('selection-mode',selectionMode);
+ $('bulkBar').classList.toggle('show',selectionMode);
+ $('deleteModeBtn').innerHTML=selectionMode?'<i class="fas fa-xmark"></i> Cancel Delete':'<i class="fas fa-trash"></i> Delete';
+ if(!shown.length){list.innerHTML='<div class="empty"><i class="fas fa-users"></i><br>No customers found.</div>';updateBulk();return}
+ shown.forEach(c=>{
+  const row=document.createElement('div');row.className='item'+(selectedIds.has(c.id)?' selected':'');
+  const check=document.createElement('input');check.type='checkbox';check.className='item-check';check.checked=selectedIds.has(c.id);check.setAttribute('aria-label','Select '+c.name);check.addEventListener('click',e=>e.stopPropagation());check.addEventListener('change',()=>{check.checked?selectedIds.add(c.id):selectedIds.delete(c.id);row.classList.toggle('selected',check.checked);updateBulk()});
+  const av=document.createElement('div');av.className='avatar';av.textContent=(c.name||'?').trim().charAt(0).toUpperCase();
+  const main=document.createElement('div');main.className='item-main';
+  const title=document.createElement('div');title.className='item-title';title.textContent=c.name;
+  const meta=document.createElement('div');meta.className='item-meta';meta.textContent=[c.ign?'IGN: '+c.ign:'No IGN',c.gameId?'ID: '+c.gameId:'',c.orderCount?c.orderCount+' orders':''].filter(Boolean).join(' · ');
+  main.append(title,meta);const arrow=document.createElement('i');arrow.className='fas fa-chevron-right item-chevron';
+  row.append(check,av,main,arrow);row.addEventListener('dblclick',()=>{if(!selectionMode)showDetails(c.id)});row.addEventListener('click',()=>{if(selectionMode){const next=!selectedIds.has(c.id);next?selectedIds.add(c.id):selectedIds.delete(c.id);check.checked=next;row.classList.toggle('selected',next);updateBulk()}});
+  list.append(row);
+ });updateBulk();
+}
+function updateBulk(){$('selectedCount').textContent=selectedIds.size+' selected';$('deleteSelectedBtn').disabled=selectedIds.size===0}
+function toggleDeleteMode(){selectionMode=!selectionMode;selectedIds.clear();render()}
+function deleteSelected(){
+ if(!selectedIds.size)return;
+ const ids=[...selectedIds], names=customerRecords.filter(c=>selectedIds.has(c.id)).map(c=>c.name);
+ if(!confirm('Delete '+ids.length+' selected customer record(s)?\n\n'+names.join('\n')))return;
+ customerRecords=customerRecords.filter(c=>!selectedIds.has(c.id));selectedIds.clear();selectionMode=false;
+ persist();if(detailId&&ids.includes(detailId))closeOverlay('detailOverlay');
+}
+function showDetails(id){
+ const c=customerRecords.find(x=>x.id===id);if(!c)return;detailId=id;
+ const rows=[
+ ['Customer Name',c.name],['IGN',c.ign],['Game ID',c.gameId],['Server ID',c.serverId],
+ ['First Purchase',c.firstPurchaseDate?new Date(c.firstPurchaseDate).toLocaleDateString('en-PH'):''],
+ ['Birthday',c.birthday],['Total Spent',money(c.totalSpent)],['Orders',`${c.orderCount||0} (${c.completedCount||0} completed)`],
+ ['Phone',c.contact?.phone],['Email',c.contact?.email],['GCash',c.contact?.gcash],
+ ['Facebook',c.socials?.facebook],['Instagram',c.socials?.instagram],['Discord',c.socials?.discord],['Notes',c.notes]
+ ];
+ $('detailGrid').innerHTML=rows.map(([k,v])=>`<div class="detail"><label>${safe(k)}</label><strong>${safe(v||'—')}</strong></div>`).join('');
+ $('detailHistory').innerHTML='<p class="muted">Order totals and customer statistics are read from the shared DGC customer record when available.</p>';
+ $('editDetailBtn').onclick=()=>openEdit(id);$('detailOverlay').classList.add('active');
+}
+function openEdit(id=null){
+ editingId=id;const c=id?customerRecords.find(x=>x.id===id):null;
+ $('editTitle').innerHTML=c?'<i class="fas fa-user-pen"></i> Edit Customer':'<i class="fas fa-user-plus"></i> Add Customer';
+ const vals={fName:c?.name,fIgn:c?.ign,fGameId:c?.gameId,fServerId:c?.serverId,fBirthday:c?.birthday,fPhone:c?.contact?.phone,fEmail:c?.contact?.email,fGcash:c?.contact?.gcash,fFacebook:c?.socials?.facebook,fInstagram:c?.socials?.instagram,fDiscord:c?.socials?.discord,fNotes:c?.notes};
+ Object.entries(vals).forEach(([id,v])=>$(id).value=v||'');
+ $('editOverlay').classList.add('active');
+}
+function saveCustomer(){
+ const name=clean($('fName').value);if(!name){alert('Customer name is required.');$('fName').focus();return}
+ const conflict=customerRecords.find(c=>c.name.toLowerCase()===name.toLowerCase()&&c.id!==editingId);if(conflict){alert('This customer already exists.');return}
+ const data={name,ign:clean($('fIgn').value),gameId:clean($('fGameId').value),serverId:clean($('fServerId').value),birthday:$('fBirthday').value,contact:{phone:clean($('fPhone').value),email:clean($('fEmail').value),gcash:clean($('fGcash').value)},socials:{facebook:clean($('fFacebook').value),instagram:clean($('fInstagram').value),discord:clean($('fDiscord').value)},notes:clean($('fNotes').value)};
+ if(editingId){const i=customerRecords.findIndex(c=>c.id===editingId);if(i>=0)customerRecords[i]={...customerRecords[i],...data}}
+ else customerRecords.push({id:'cust-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),firstPurchaseDate:null,totalSpent:0,orderCount:0,completedCount:0,...data});
+ persist();closeOverlay('editOverlay');closeOverlay('detailOverlay');
+}
+function closeOverlay(id){$(id).classList.remove('active')}
+function toggleTop(){ $('topCustomerDropdown').classList.toggle('show') }
+function topCustomers(period=topPeriod){
+ const now=new Date();
+ return customerRecords.map(c=>({...c})).filter(c=>{
+  if(period==='overall')return true;
+  // If records include dated order aggregates from dgcreceipt, retain their available stats;
+  // otherwise show the saved customer totals without fabricating a period split.
+  return true;
+ }).sort((a,b)=>(b.totalSpent||0)-(a.totalSpent||0));
+}
+function renderTopCustomers(){
+ const sorted=topCustomers(topPeriod), top=sorted[0];
+ $('topCustomerName').textContent=top?top.name:'No customer data yet';
+ document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('active',b.dataset.period===topPeriod));
+ $('topCustomerList').innerHTML=sorted.length?sorted.slice(0,5).map((c,i)=>`<div class="rank-row" data-id="${safe(c.id)}"><span class="rank-no">${i+1}</span><span class="rank-name">${safe(c.name)}</span><span class="rank-meta">${money(c.totalSpent)}<br>${c.completedCount||0} completed</span>${i===0?'<button class="rank-cert" title="Top Customer Certificate"><i class="fas fa-certificate"></i></button>':''}</div>`).join(''):'<div class="empty">No customer records yet.</div>';
+ $('topCustomerList').querySelectorAll('.rank-row').forEach((row,i)=>{row.addEventListener('click',e=>{if(e.target.closest('.rank-cert')){const c=sorted[i];showCertificate(c,topPeriod);return}showDetails(row.dataset.id)})});
+}
+function showCertificate(c,period){
+ $('certRecipient').textContent=c.name;
+ const periodText=period==='monthly'?'THIS MONTH':period==='yearly'?'THIS YEAR':'ALL TIME';
+ $('certAchievement').textContent='For being our TOP CUSTOMER ('+periodText+') with outstanding loyalty and support.';
+ $('certDate').textContent=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+ const sig=localStorage.getItem('dgc_certificate_signature')||'';$('certSignature').src=sig;$('certSignature').style.display=sig?'block':'none';$('certOverlay').classList.add('active');
+}
+function saveSignature(file){
+ if(!file)return;if(!/^image\/(png|webp)$/.test(file.type)){alert('Please upload a transparent PNG or WebP image.');return}
+ const reader=new FileReader();reader.onload=()=>{const data=reader.result;try{localStorage.setItem('dgc_certificate_signature',data)}catch(e){alert('Signature image is too large for browser storage. Please use a smaller PNG.');return}$('signaturePreview').src=data;$('signaturePreview').style.display='block';$('certSignature').src=data;$('certSignature').style.display='block'};reader.readAsDataURL(file);
+}
+async function downloadCertificate(){
+ if(typeof html2canvas==='undefined'){alert('Certificate download library is unavailable. Check your internet connection.');return}
+ const node=$('certificate');try{const canvas=await html2canvas(node,{scale:2,backgroundColor:'#fffdf6',useCORS:true});const a=document.createElement('a');a.download='DGC-Top-Customer-Certificate.png';a.href=canvas.toDataURL('image/png');a.click()}catch(e){alert('Unable to create certificate image: '+e.message)}
+}
+$('addBtn').addEventListener('click',()=>openEdit());$('saveCustomerBtn').addEventListener('click',saveCustomer);
+$('deleteModeBtn').addEventListener('click',toggleDeleteMode);$('cancelDeleteBtn').addEventListener('click',toggleDeleteMode);$('deleteSelectedBtn').addEventListener('click',deleteSelected);
+$('search').addEventListener('input',render);$('topCustomerBtn').addEventListener('click',toggleTop);
+document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{topPeriod=b.dataset.period;renderTopCustomers()}));
+$('signatureUpload').addEventListener('change',e=>saveSignature(e.target.files[0]));$('removeSignatureBtn').addEventListener('click',()=>{localStorage.removeItem('dgc_certificate_signature');$('signaturePreview').removeAttribute('src');$('signaturePreview').style.display='none';$('certSignature').removeAttribute('src');$('certSignature').style.display='none'});
+$('downloadCertBtn').addEventListener('click',downloadCertificate);
+window.addEventListener('storage',e=>{if([NAME_KEY,CUSTOMER_KEY].includes(e.key))load()});
+window.addEventListener('message',e=>{if(e.origin===location.origin)onSharedMessage(e.data||{})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['detailOverlay','editOverlay','certOverlay'].forEach(closeOverlay)});
+let musicOn=false;$('musicToggle').addEventListener('click',e=>{e.preventDefault();musicOn=!musicOn;if(musicOn){$('bgMusic').play().catch(()=>musicOn=false)}else $('bgMusic').pause()});
+(()=>{const mottos=[['fas fa-bolt','I know you can do it Julie, You will be Successful'],['fas fa-crown','You are a beautiful QUEEN JULIE'],['fas fa-money-bill','You will become rich Julie'],['fas fa-heart','I Love you Julie']];const m=mottos[Math.floor(Math.random()*mottos.length)];$('motto').innerHTML=`<i class="${m[0]}"></i>${m[1]}`})();
+const sig=localStorage.getItem('dgc_certificate_signature')||'';if(sig){$('signaturePreview').src=sig;$('signaturePreview').style.display='block'}
+load();
+</script>
+</body>
+</html>
