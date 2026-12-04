@@ -2,6 +2,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -377,6 +378,11 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
 .top-receipt-actions{margin-top:12px;}
 #category_form_preview{min-height:185px;background:#fff;color:#9d285f;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.55;}
 #btn_copy_form{white-space:normal;}
+.vsquad-field{display:none;margin:12px 0 6px;padding:12px;border:1px solid rgba(214,51,132,.2);border-radius:12px;background:#fff8fc;}
+.vsquad-field.active{display:block;}
+.vsquad-field label{margin:0 0 6px;color:#d63384;font-size:12px;font-weight:800;}
+.vsquad-field select{width:100%;padding:10px 12px;background:#fff;color:#d63384;border:1px solid rgba(214,51,132,.3);border-radius:10px;font:inherit;font-size:13px;}
+#vsquad_inventory_status{margin-top:7px;color:#a23a70;}
 @media(max-width:560px){.top-receipt-actions button{flex:1 1 calc(50% - 8px);}.top-status-actions{padding:12px;margin-bottom:16px;}}
 
 </style>
@@ -441,6 +447,14 @@ canvas{width:100%; max-width:430px; height:auto; border-radius:6px; box-shadow:0
         <option value="Roblox">Roblox</option>
         <option value="Other">Other</option>
       </select>
+      <div class="vsquad-field" id="vsquad_field">
+        <label for="f_verified_squad">Verified Squad Name *</label>
+        <select id="f_verified_squad" aria-label="Choose a saved Verified Squad">
+          <option value="">Loading saved squads...</option>
+        </select>
+        <input id="f_verified_squad_name" type="hidden" value="">
+        <p class="hint mini-hint" id="vsquad_inventory_status">Choose the exact squad from VSquad Slots. One available slot is reserved when this receipt is generated.</p>
+      </div>
       <div class="integration-actions">
         <a class="ghost integration-link" href="dgcestorecategories.html?source=receipt-generator" target="_blank" rel="noopener">⚙ Manage Categories &amp; Forms</a>
         <button class="ghost" id="btn_copy_form" type="button">📋 Copy Selected Category Form</button>
@@ -667,7 +681,7 @@ function genOrderNo(){
   return "#DGCESTORE-"+s;
 }
 function normalizeOrderId(value){return String(value||"").trim().replace(/^#/ ,"");}
-const RECEIPT_SIGNATURE_FIELDS=["f_category","f_cust","f_order","f_price","f_ign","f_uid","f_server","f_ign_label","f_uid_label","f_server_label","f_discount","f_admin","f_pay","f_voucher","f_footer1","f_handle","f_date","f_qr"];
+const RECEIPT_SIGNATURE_FIELDS=["f_category","f_verified_squad","f_verified_squad_name","f_cust","f_order","f_price","f_ign","f_uid","f_server","f_ign_label","f_uid_label","f_server_label","f_discount","f_admin","f_pay","f_voucher","f_footer1","f_handle","f_date","f_qr"];
 function receiptFieldsSignature(){
   const values=RECEIPT_SIGNATURE_FIELDS.map(id=>{const el=document.getElementById(id);return [id,el?String(el.value||""):""];});
   return JSON.stringify(values);
@@ -753,7 +767,7 @@ const CATEGORY_MANAGER_FIREBASE_PATH="dgcestore_category_manager";
 const CATEGORY_KEYS=["dgcEstoreCategories","dgcestoreCategories","dgcCategories","dgc_estore_categories"];
 const CUSTOMER_KEYS=["dgcEstoreCustomers","dgcestoreCustomers","dgcCustomers","dgc_estore_customers"];
 const REMINDER_KEYS=["dgcEstoreReminderDate","dgcestoreReminderDate","dgcReminderDate"];
-const FIELD_IDS=["f_paste","f_category","f_product_select","f_customer_mode","f_customer_select","f_cust","f_order","f_price","f_ign","f_uid","f_server","f_ign_label","f_uid_label","f_server_label","f_discount","f_admin","f_pay","f_voucher","f_footer1","f_handle","f_date","f_orderno","f_qr"];
+const FIELD_IDS=["f_paste","f_category","f_verified_squad","f_verified_squad_name","f_product_select","f_customer_mode","f_customer_select","f_cust","f_order","f_price","f_ign","f_uid","f_server","f_ign_label","f_uid_label","f_server_label","f_discount","f_admin","f_pay","f_voucher","f_footer1","f_handle","f_date","f_orderno","f_qr"];
 const DEFAULT_PAYMENT_METHODS=["GCash","Maya","Load","Bank Transfer"];
 const DASHBOARD_CATEGORIES=["💎 Diamonds","⭐ Starlight","🔥 MLBB Booster","🟣 Verified Squad","🎁 Skin Gifting","Roblox","Subscription","Pilot"];
 let paymentMethods=loadPaymentMethods();
@@ -928,6 +942,191 @@ function mergeIncomingFirebaseOrder(order){
   try{localStorage.setItem(ORDER_STORAGE_KEY,JSON.stringify(orderRecords));}catch(e){}
   renderOrderDashboard();
 }
+
+/* ================= VERIFIED SQUAD INVENTORY BRIDGE =================
+   Uses the same Firebase database node as vsquadslot.html. The slot count
+   and the receipt-order deduction ledger are committed in one transaction,
+   keyed by the receipt Order #, so retries cannot deduct twice. */
+const VSQUAD_ROOT_PATH="squads";
+const VSQUAD_LOCAL_KEY="vsquadData";
+let vsquadInventoryRef=null;
+let vsquadTeams=[];
+let vsquadInventoryReady=false;
+
+function normalizeVsquadText(value){
+  return String(value??"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+}
+function isVerifiedSquadCategory(value){
+  return normalizeCategoryName(value).includes("verifiedsquad");
+}
+function getVsquadInventoryRef(){
+  if(vsquadInventoryRef)return vsquadInventoryRef;
+  if(typeof firebase==="undefined"||!firebase.database)return null;
+  try{
+    getReceiptOrdersFirebaseRef();
+    const app=firebase.app(STARLIGHT_FIREBASE_APP_NAME);
+    vsquadInventoryRef=app.database().ref(VSQUAD_ROOT_PATH);
+    return vsquadInventoryRef;
+  }catch(error){
+    console.warn("VSquad inventory Firebase connection unavailable.",error);
+    return null;
+  }
+}
+function getVsquadTeamId(team){
+  return String(team?.id||("name:"+normalizeVsquadText(team?.name||"")));
+}
+function findVsquadTeamByLabel(label){
+  const raw=normalizeVsquadText(label);
+  if(!raw)return null;
+  return vsquadTeams.find(team=>{
+    const name=normalizeVsquadText(team?.name);
+    const code=normalizeVsquadText(team?.code);
+    const combined=normalizeVsquadText(`${team?.code||""} (${team?.name||""})`);
+    const reverse=normalizeVsquadText(`${team?.name||""} (${team?.code||""})`);
+    return raw===name||raw===code||raw===combined||raw===reverse;
+  })||null;
+}
+function updateVerifiedSquadFieldVisibility(){
+  const field=document.getElementById("vsquad_field");
+  const category=document.getElementById("f_category")?.value||"";
+  if(field)field.classList.toggle("active",isVerifiedSquadCategory(category));
+}
+function refreshVerifiedSquadOptions(){
+  const select=document.getElementById("f_verified_squad");
+  const nameInput=document.getElementById("f_verified_squad_name");
+  const status=document.getElementById("vsquad_inventory_status");
+  if(!select||!nameInput)return;
+  const previousId=select.value;
+  const requestedName=String(nameInput.value||"").trim();
+  select.innerHTML="";
+  const placeholder=document.createElement("option");
+  placeholder.value="";
+  placeholder.textContent=vsquadTeams.length?"Choose a saved Verified Squad":"No saved squads loaded";
+  select.appendChild(placeholder);
+  vsquadTeams.forEach(team=>{
+    if(!team||!String(team.name||"").trim())return;
+    const slots=Math.max(0,parseInt(team.slot,10)||0);
+    const option=document.createElement("option");
+    option.value=getVsquadTeamId(team);
+    option.textContent=`${team.code?team.code+" — ":""}${team.name} · ${slots>0?slots+" slots":"FULL"}`;
+    option.disabled=slots<=0;
+    select.appendChild(option);
+  });
+  let chosen=vsquadTeams.find(team=>getVsquadTeamId(team)===previousId)||null;
+  if(!chosen&&requestedName)chosen=findVsquadTeamByLabel(requestedName);
+  if(chosen){
+    select.value=getVsquadTeamId(chosen);
+    nameInput.value=String(chosen.name||"");
+  }else{
+    select.value="";
+  }
+  if(status){
+    if(!vsquadInventoryReady&&!vsquadTeams.length)status.textContent="Loading saved squads from VSquad Slots...";
+    else if(vsquadInventoryReady&&!vsquadTeams.length)status.textContent="No squads are saved in VSquad Slots yet.";
+    else if(!vsquadInventoryReady)status.textContent="Showing locally saved squads. Wait for Firebase to reconnect before generating a Verified Squad receipt.";
+    else if(requestedName&&!chosen)status.textContent=`“${requestedName}” was not found. Select a saved squad from the list.`;
+    else if(chosen&&Math.max(0,parseInt(chosen.slot,10)||0)===0)status.textContent="This squad is FULL. Choose a squad with available slots.";
+    else status.textContent="One available slot is reserved when this receipt is generated. The same receipt Order # cannot deduct twice.";
+  }
+  updateVerifiedSquadFieldVisibility();
+}
+function selectVerifiedSquadByName(name){
+  const raw=String(name||"").trim();
+  const nameInput=document.getElementById("f_verified_squad_name");
+  if(nameInput)nameInput.value=raw;
+  const team=findVsquadTeamByLabel(raw);
+  const select=document.getElementById("f_verified_squad");
+  if(select)select.value=team?getVsquadTeamId(team):"";
+  refreshVerifiedSquadOptions();
+}
+function startVsquadInventorySync(){
+  try{
+    const local=safeParse(localStorage.getItem(VSQUAD_LOCAL_KEY));
+    if(Array.isArray(local))vsquadTeams=local;
+  }catch(e){}
+  refreshVerifiedSquadOptions();
+  const root=getVsquadInventoryRef();
+  if(!root){
+    if(!vsquadTeams.length&&document.getElementById("vsquad_inventory_status"))document.getElementById("vsquad_inventory_status").textContent="VSquad Firebase is unavailable. Verified Squad orders cannot reserve slots until the connection is restored.";
+    return;
+  }
+  root.on("value",snapshot=>{
+    const data=snapshot.val()||{};
+    let list=data.list||[];
+    if(!Array.isArray(list)&&list&&typeof list==="object")list=Object.keys(list).sort((a,b)=>Number(a)-Number(b)).map(key=>list[key]);
+    vsquadTeams=Array.isArray(list)?list.filter(Boolean):[];
+    vsquadInventoryReady=true;
+    try{localStorage.setItem(VSQUAD_LOCAL_KEY,JSON.stringify(vsquadTeams));}catch(e){}
+    refreshVerifiedSquadOptions();
+  },error=>{
+    console.warn("VSquad live inventory read failed.",error);
+    const status=document.getElementById("vsquad_inventory_status");
+    if(status)status.textContent="Could not load the live VSquad list. Check your Firebase connection.";
+  });
+}
+async function ensureVerifiedSquadSlotDeducted(order){
+  const category=getOrderCategory(order);
+  if(!isVerifiedSquadCategory(category))return null;
+  const fields=order?.fields||{};
+  let squadId=String(fields.f_verified_squad||"").trim();
+  let squadName=String(fields.f_verified_squad_name||"").trim();
+  let selected=vsquadTeams.find(team=>getVsquadTeamId(team)===squadId)||null;
+  if(!selected&&squadName)selected=findVsquadTeamByLabel(squadName);
+  if(selected){
+    squadId=getVsquadTeamId(selected);
+    squadName=String(selected.name||squadName);
+  }
+  if(!squadId||!squadName)throw new Error("Choose a saved Verified Squad before generating this receipt.");
+  const orderId=normalizeOrderId(order?.id);
+  if(!orderId)throw new Error("A valid receipt Order # is required to reserve a squad slot.");
+  const root=getVsquadInventoryRef();
+  if(!root)throw new Error("VSquad Firebase is not connected. The Verified Squad receipt was not generated, so no unreserved slot is sold.");
+  const ledgerKey="order_"+firebaseSafeOrderKey(orderId);
+  const transaction=await root.transaction(current=>{
+    if(!current||!current.list)return;
+    let list=current.list;
+    if(!Array.isArray(list)&&list&&typeof list==="object")list=Object.keys(list).sort((a,b)=>Number(a)-Number(b)).map(key=>list[key]);
+    if(!Array.isArray(list))return;
+    const ledger=current.receiptDeductions&&typeof current.receiptDeductions==="object"?current.receiptDeductions:{};
+    if(ledger[ledgerKey])return;
+    const index=list.findIndex(team=>team&&((squadId&&!String(squadId).startsWith("name:")&&String(team.id||"")===squadId)||normalizeVsquadText(team.name)===normalizeVsquadText(squadName)));
+    if(index<0)return;
+    const available=Math.max(0,parseInt(list[index].slot,10)||0);
+    if(available<=0)return;
+    const nextList=list.slice();
+    nextList[index]={...nextList[index],slot:available-1};
+    const deduction={orderId,squadId:String(nextList[index].id||squadId),squadName:String(nextList[index].name||squadName),quantity:1,remaining:available-1,at:new Date().toISOString(),source:"DGC eStore Receipt Generator"};
+    return {...current,list:nextList,receiptDeductions:{...ledger,[ledgerKey]:deduction},updatedAt:Date.now()};
+  },undefined,false);
+  const latest=transaction.snapshot?.val()||{};
+  const prior=latest.receiptDeductions?.[ledgerKey];
+  if(prior){
+    const sameSquad=normalizeVsquadText(prior.squadName)===normalizeVsquadText(squadName);
+    if(!sameSquad)throw new Error(`Receipt #${orderId} already reserved a slot for ${prior.squadName}. Use a new Order # to reserve a different squad.`);
+    return {...prior,alreadyReserved:!transaction.committed};
+  }
+  if(!transaction.committed){
+    let list=latest.list||[];
+    if(!Array.isArray(list)&&list&&typeof list==="object")list=Object.values(list);
+    const currentTeam=(Array.isArray(list)?list:[]).find(team=>team&&((squadId&&!String(squadId).startsWith("name:")&&String(team.id||"")===squadId)||normalizeVsquadText(team.name)===normalizeVsquadText(squadName)));
+    if(!currentTeam)throw new Error(`The squad “${squadName}” is no longer in VSquad Slots. Refresh the list and choose another squad.`);
+    if(Math.max(0,parseInt(currentTeam.slot,10)||0)<=0)throw new Error(`The squad “${squadName}” is now FULL. No slot was deducted. Choose another squad.`);
+    throw new Error("VSquad could not reserve the slot. Please check Firebase permissions and try again.");
+  }
+  let updatedList=latest.list||[];
+  if(!Array.isArray(updatedList)&&updatedList&&typeof updatedList==="object")updatedList=Object.values(updatedList);
+  if(Array.isArray(updatedList)){
+    vsquadTeams=updatedList.filter(Boolean);
+    try{
+      localStorage.setItem(VSQUAD_LOCAL_KEY,JSON.stringify(vsquadTeams));
+      localStorage.setItem("dgc_sync_trigger",JSON.stringify({type:"squads_updated",data:{list:vsquadTeams},timestamp:Date.now()}));
+      setTimeout(()=>{try{localStorage.removeItem("dgc_sync_trigger");}catch(e){}},150);
+    }catch(e){}
+    refreshVerifiedSquadOptions();
+  }
+  return prior||null;
+}
+
 function deleteReceiptOrderFromFirebase(id){
   const root=getReceiptOrdersFirebaseRef();
   if(root&&id)root.child(firebaseSafeOrderKey(id)).remove().catch(error=>console.warn("Firebase order deletion failed.",error));
@@ -1186,11 +1385,14 @@ function setReceiptCategory(category){
   const value=String(category||"").trim();
   if(!value)return;
   const sel=document.getElementById("f_category"); if(!sel)return;
-  if(![...sel.options].some(option=>option.value===value))return;
-  sel.value=value;
+  const options=[...sel.options];
+  const match=options.find(option=>option.value===value)||options.find(option=>normalizeCategoryName(option.value)===normalizeCategoryName(value));
+  if(!match)return;
+  sel.value=match.value;
   refreshCategoryPicker("f_category");
   renderCategoryFormPreview();
   populateOrderCategoryFilter();
+  updateVerifiedSquadFieldVisibility();
 }
 function populateCustomerOptions(){
   const sel=document.getElementById("f_customer_select"); if(!sel)return;
@@ -1264,6 +1466,7 @@ function restoreState(){
     populateCustomerOptions();
     renderPaymentMethods(document.getElementById("f_pay").value);
     document.querySelectorAll("#status_row button").forEach(b=>b.classList.toggle("active",+b.dataset.i===statusIdx));
+    updateVerifiedSquadFieldVisibility();
     if(qrCustom && saved.qrData) loadCustomQR(saved.qrData,true);
   }catch(err){ console.warn("Saved receipt data could not be restored",err); }
 }
@@ -1360,7 +1563,7 @@ async function render(){
 
   const v=id=>document.getElementById(id).value.trim();
   const ign=v("f_ign"), cust=getCustomerName(), order=v("f_order"),
-        category=v("f_category"), price=fmtPrice(v("f_price")), uid=v("f_uid"), server=v("f_server"),
+        category=v("f_category"), verifiedSquadName=v("f_verified_squad_name"), price=fmtPrice(v("f_price")), uid=v("f_uid"), server=v("f_server"),
         ignLabel=v("f_ign_label")||"", uidLabel=v("f_uid_label")||"", serverLabel=v("f_server_label")||"",
         pay=v("f_pay"), discountInput=v("f_discount"), adminInput=v("f_admin"), note=adminInput,
         voucher=v("f_voucher"), footer1=v("f_footer1")||"For your purchase. Balik po kayo",
@@ -1427,7 +1630,7 @@ async function render(){
   const rows=[
     ...(hasCustomer?[["Customer",cust,"f_cust"]]:[]),
     ["Category",category,"f_category"],
-    ["Order",order,"f_order"],
+    [isVerifiedSquadCategory(category)?"Squad / Order":"Order",isVerifiedSquadCategory(category)?[verifiedSquadName,order].filter(Boolean).join(" — "):order,"f_order"],
     [ignLabel,ign,"f_ign"],
     [uidLabel,uid,"f_uid"],
     [serverLabel,server,"f_server"],
@@ -1683,11 +1886,13 @@ function openStarlightForOrder(id){
   const opened=window.open(url,"_blank");
   if(!opened)alert("Your browser blocked Starlight. Allow pop-ups or open starlight.html from the same folder.");
 }
-function upsertCurrentOrder(){
+async function upsertCurrentOrder(){
   ensureUniqueOrderNoForNewReceipt();
   saveState();
   const record=currentOrderSnapshot();
   document.getElementById("f_orderno").value="#"+record.id;
+  const reservation=await ensureVerifiedSquadSlotDeducted(record);
+  if(reservation)record.verifiedSquadReservation=reservation;
   const i=orderRecords.findIndex(x=>normalizeOrderId(x.id)===record.id);
   if(i>=0)orderRecords[i]={...orderRecords[i],...record,createdAt:orderRecords[i].createdAt||record.createdAt};
   else orderRecords.unshift(record);
@@ -1715,31 +1920,39 @@ function stampPngActionForOrder(id,action,refresh=true){
   if(refresh)renderOrderDashboard();
   return true;
 }
-function recordPngAction(action){
+async function recordPngAction(action){
   /* Save the order first, then timestamp the successful PNG action. */
-  upsertCurrentOrder();
+  await upsertCurrentOrder();
   const id=normalizeOrderId(document.getElementById("f_orderno").value);
   stampPngActionForOrder(id,action,true);
 }
-async function generateNewOrderForTopAction(){
+async function generateNewOrderForTopAction(forceNew=false){
   const orderInput=document.getElementById("f_orderno");
   const currentId=normalizeOrderId(orderInput.value);
-  const idAlreadySaved=!!currentId&&orderRecords.some(order=>normalizeOrderId(order.id)===currentId);
+  const existing=currentId?orderRecords.find(order=>normalizeOrderId(order.id)===currentId):null;
   const isLoadedOrder=!!editingExistingOrderId&&currentId===normalizeOrderId(editingExistingOrderId);
+  const fieldsMatchExisting=!!existing&&receiptFieldsSignature()===savedOrderFieldsSignature(existing);
 
-  /* Keep a manually entered, unused Order #; otherwise allocate a fresh unique one.
-     This ensures repeat Generate / Copy / Download clicks create separate records,
-     including when every receipt field is identical. */
-  if(!currentId||idAlreadySaved||isLoadedOrder){
-    orderInput.value="#"+genUniqueOrderNo();
-  }else{
-    orderInput.value="#"+currentId;
-  }
-  editingExistingOrderId="";
+  /* Generate deliberately starts a new order. Download / Copy reuse the current
+     order when its fields are unchanged, so exporting one receipt cannot reserve
+     another squad slot. A changed form gets a fresh Order # automatically. */
+  const needsNewId=!currentId || (forceNew&&(!!existing||isLoadedOrder)) || (!!existing&&!fieldsMatchExisting&&!isLoadedOrder);
+  if(needsNewId)orderInput.value="#"+genUniqueOrderNo();
+  else orderInput.value="#"+currentId;
+
+  const keepLoadedEdit=isLoadedOrder&&!forceNew;
+  if(!keepLoadedEdit)editingExistingOrderId="";
   lastSavedReceiptSignature="";
   saveState();
   await render();
-  upsertCurrentOrder();
+  try{
+    await upsertCurrentOrder();
+  }catch(error){
+    console.error("Receipt could not reserve its Verified Squad slot:",error);
+    alert(error?.message||"The receipt could not be generated. Please check the Verified Squad selection and Firebase connection.");
+    return null;
+  }
+  editingExistingOrderId="";
 
   const newId=normalizeOrderId(orderInput.value);
   stampPngActionForOrder(newId,"Generated",true);
@@ -2015,6 +2228,8 @@ function loadOrderIntoForm(id){
     document.getElementById("f_customer_mode").value=o.customer?"custom":"ign";
   }
   setReceiptCategory(getOrderCategory(o)||"MLBB");
+  refreshVerifiedSquadOptions();
+  updateVerifiedSquadFieldVisibility();
   populateCustomerOptions();
   if(o.customer && [...document.getElementById("f_customer_select").options].some(x=>x.value===o.customer)) document.getElementById("f_customer_select").value=o.customer;
   statusIdx=Number(o.status)||0;
@@ -2113,6 +2328,8 @@ function applyOrderToReceiptForm(order){
   const payment=order.fields?.f_pay||"";
   if(payment&&!paymentMethods.includes(payment))paymentMethods.push(payment);
   if(payment)renderPaymentMethods(payment);
+  refreshVerifiedSquadOptions();
+  updateVerifiedSquadFieldVisibility();
   statusIdx=Math.max(0,Math.min(3,Number(order.status)||0));
   document.querySelectorAll("#status_row button").forEach(button=>button.classList.toggle("active",+button.dataset.i===statusIdx));
 }
@@ -2181,7 +2398,7 @@ document.querySelectorAll("#status_row button").forEach(b=>{
 });
 
 document.getElementById("btn_gen").onclick=()=>runTopReceiptAction(async()=>{
-  await generateNewOrderForTopAction();
+  await generateNewOrderForTopAction(true);
 });
 document.getElementById("btn_reset").onclick=()=>{
   editingExistingOrderId="";lastSavedReceiptSignature="";
@@ -2214,6 +2431,7 @@ document.getElementById("btn_qr_default").onclick=()=>{
 };
 document.getElementById("btn_dl").onclick=()=>runTopReceiptAction(async()=>{
   const orderId=await generateNewOrderForTopAction();
+  if(!orderId)return;
   const a=document.createElement("a");
   a.download="DGC-eStore-Receipt-"+orderId+".png";
   a.href=document.getElementById("cv").toDataURL("image/png");
@@ -2229,8 +2447,17 @@ FIELD_IDS.forEach(id=>{
 document.getElementById("f_category").addEventListener("change",()=>{
   refreshCategoryPicker("f_category");
   renderCategoryFormPreview();
+  updateVerifiedSquadFieldVisibility();
   saveState();
   populateOrderCategoryFilter();
+  scheduleExistingOrderSave();
+});
+document.getElementById("f_verified_squad").addEventListener("change",()=>{
+  const selected=vsquadTeams.find(team=>getVsquadTeamId(team)===document.getElementById("f_verified_squad").value);
+  document.getElementById("f_verified_squad_name").value=selected?String(selected.name||""):"";
+  refreshVerifiedSquadOptions();
+  saveState();
+  render();
   scheduleExistingOrderSave();
 });
 document.getElementById("f_product_select").addEventListener("change",e=>{
@@ -2355,6 +2582,7 @@ function commitReceiptInlineSelect(){
     refreshCategoryPicker("f_category");
     renderCategoryFormPreview();
     populateOrderCategoryFilter();
+    updateVerifiedSquadFieldVisibility();
   }else if(mode==="status"){
     statusIdx=Math.max(0,Math.min(3,Number(editor.value)||0));
     document.querySelectorAll("#status_row button").forEach(b=>b.classList.toggle("active",+b.dataset.i===statusIdx));
@@ -2452,6 +2680,8 @@ document.getElementById("btn_parse").addEventListener("click", () => {
 
   const parsedCategory=grab("category", "game", "game category");
   if(parsedCategory!==undefined){populateCategoryOptions();setReceiptCategory(parsedCategory);}
+  const parsedSquadName=grab("squad name","verified squad name","verified squad");
+  if(parsedSquadName!==undefined)selectVerifiedSquadByName(parsedSquadName);
   setVal("f_order",  grab("order", "order / product", "order / package", "package", "game / service", "service", "subscription / plan", "plan", "hero / skin name", "skin name", "squad badge / duration"));
   setVal("f_price",  (grab("price", "amount", "total") ?? "").replace(/[₱,\s]/g, ""));
   setVal("f_ign",    grab("ign", "ign name", "in-game name", "roblox username", "username", "account username", "player name", "gamertag", "giftee ign", "gift recipient ign"));
@@ -2492,6 +2722,8 @@ document.getElementById("btn_parse").addEventListener("click", () => {
     else { if(!paymentMethods.includes(grab("mop","payment","payment method","pm"))) paymentMethods.push(grab("mop","payment","payment method","pm")); renderPaymentMethods(grab("mop","payment","payment method","pm")); }
   }
 
+  refreshVerifiedSquadOptions();
+  updateVerifiedSquadFieldVisibility();
   saveState();
   render();   // refresh preview immediately
   document.getElementById("btn_parse").textContent = "✓ Parsed!";
@@ -2503,6 +2735,7 @@ document.getElementById("btn_parse").addEventListener("click", () => {
 document.getElementById("btn_copy").addEventListener("click", () => runTopReceiptAction(async () => {
   const b=document.getElementById("btn_copy");
   const orderId=await generateNewOrderForTopAction();
+  if(!orderId)return;
   const cv=document.getElementById("cv");
   const fail=()=>alert("Hindi na-copy ang PNG dito. Gamitin mo na lang ang ⬇️ Download PNG, tapos i-attach sa Messenger. 📋");
 
@@ -2535,6 +2768,8 @@ renderCategoryFormPreview();
 renderOrderDashboard();
 startReceiptOrdersFirebaseSync();
 startCategoryManagerRealtimeSync();
+startVsquadInventorySync();
+updateVerifiedSquadFieldVisibility();
 tpl.onload=render; if(tpl.complete) render();
 </script>
 <script>
