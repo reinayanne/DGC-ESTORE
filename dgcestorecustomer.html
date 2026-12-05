@@ -1,3 +1,4 @@
+
  
 
 <!DOCTYPE html>
@@ -81,6 +82,23 @@ main{max-width:1250px;margin:auto}.page-head{display:flex;justify-content:space-
 .profile-reward-win em{font-style:normal;background:#fff3c8;color:#8c6815;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:900;white-space:nowrap}
 .profile-reward-empty{color:#ad7891;font-size:11px;border:1px dashed #efc4d9;border-radius:10px;padding:12px;background:#fffafd}
 @media(max-width:520px){.profile-rewards-stats{grid-template-columns:1fr}.profile-reward-stat{display:flex;align-items:center;justify-content:space-between;gap:10px}.profile-reward-stat span{margin:0}.profile-reward-stat strong{font-size:17px}}
+/* ===== 12-stamp loyalty cards in customer profile ===== */
+.profile-loyalty{margin:14px 0 16px;padding:13px;border:1px solid #e8d7a7;border-radius:14px;background:linear-gradient(145deg,#fffdf5,#fff5fa)}
+.profile-loyalty-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.profile-loyalty-head strong{font-size:12px;font-weight:950;color:#0d5d65}
+.profile-loyalty-head small{font-size:9px;color:var(--muted)}
+.profile-loyalty-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.profile-stamp-card{border:1px solid #ecdcae;border-radius:11px;padding:10px;background:#fff;min-width:0}
+.profile-stamp-head{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:8px;color:#805f1d;font-size:10px;font-weight:900}
+.profile-stamp-head span:last-child{color:#0d5d65;white-space:nowrap}
+.profile-stamps{display:grid;grid-template-columns:repeat(6,23px);gap:5px;margin:7px 0 8px}
+.profile-stamp{width:23px;height:23px;border:1px dashed #d6bc79;border-radius:50%;display:grid;place-items:center;background:#fff;color:#d4c08f;font-size:9px}
+.profile-stamp.filled{background:linear-gradient(135deg,#0d5d65,#147a85);border:1px solid #d4af37;color:#fff}
+.profile-stamp-note{font-size:9px;line-height:1.45;color:var(--muted)}
+.profile-stamp-note b{color:var(--green)}
+@media(max-width:520px){.profile-loyalty-grid{grid-template-columns:1fr 1fr}.profile-stamps{grid-template-columns:repeat(6,21px);gap:4px}.profile-stamp{width:21px;height:21px}}
+@media(max-width:380px){.profile-loyalty-grid{grid-template-columns:1fr}}
+
 
 
 
@@ -236,6 +254,7 @@ main{max-width:1250px;margin:auto}.page-head{display:flex;justify-content:space-
 
 <script>
 const CHANNEL_NAME='dgc-estore-sync';
+const STARLIGHT_MONITOR_QUOTA_KEY='dgc_starlight_monitor_quota_v1';
 let channel=null;
 try{if('BroadcastChannel'in window){channel=new BroadcastChannel(CHANNEL_NAME);channel.onmessage=e=>onSharedMessage(e.data||{});}}catch(e){}
 function send(type,payload={}){const message={type,...payload};try{channel?.postMessage(message)}catch(e){}try{if(window.opener&&!window.opener.closed)window.opener.postMessage(message,location.origin)}catch(e){}}
@@ -300,6 +319,10 @@ function onSharedMessage(data){
   customerRecords=data.items.map(normalizeRecord).filter(c=>c.name);customers=[...new Set(customerRecords.map(c=>c.name))];store(CUSTOMER_KEY,customerRecords);store(NAME_KEY,customers);render();renderTopCustomers();
  }
  if(data.type==='DGC_WALLET_UPDATE'||data.type==='DGC_REWARDS_UPDATE'){
+  if(detailId&&$('detailOverlay').classList.contains('active'))showDetails(detailId);
+ }
+ if(data.type==='DGC_STARLIGHT_QUOTA_UPDATE'&&Array.isArray(data.items)){
+  store(STARLIGHT_MONITOR_QUOTA_KEY,{source:'Starlight Monitoring',target:13,updatedAt:data.updatedAt||Date.now(),items:data.items});
   if(detailId&&$('detailOverlay').classList.contains('active'))showDetails(detailId);
  }
 }
@@ -405,12 +428,62 @@ function renderCustomerGameCards(orders,c){
 
 const WALLET_STORAGE_KEY='dgcEstoreWallets_v1';
 const WALLET_TRANSACTIONS_KEY='dgcEstoreWalletTransactions_v1';
+function profileCompletedOrders(customer,orders){
+ const seen=new Set();
+ return (orders||customerOrders(customer.name)).filter(order=>{
+  const status=clean(order?.status??order?.statusText??order?.orderStatus).toLowerCase();
+  const completed=Number(order?.status)===3||['completed','complete','success','successful','delivered'].includes(status);
+  if(!completed)return false;
+  const id=clean(order?.orderId||order?.id||order?.receiptId||order?.firebaseId)||[customer.id,orderCustomerName(order),orderField(order,'f_order',order?.product||order?.item||''),orderAmount(order),orderDateValue(order)||'unknown'].join('|');
+  if(seen.has(id))return false;seen.add(id);return true;
+ });
+}
+function profileOrderCategory(order){
+ const fields=order?.fields||{};
+ return clean(order?.category||order?.categoryName||order?.gameCategory||fields.f_category||fields.category||fields.fCategory||'Uncategorized')||'Uncategorized';
+}
+function profileStarlightCount(customer){
+ const data=readJSON(STARLIGHT_MONITOR_QUOTA_KEY,{items:[]});
+ const items=Array.isArray(data?.items)?data.items:[];
+ const row=items.find(item=>clean(item.customerName).toLowerCase()===clean(customer.name).toLowerCase());
+ return Math.max(0,Number(row?.count)||0,Number(customer.loyaltyStarlightMonitorCount)||0);
+}
+function profileLoyaltyCards(customer,orders){
+ const completed=profileCompletedOrders(customer,orders),categories=new Map();let starlightCount=0;
+ completed.forEach(order=>{
+  const category=profileOrderCategory(order),item=clean(order?.itemName||order?.item||order?.product||order?.productName||order?.fields?.f_order||order?.fields?.f_product);
+  const starlight=/starlight/i.test(category+' '+item+' '+clean(order?.productName||order?.itemName||order?.fields?.f_order||''));
+  if(starlight)starlightCount++;
+  const key=category.toLowerCase(),current=categories.get(key)||{label:category,count:0};current.count++;categories.set(key,current);
+ });
+ starlightCount=Math.max(starlightCount,profileStarlightCount(customer));
+ const redemptions=Array.isArray(customer.loyaltyRedemptions)?customer.loyaltyRedemptions:[];
+ const make=(key,label,count)=>{
+  const redeemed=redemptions.filter(record=>record.cardKey===key).length;
+  const cycles=Math.floor(count/12),pending=Math.max(0,cycles-redeemed);
+  return {key,label,count,redeemed,pending,stamps:Math.min(12,Math.max(0,count-redeemed*12))};
+ };
+ const cards=[make('all-orders','All Completed Orders',completed.length),make('starlight','Starlight Purchases',starlightCount)];
+ [...categories.values()].sort((a,b)=>a.label.localeCompare(b.label)).forEach(item=>{
+  if(!/starlight/i.test(item.label)&&!/^uncategorized$/i.test(item.label))cards.push(make('category:'+item.label.toLowerCase(),item.label,item.count));
+ });
+ return {total:completed.length,cards};
+}
+function renderProfileLoyalty(customer,orders){
+ const summary=profileLoyaltyCards(customer,orders);
+ const cards=summary.cards.map(card=>{
+  const dots=Array.from({length:12},(_,index)=>`<span class="profile-stamp ${index<card.stamps?'filled':''}"><i class="fas ${index<card.stamps?'fa-star':'fa-circle'}"></i></span>`).join('');
+  const status=card.pending?`<b>${card.pending} reward cycle(s) ready · Redeem in Rewards Center</b>`:`${card.stamps}/12 stamps toward next reward`;
+  return `<article class="profile-stamp-card"><div class="profile-stamp-head"><span>${safe(card.label)}</span><span>${card.stamps}/12</span></div><div class="profile-stamps">${dots}</div><div class="profile-stamp-note">${card.count} completed order(s) · ${card.redeemed} redeemed<br>${status}</div></article>`;
+ }).join('');
+ return `<section class="profile-loyalty"><div class="profile-loyalty-head"><strong><i class="fas fa-stamp"></i> 12-Stamp Loyalty Cards</strong><small>1 completed order = 1 stamp · 12 stamps = 1 reward cycle</small></div><div class="profile-loyalty-grid">${cards}</div></section>`;
+}
 function profileWalletBalance(customer){
  const wallets=readJSON(WALLET_STORAGE_KEY,{});
  const entry=wallets?.[customer.id] ?? wallets?.[customer.name];
  return entry===undefined?Number(customer.walletBalance??customer.wallet??0)||0:(typeof entry==='number'?entry:Number(entry?.balance??entry?.walletBalance??entry?.amount??0)||0);
 }
-function renderCustomerRewards(customer, completedFromOrders=0){
+function renderCustomerRewards(customer, completedFromOrders=0, customerOrderList=null){
  const target=$('detailRewards');if(!target)return;
  const rewards=Array.isArray(customer.rewards)?customer.rewards.slice().sort((a,b)=>(b.date||0)-(a.date||0)):[];
  const points=Number(customer.rewardPoints??customer.points??0)||0;
@@ -427,6 +500,7 @@ function renderCustomerRewards(customer, completedFromOrders=0){
    <div class="profile-reward-stat wallet"><span>DGC Wallet</span><strong>${money(wallet)}</strong></div>
    <div class="profile-reward-stat"><span>VIP Status</span><strong>${safe(vip)}</strong></div>
   </div>
+  ${renderProfileLoyalty(customer,customerOrderList||customerOrders(customer.name))}
   <div class="profile-reward-history"><div class="profile-reward-history-title"><i class="fas fa-trophy"></i> Rewards Won · ${rewards.length} total</div>
    ${recent.length?recent.map(r=>`<div class="profile-reward-win"><div><strong>${safe(r.source||r.type||'Reward')}</strong><small>${safe(r.date?new Date(r.date).toLocaleString('en-PH'):'Award date unavailable')}</small></div><em>${safe(r.reward||'Reward')}</em></div>`).join(''):'<div class="profile-reward-empty">No rewards have been recorded for this customer yet.</div>'}
   </div>
@@ -449,7 +523,7 @@ function showDetails(id){
  ['Facebook',c.socials?.facebook],['Instagram',c.socials?.instagram],['Discord',c.socials?.discord],['Notes',c.notes]
  ];
  $('detailGrid').innerHTML=rows.map(([k,v])=>`<div class="detail"><label>${safe(k)}</label><strong>${safe(v||'—')}</strong></div>`).join('');
- renderCustomerRewards(c,completed);
+ renderCustomerRewards(c,completed,orders);
  const gameCards=renderCustomerGameCards(orders,c);
  $('detailHistory').innerHTML=`
   <div class="game-section">
@@ -624,7 +698,7 @@ $('search').addEventListener('input',render);$('topCustomerBtn').addEventListene
 document.querySelectorAll('[data-period]').forEach(b=>b.addEventListener('click',()=>{topPeriod=b.dataset.period;renderTopCustomers()}));
 $('signatureUpload').addEventListener('change',e=>saveSignature(e.target.files[0]));$('removeSignatureBtn').addEventListener('click',()=>{localStorage.removeItem('dgc_certificate_signature');$('signaturePreview').removeAttribute('src');$('signaturePreview').style.display='none';$('certSignature').removeAttribute('src');$('certSignature').style.display='none'});
 $('downloadCertBtn').addEventListener('click',downloadCertificate);
-window.addEventListener('storage',e=>{if([NAME_KEY,CUSTOMER_KEY,ORDER_KEY,WALLET_STORAGE_KEY,WALLET_TRANSACTIONS_KEY].includes(e.key)){load();if(detailId&&$('detailOverlay').classList.contains('active'))showDetails(detailId)}if([CATEGORY_KEY,CATEGORY_FORM_KEY,GAME_KEY].includes(e.key)){render()}});
+window.addEventListener('storage',e=>{if([NAME_KEY,CUSTOMER_KEY,ORDER_KEY,WALLET_STORAGE_KEY,WALLET_TRANSACTIONS_KEY,STARLIGHT_MONITOR_QUOTA_KEY].includes(e.key)){load();if(detailId&&$('detailOverlay').classList.contains('active'))showDetails(detailId)}if([CATEGORY_KEY,CATEGORY_FORM_KEY,GAME_KEY].includes(e.key)){render()}});
 window.addEventListener('message',e=>{if(e.origin===location.origin)onSharedMessage(e.data||{})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')['detailOverlay','editOverlay','certOverlay'].forEach(closeOverlay)});
 let musicOn=false;$('musicToggle').addEventListener('click',e=>{e.preventDefault();musicOn=!musicOn;if(musicOn){$('bgMusic').play().catch(()=>musicOn=false)}else $('bgMusic').pause()});
