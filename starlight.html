@@ -1,0 +1,1763 @@
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlight Monitor | Client Database v2</title>
+<link rel="icon" type="image/x-icon" href="adminfavicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{
+  --pink:#ff4fa3; --pink-light:#ff7bbf; --pink-dark:#d93d85; --pink-pale:#ffb3d9;
+  --success:#00d26a; --warning:#ffc107; --danger:#ff4757; --info:#3498db;
+  --teal:#0d5d65; --gold:#d4af37; --purple:#8b5cf6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fff5f9;color:var(--pink-dark);min-height:100vh;padding-bottom:60px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--pink-light);border-radius:10px}
+header{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:18px 26px;background:linear-gradient(270deg,#ff4fa3,#ff7bbf,#ffb3d9);background-size:400% 400%;animation:flow 12s ease infinite;
+  border-bottom:none;box-shadow:0 8px 24px rgba(0,0,0,.12);backdrop-filter:blur(18px)}
+@keyframes flow{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.header-left{display:flex;align-items:center;gap:14px;min-width:0}
+.header-left img{height:46px;width:auto;max-width:220px;display:block;object-fit:contain;background:transparent;border:0;border-radius:0;box-shadow:none}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hbtns button,.hbtns a{width:42px;height:42px;border-radius:14px;border:0;background:transparent;color:#fff;cursor:pointer;font-size:18px;transition:.25s;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.hbtns button:hover,.hbtns a:hover{box-shadow:0 0 14px rgba(255,79,163,.8);background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.hbtns button:focus-visible,.hbtns a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.page-action-bar{max-width:1800px;margin:12px auto 16px;padding:0 20px;display:flex;justify-content:flex-end;align-items:center;gap:9px;flex-wrap:wrap}
+.page-action-bar .btn{min-height:40px;padding:9px 14px;font-size:12px}
+.page-action-bar .sync-on{background:var(--success)!important;color:#fff!important;border-color:var(--success)!important}
+.page-action-bar .qbadge{top:-5px;right:-5px}
+.header-left img{height:46px;width:auto;max-width:220px}
+
+.wrap{max-width:1800px;margin:0 auto;padding:20px}
+
+/* ===== TOP GRID ===== */
+.topgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:1250px){.topgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.topgrid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 28px rgba(255,79,163,.14);border:2px solid rgba(255,79,163,.1)}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--pink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center}
+.cal .hd{color:var(--pink-light);font-weight:800;font-size:10px;padding:3px 0}
+.cal .d{padding:5px 0;border-radius:8px;color:var(--pink-dark);cursor:default}
+.cal .d.today{background:var(--pink);color:#fff;font-weight:800}
+.cal .d.schedday{background:#e9d5ff;border:1.5px solid var(--purple);font-weight:700}
+.cal .d.schedday.today{background:var(--purple);color:#fff;border-color:var(--purple)}
+table.mini{width:100%;border-collapse:collapse;font-size:13px}
+table.mini th{background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase}
+table.mini td{padding:7px 10px;border-bottom:1px solid #ffe4f0;color:var(--pink-dark)}
+table.mini input{width:100%;border:1.5px solid transparent;background:transparent;font-size:13px;color:var(--pink-dark);padding:4px 6px;border-radius:8px;outline:none}
+table.mini input:focus{border-color:var(--pink);background:#fff5f9}
+.price{color:var(--teal);font-weight:800}
+.bigstat{text-align:center;padding:8px 0}
+.bigstat .num{font-size:38px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--pink-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.bigstat .lbl{font-size:11px;color:var(--pink-light);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+/* ===== ACCOUNTS STRIP ===== */
+.acct-strip{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.acct-card{flex:1;min-width:170px;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 6px 20px rgba(255,79,163,.12);border:2px solid rgba(255,79,163,.12);display:flex;flex-direction:column;gap:6px}
+.acct-card.warn{border-color:var(--warning)}
+.acct-card.full{border-color:var(--danger);background:#fff6f6;order:99}
+.acct-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.acct-name{font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(90deg,var(--h1),var(--h2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.acct-name:hover{filter:brightness(1.15)}
+.acct-edit{background:none;border:none;color:var(--pink-light);cursor:pointer;font-size:12px;transition:.2s}
+.acct-edit:hover{color:var(--pink);transform:scale(1.2)}
+.slots{display:flex;gap:6px;align-items:center}
+.slot{width:26px;height:12px;border-radius:8px;background:#ffe4f0;border:1.5px solid var(--pink-pale)}
+.slot.used{background:linear-gradient(135deg,var(--pink),var(--pink-light));border-color:var(--pink)}
+.acct-used{font-size:10.5px;font-weight:800;color:var(--pink-light)}
+.acct-card.full .acct-used{color:var(--danger)}
+.acct-card.warn .acct-used{color:#b8860b}
+
+/* ===== PROMO ===== */
+.promo-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#fff8e1,#ffecb3);border:2px solid var(--gold);border-radius:20px;padding:14px 20px;margin-bottom:16px;box-shadow:0 6px 22px rgba(212,175,55,.25)}
+.promo-bar .tag{background:var(--gold);color:#5c4a00;padding:6px 16px;border-radius:20px;font-weight:900;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.promo-bar select,.promo-bar input{padding:9px 12px;border-radius:10px;border:2px solid rgba(212,175,55,.5);font-size:13px;color:#6b5410;background:#fff;outline:none;font-family:inherit}
+.promo-bar input[type=number]{width:90px}
+.promo-bar .switch{position:relative;width:52px;height:26px;background:#e0e0e0;border-radius:20px;cursor:pointer;transition:.3s;border:none}
+.promo-bar .switch.on{background:var(--success)}
+.promo-bar .switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.3s}
+.promo-bar .switch.on::after{left:29px}
+.promo-note{font-size:12px;color:#8a6d00;font-weight:600}
+
+/* ===== MAIN TABLE ===== */
+.section-title{font-size:20px;font-weight:900;color:var(--pink);margin:6px 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.section-title small{font-size:12px;color:var(--pink-light);font-weight:600}
+.tbl-wrap{background:#fff;border-radius:22px;box-shadow:0 10px 34px rgba(255,79,163,.16);overflow:visible;border:2px solid rgba(255,79,163,.1)}
+.tbl-wrap.lp-drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+table.main{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:1500px;width:100%}
+table.main th{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff;padding:10px 8px;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;text-align:center;border-right:1px solid rgba(255,255,255,.25)}
+table.main th.grp{background:var(--pink-dark)}
+table.main td{padding:6px 8px;border-bottom:1px solid #ffeef5;border-right:1px solid #fff0f6;text-align:center;vertical-align:middle;background:#fff;white-space:nowrap}
+table.main tr:hover td{background:#fff5fa}
+table.main td input,table.main td select{border:1.5px solid transparent;background:transparent;font-size:12px;color:var(--pink);padding:5px 6px;border-radius:7px;outline:none;font-family:inherit;text-align:center;width:auto;min-width:64px}
+table.main td input:focus,table.main td select:focus{border-color:var(--pink);background:#fff}
+table.main td input[type=checkbox]{width:17px;height:17px;accent-color:var(--pink);cursor:pointer;min-width:0}
+table.main td input[readonly]{background:#fdf2f7;font-weight:700;color:var(--pink)}
+td.custcell input{text-align:left !important;font-weight:800;min-width:150px}
+.date-in{cursor:pointer;min-width:86px}
+/* divider after every 3 customers */
+tr.divider td{height:7px;padding:0}
+/* ===== FREEZE: # + Customer + Gmail columns (default ON) ===== */
+table.main th.fz{width:38px;min-width:38px;position:sticky;left:0;top:0;z-index:14}
+table.main th.fz2{position:sticky;left:38px;top:0;z-index:13;width:190px;min-width:190px}
+table.main th.fz3{position:sticky;left:228px;top:0;z-index:13;width:210px;min-width:210px}
+table.main tbody tr:not(.month-head):not(.divider) td:nth-child(1){position:sticky;left:0;z-index:6;min-width:38px;max-width:38px;background:#fff}
+table.main tbody tr:not(.month-head):not(.divider) td:nth-child(2){position:sticky;left:38px;z-index:6;background:#fff;box-shadow:4px 0 8px -4px rgba(255,79,163,.35);width:190px;min-width:190px}
+table.main td.fz3{position:sticky;left:228px;z-index:6;background:#fff;box-shadow:4px 0 8px -4px rgba(255,79,163,.35);width:210px;min-width:210px}
+table.main tbody tr:not(.month-head):not(.divider):hover td:nth-child(1),table.main tbody tr:not(.month-head):not(.divider):hover td:nth-child(2){background:#fff5fa}
+table.main tbody tr:not(.month-head):not(.divider):hover td.fz3{background:#fff5fa}
+table.main tbody tr.row-done td:nth-child(1),table.main tbody tr.row-done td:nth-child(2),table.main tbody tr.row-done td.fz3{background:#f1f1f1}
+/* ===== ROUTINE highlight: draw day = green, diamonds-input day = violet ===== */
+.sched-draw{background:#d9f7e5 !important;box-shadow:inset 0 0 0 2px var(--success)}
+.sched-dias{background:#efe6ff !important;box-shadow:inset 0 0 0 2px var(--purple)}
+th.sched-draw,th.sched-dias{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75) !important}
+/* ===== FREEZE OFF ===== */
+.tbl-wrap.no-freeze table.main th.fz,.tbl-wrap.no-freeze table.main th.fz2,.tbl-wrap.no-freeze table.main th.fz3,
+.tbl-wrap.no-freeze table.main tbody tr td:nth-child(1),.tbl-wrap.no-freeze table.main tbody tr td:nth-child(2),.tbl-wrap.no-freeze table.main tbody tr td.fz3{position:static;left:auto;z-index:auto;box-shadow:none;width:auto;min-width:auto}
+.tbl-wrap.no-freeze table.main tbody tr td:nth-child(2){background:#fff}
+/* ===== VIEW MODE (edit locked) ===== */
+body.viewmode table.main td input:not([type=checkbox]):not(.gmail-in){pointer-events:none}
+body.viewmode table.main td input[type=checkbox]{pointer-events:none}
+body.viewmode table.main td select{pointer-events:none}
+body.viewmode .delrow,body.viewmode .mh-danger,body.viewmode .price-del,body.viewmode .chkall-btn,body.viewmode .pastebtn{display:none}
+body.viewmode .mh-name{pointer-events:none}
+.copybtn{background:none;border:none;color:var(--teal);cursor:pointer;font-size:12px;transition:.2s;padding:3px}
+.copybtn:hover{color:#0d5d65;transform:scale(1.25)}
+.pastebtn{display:none;color:var(--info)}
+.pastebtn:hover{color:var(--info)}
+body.has-rowclip .pastebtn{display:inline-block}
+/* account (= gifter IGN) cell */
+.acct{display:inline-block;font-weight:900;font-size:12.5px;cursor:pointer;padding:3px 6px;border-radius:8px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.acct:hover{background:#ffe4f0}
+.acct-in{border:1.5px solid transparent;background:transparent;font-weight:900;font-size:12.5px;padding:3px 6px;border-radius:8px;outline:none;min-width:120px;max-width:170px;text-align:left;font-family:inherit}
+.acct-in:hover{background:#ffe4f0}
+.acct-in:focus{border-color:var(--pink);background:#fff}
+.acct-cell{display:flex;align-items:center;gap:4px;justify-content:center}
+.acct-cell .acct{flex:1;text-align:left}
+.editbtn{background:none;border:none;color:var(--pink-light);cursor:pointer;font-size:11px;transition:.2s;padding:3px}
+.editbtn:hover{color:var(--pink-dark);transform:scale(1.25)}
+.numcell{font-weight:800;color:var(--pink)}
+.neg{color:var(--danger) !important}
+/* expect / delivery cell colors: today = green, kahapon (or overdue) = red */
+td.today-cell{background:#d9f7e5 !important}
+td.today-cell input{color:#0b6b3a !important;font-weight:900}
+td.over-cell{background:#ffdde0 !important}
+td.over-cell input{color:#a3122a !important;font-weight:900}
+.today-num{color:#0b6b3a;font-weight:900}
+/* COMPLETED badge */
+.completed-pill{background:#c8f7d8;color:#0b6b3a;padding:5px 12px;border-radius:12px;font-weight:900;font-size:10.5px;letter-spacing:.5px;cursor:pointer;white-space:nowrap;display:inline-block}
+.completed-pill:hover{filter:brightness(.94)}
+/* DONE row = light gray + italic + strikethrough (except keepcells) */
+tr.row-done td{background:#f1f1f1 !important;color:#b8b8b8;font-style:italic}
+tr.row-done td:not(.keepcell){text-decoration:line-through}
+tr.row-done td:not(.keepcell) input, tr.row-done td:not(.keepcell) select{color:#b8b8b8;font-style:italic;text-decoration:line-through}
+tr.row-done td:not(.keepcell) input[readonly]{background:#f1f1f1}
+tr.row-done td.keepcell{background:#fff !important;color:inherit;font-style:normal;text-decoration:none !important}
+tr.row-done td.keepcell input,tr.row-done td.keepcell .acct,tr.row-done td.keepcell button{color:inherit;font-style:normal;text-decoration:none !important}
+tr.row-done td.keepcell .numcell,tr.row-done td.keepcell input{color:var(--pink)}
+.paypill{padding:4px 12px;border-radius:12px;font-size:10.5px;font-weight:800;text-transform:uppercase;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pay-Paid{background:#c8f7d8;color:#0b6b3a}.pay-Unpaid{background:#ffdde0;color:#a3122a}
+.delrow{background:none;border:none;color:#ffb3cd;cursor:pointer;font-size:13px;transition:.2s}
+.delrow:hover{color:var(--danger);transform:scale(1.2)}
+.addbar{display:flex;gap:10px;align-items:center;margin:12px 0 20px;flex-wrap:wrap}
+.btn{padding:11px 20px;border-radius:13px;border:none;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.25s;font-family:inherit}
+.btn-p{background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff;box-shadow:0 4px 15px rgba(255,79,163,.4)}
+.btn-p:hover{transform:translateY(-2px)}
+.btn-s{background:#fff;color:var(--pink);border:2px solid rgba(255,79,163,.25)}
+.btn-s:hover{background:var(--pink);color:#fff}
+.btn-t{background:linear-gradient(135deg,var(--teal),#147a85);color:#fff}
+.toast{position:fixed;bottom:26px;right:26px;background:#fff;border-radius:16px;padding:16px 22px;display:flex;align-items:center;gap:12px;transform:translateX(420px);transition:.4s;z-index:5000;box-shadow:0 15px 50px rgba(0,0,0,.25);border-left:5px solid var(--success)}
+.toast.show{transform:translateX(0)}
+.toast i{font-size:20px;color:var(--success)}
+.toast h4{font-size:14px;color:var(--pink)}
+.toast p{font-size:12px;color:var(--pink-light)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--pink-light);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+.searchbox{position:relative}
+.searchbox input{padding:10px 14px 10px 36px;border-radius:22px;border:2px solid rgba(255,79,163,.25);font-size:13px;color:var(--pink-dark);outline:none;min-width:220px;background:#fff}
+.searchbox i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--pink);font-size:13px}
+.hbtns button.sync-on{background:var(--success);border-color:rgba(255,255,255,.6)}
+
+/* ===== MONTH HEADER ROWS ===== */
+tr.month-head td{background:linear-gradient(135deg,var(--pink-dark),var(--pink)) !important;padding:7px 14px;position:sticky;top:34px;z-index:8}
+.mh-inner{display:flex;align-items:center;gap:10px;color:#fff;flex-wrap:wrap}
+.mh-toggle{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;width:28px;height:28px;border-radius:9px;cursor:pointer;flex:none;transition:.2s}
+.mh-toggle:hover{background:#fff;color:var(--pink)}
+.mh-name{font-size:15px;font-weight:900;letter-spacing:1.5px;cursor:pointer;text-transform:uppercase}
+.mh-name:hover{text-decoration:underline}
+.mh-info{font-size:11px;opacity:.85;font-weight:600}
+.mh-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.mh-actions button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:9px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;transition:.2s;white-space:nowrap}
+.mh-actions button:hover{background:#fff;color:var(--pink)}
+.mh-actions .mh-danger:hover{background:#fff;color:var(--danger)}
+
+/* ===== MOBILE / SMALL DEVICES ===== */
+@media(max-width:768px){
+  body{padding-bottom:40px}
+  header{padding:10px 12px;gap:8px}
+  header h1{font-size:15px}
+  header .sub{display:none}
+  .hbtns button{width:36px;height:36px;font-size:13px;border-radius:10px}
+  .hbtns .txtbtn{width:auto;padding:0 10px;font-size:11px}
+  .wrap{padding:10px}
+  .card{padding:12px;border-radius:16px}
+  .topgrid{gap:10px;margin-bottom:12px}
+  .promo-bar{padding:10px 12px;gap:8px;border-radius:16px}
+  .promo-bar .tag{padding:5px 10px;font-size:11px}
+  .summary-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .chip{white-space:nowrap;padding:8px 14px}
+  .acct-strip{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+  .acct-card{min-width:150px}
+  .section-title{font-size:16px;gap:6px}
+  table.main{font-size:11.5px;min-width:1300px}
+  table.main th{font-size:9.5px;padding:8px 4px}
+  table.main td{padding:5px 4px}
+  table.main td input,table.main td select{font-size:11px;padding:4px}
+  .btn{padding:9px 14px;font-size:12px}
+  .addbar{gap:8px}
+  .searchbox input{min-width:150px;font-size:12px}
+  .calpop{width:240px}
+  .legend{font-size:10px;gap:8px}
+}
+@media(max-width:480px){
+  .bigstat .num{font-size:28px}
+  .calpop{width:226px}
+}
+.summary-chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:#fff;border-radius:14px;padding:10px 18px;box-shadow:0 4px 16px rgba(255,79,163,.12);font-size:12px;font-weight:700;color:var(--pink-light);display:flex;gap:8px;align-items:center}
+.chip b{color:var(--pink);font-size:16px}
+
+
+/* ===== NEW: checklist toggle / drag / music / quota / certificate ===== */
+.chkall-btn{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.45);color:#fff;width:20px;height:20px;border-radius:6px;font-size:9px;cursor:pointer;margin-left:3px;vertical-align:middle;transition:.2s}
+.chkall-btn:hover{background:#fff;color:var(--pink)}
+tr[draggable]{cursor:grab}
+tr[draggable]:active{cursor:grabbing}
+tr.dragging{opacity:.35}
+tr.drag-over td{box-shadow:inset 0 3px 0 var(--pink)}
+.hbtns button{position:relative}
+#musicBtn.playing{background:rgba(255,215,0,.45)!important;animation:musicPulse 1.5s infinite}
+@keyframes musicPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,.4)}50%{box-shadow:0 0 14px 5px rgba(255,215,0,.25)}}
+.qbadge{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 2px}
+/* quota modal */
+.quota-overlay{position:fixed;inset:0;background:rgba(13,93,101,.55);backdrop-filter:blur(8px);z-index:6500;display:none;align-items:center;justify-content:center;padding:16px}
+.quota-overlay.show{display:flex}
+.quota-box{background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--gold);box-shadow:0 25px 90px rgba(0,0,0,.35)}
+.quota-head{background:linear-gradient(135deg,var(--teal),#147a85);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.quota-head h3{font-size:15px;display:flex;gap:8px;align-items:center}
+.quota-head h3 i{color:var(--gold)}
+.quota-head button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;width:32px;height:32px;border-radius:10px;cursor:pointer;flex:none}
+.quota-body{padding:16px 20px;overflow-y:auto}
+.quota-item2{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff8f9;border:1.5px solid #ffd6e8;border-radius:14px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+/* certificate */
+.cert-overlay{position:fixed;inset:0;background:rgba(10,40,45,.75);backdrop-filter:blur(10px);z-index:7000;display:none;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:14px}
+.cert-overlay.show{display:flex}
+.cert-modal{background:linear-gradient(135deg,#fdfcf8,#f7f4ed);width:100%;max-width:640px;border:3px solid var(--gold);border-radius:4px;box-shadow:0 30px 120px rgba(0,0,0,.45);position:relative;overflow:hidden;text-align:center}
+.cert-inner-border{position:absolute;inset:12px;border:1.5px solid var(--gold);pointer-events:none}
+.cert-head2{background:linear-gradient(135deg,var(--teal),#147a85);padding:26px 20px;border-bottom:3px solid var(--gold)}
+.cert-head2 img{height:60px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.cert-head2 h2{color:#fff;font-size:20px;letter-spacing:3px;margin-top:12px;text-transform:uppercase}
+.cert-head2 p{color:rgba(255,255,255,.85);font-size:11px;letter-spacing:2px;margin-top:4px;text-transform:uppercase}
+.cert-mid{padding:38px 30px 28px}
+.cert-lbl{font-size:12px;letter-spacing:4px;color:var(--teal);font-weight:800;text-transform:uppercase;opacity:.8}
+.cert-to{margin-top:14px;font-size:13px;color:#666}
+.cert-name{font-size:44px;font-weight:900;color:var(--teal);margin:14px 0;font-family:Georgia,serif;word-break:break-word}
+.cert-line{width:150px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px auto}
+.cert-text{font-size:15px;color:var(--teal);line-height:1.7}
+.cert-text strong{color:#9a7a16}
+.cert-date{margin-top:16px;font-size:12px;color:#888;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.cert-foot2{background:linear-gradient(180deg,#f8f9fa,#eef2f5);border-top:2px solid var(--gold);padding:22px}
+.cert-foot2 .sig{font-family:Georgia,serif;font-size:26px;color:var(--teal);font-weight:700}
+.cert-foot2 .sigrole{font-size:10px;letter-spacing:2px;color:#9a7a16;font-weight:800;text-transform:uppercase;margin-top:4px}
+#certActions{display:flex;gap:10px}
+@media(max-width:480px){.cert-name{font-size:32px}}
+
+/* ===== MINI CALENDAR POPUP ===== */
+.calpop{position:fixed;z-index:6000;background:#fff;border-radius:16px;box-shadow:0 15px 50px rgba(0,0,0,.3);border:2px solid var(--pink-light);padding:12px;display:none;width:252px}
+.cp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cp-head b{color:var(--pink);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.cp-head button{background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff;border:none;border-radius:8px;width:28px;height:28px;cursor:pointer}
+.cp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px}
+.cp-hd{color:var(--pink-light);font-weight:800;padding:2px;font-size:9.5px}
+.cp-d{padding:6px 0;border-radius:8px;cursor:pointer;color:var(--pink-dark);font-weight:600}
+.cp-d:hover{background:#ffe4f0}
+.cp-d.sel{background:var(--pink);color:#fff;font-weight:900}
+.cp-foot{display:flex;justify-content:space-between;margin-top:10px}
+.cp-foot button{width:auto;padding:5px 14px;font-size:11px;font-weight:800;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff}
+
+/* ===== WEEKLY ROUTINE BAR ===== */
+.routine-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#efe6ff,#f8f4ff);border:2px solid var(--purple);border-radius:20px;padding:12px 18px;margin-bottom:16px;box-shadow:0 6px 22px rgba(139,92,246,.2)}
+.routine-bar .tag{background:var(--purple);color:#fff;padding:6px 16px;border-radius:20px;font-weight:900;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.routine-bar label{font-size:12px;font-weight:800;color:#5b3ba8}
+.routine-bar select{padding:8px 12px;border-radius:10px;border:2px solid rgba(139,92,246,.45);font-size:13px;color:#5b3ba8;background:#fff;outline:none;font-family:inherit}
+.routine-bar .rnote{font-size:12.5px;color:#5b3ba8;font-weight:700}
+.routine-bar .rnote b{color:var(--purple)}
+.routine-now{animation:rPulse 1.6s infinite}
+@keyframes rPulse{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.4)}50%{box-shadow:0 0 16px 5px rgba(139,92,246,.28)}}
+/* ===== PRICE LIST: add/delete buttons ===== */
+.price-del{background:none;border:none;color:#ffb3cd;cursor:pointer;font-size:12px;transition:.2s;padding:2px 4px}
+.price-del:hover{color:var(--danger);transform:scale(1.25)}
+.h3btn{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,79,163,.35);background:linear-gradient(135deg,var(--pink),var(--pink-light));color:#fff;cursor:pointer;font-size:11px;transition:.2s;display:inline-flex;align-items:center;justify-content:center}
+.h3btn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(255,79,163,.4)}
+/* ===== PRICE POSTER ===== */
+.poster-overlay{position:fixed;inset:0;background:rgba(60,10,35,.6);backdrop-filter:blur(8px);z-index:7200;display:none;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:14px}
+.poster-overlay.show{display:flex}
+.poster{width:min(560px,92vw);background:linear-gradient(160deg,#fff,#fff5fa);border-radius:24px;overflow:hidden;box-shadow:0 25px 80px rgba(0,0,0,.4);border:3px solid var(--pink-light)}
+.poster-head{background:linear-gradient(135deg,var(--pink),var(--pink-light) 60%,var(--pink-pale));padding:26px 24px;text-align:center}
+.poster-head img{height:56px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.poster-head h2{color:#fff;font-size:24px;letter-spacing:3px;margin-top:10px;text-transform:uppercase}
+.poster-head p{color:rgba(255,255,255,.92);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.poster-promo{margin:14px 18px 0;background:linear-gradient(135deg,#fff8e1,#ffecb3);border:2px solid var(--gold);color:#8a6d00;font-weight:900;border-radius:14px;padding:10px 14px;text-align:center;font-size:14px}
+.poster-body{padding:18px 22px 8px}
+.pp-row{display:flex;justify-content:space-between;align-items:center;padding:11px 6px;border-bottom:2px dashed #ffd6e8}
+.pp-row:last-child{border-bottom:none}
+.pp-name{font-weight:900;color:var(--pink-dark);font-size:17px;letter-spacing:1px;text-transform:uppercase}
+.pp-price{font-weight:900;font-size:17px;color:var(--teal)}
+.pp-price s{color:#c98aa9;font-weight:700;margin-right:8px;font-size:14px}
+.pp-price b.pp-promo{color:#b8860b}
+.poster-foot{background:linear-gradient(135deg,var(--pink-dark),var(--pink));color:#fff;text-align:center;padding:14px;font-size:12px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase}
+.poster-foot small{display:block;margin-top:4px;opacity:.85;letter-spacing:.5px;text-transform:none;font-weight:600}
+.poster-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* ===== QUOTA TOP CUSTOMER ===== */
+.quota-top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#fff8e1,#fffdf2);border:2px solid var(--gold);border-radius:16px;padding:14px 16px;margin-bottom:14px;flex-wrap:wrap;box-shadow:0 6px 20px rgba(212,175,55,.25)}
+
+.acct-card.wdp-expiring{border-color:#ff8a65;background:#fffaf7}
+.acct-card.wdp-expired{border-color:var(--danger);background:#fff6f6}
+.wdp-meta{font-size:10.5px;line-height:1.4;font-weight:800;color:#7b6b72;margin-top:2px}
+.wdp-meta.soon{color:#c05621}
+.wdp-meta.expired{color:var(--danger)}
+.cell-color-palette{position:fixed;z-index:99999;display:none;grid-template-columns:repeat(5,28px);gap:7px;padding:11px;background:#fff;border:1px solid #f1bad2;border-radius:13px;box-shadow:0 12px 35px rgba(0,0,0,.22)}
+.cell-color-palette.show{display:grid}
+.cell-color-palette button{width:28px;height:28px;border:1px solid rgba(0,0,0,.18);border-radius:7px;cursor:pointer;position:relative}
+.cell-color-palette button:hover{outline:2px solid var(--pink);outline-offset:2px;transform:scale(1.06)}
+.cell-color-palette button.clear-color{background:linear-gradient(135deg,#fff 46%,#ff6b6b 47%,#ff6b6b 53%,#fff 54%);font-size:10px;color:#333}
+.tbl-wrap table.main td[data-user-cell-color="true"]{background:var(--user-cell-bg)!important}
+@media(max-width:768px){
+  header{padding:12px 16px}
+  .header-left img{height:40px;max-width:160px}
+  .page-action-bar{padding:0 10px;justify-content:flex-start;gap:7px}
+  .page-action-bar .btn{flex:1 1 auto;justify-content:center}
+}
+@media(max-width:640px){.topgrid{grid-template-columns:1fr}}
+/* ===== BOTTOM WORKSHEET TABS ===== */
+.sheetbar-wrap{position:sticky;bottom:0;z-index:1200;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:2px solid #f4c8dc;box-shadow:0 -7px 24px rgba(90,30,60,.10);padding:8px 14px 6px}
+.sheetbar{display:flex;align-items:stretch;gap:7px;min-height:42px;max-width:1800px;margin:auto}
+.sheet-plus,.sheet-all,.sheet-tab{border:1px solid #e8c5d6;background:#fff;color:#8c3f66;border-radius:9px 9px 0 0;padding:9px 13px;font:800 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:.16s;flex:none}
+.sheet-plus{width:40px;padding:8px;color:var(--teal);font-size:15px}
+.sheet-plus:hover,.sheet-all:hover,.sheet-tab:hover{background:#fff4f9;border-color:var(--pink-light)}
+.sheet-all{border-top:4px solid var(--teal);border-radius:9px 9px 0 0}
+.sheet-all.active{background:#fff4f9;color:var(--pink-dark);border-bottom-color:#fff4f9}
+.sheet-tabs{display:flex;gap:5px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin;padding-bottom:1px}
+.sheet-tab{border-top:4px solid var(--sheet-color,#ff4fa3);min-width:92px;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.sheet-tab.active{background:color-mix(in srgb,var(--sheet-color,#ff4fa3) 12%,white);border-bottom-color:#fff;color:#54263c}
+.sheet-tab.protected::after{content:' 🔒';font-size:10px}
+.sheet-tab.drag-over{outline:2px dashed var(--teal);outline-offset:-4px}
+.sheetbar-hint{max-width:1800px;margin:4px auto 0;color:#a97990;font-size:10px;padding-left:47px}
+.sheet-context-menu{position:fixed;z-index:99999;display:none;min-width:205px;background:#fff;border:1px solid #e8c5d6;border-radius:12px;padding:6px;box-shadow:0 14px 38px rgba(40,10,25,.22)}
+.sheet-context-menu.show{display:grid;gap:2px}
+.sheet-context-menu button{border:0;background:transparent;color:#79304f;text-align:left;padding:9px 11px;border-radius:8px;font:700 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;cursor:pointer;display:flex;align-items:center;gap:9px}
+.sheet-context-menu button:hover{background:#fff0f6;color:var(--pink-dark)}
+.sheet-context-menu button.danger{color:#c62845}
+.sheet-context-menu button:disabled{opacity:.35;cursor:not-allowed}
+.sheet-menu-sep{height:1px;background:#f0dce6;margin:4px 2px}
+.sheet-color-picker{position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px}
+tr.month-head td{background:var(--month-color,var(--pink-dark))!important}
+tr.month-head.sheet-protected-head td{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+tr[data-sheet-protected="true"]{opacity:.94}
+tr[data-sheet-protected="true"] input,tr[data-sheet-protected="true"] select{background:#f5f2f4!important;cursor:not-allowed!important}
+@media(max-width:768px){.sheetbar-wrap{padding:7px 7px 5px}.sheetbar{gap:5px}.sheet-plus,.sheet-all,.sheet-tab{padding:8px 10px;font-size:11px}.sheet-tab{min-width:78px}.sheetbar-hint{font-size:9px;padding-left:40px}}
+</style>
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+<audio id="coffeeAudio" loop><source src="coffee.mp3" type="audio/mpeg"></audio>
+<header>
+  <div class="header-left">
+    <img src="adminlogo.png" alt="DGC Admin Logo" onerror="this.style.display='none'">
+  </div>
+  <div class="hbtns">
+    <button id="historyButton" type="button" title="Left click: Back · Right click: Forward" aria-label="Back or forward">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <button id="musicBtn" type="button" onclick="toggleMusic()" title="Play or pause background music" aria-label="Toggle background music">
+      <i class="fas fa-music"></i>
+    </button>
+    <a href="juliesitemap.html" title="Open Sitemap" aria-label="Open Sitemap">
+      <i class="fas fa-map"></i>
+    </a>
+  </div>
+</header>
+<div class="page-action-bar" aria-label="Page actions">
+  <button class="btn btn-p" type="button" onclick="addRow()"><i class="fas fa-plus"></i> Add Row</button>
+  <button class="btn btn-t" type="button" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+  <button class="btn btn-s" type="button" onclick="resetAll()"><i class="fas fa-trash"></i> Reset</button>
+  <button id="editBtn" class="btn btn-s" type="button" onclick="toggleEditMode()"><i class="fas fa-pen"></i> <span>EDIT</span></button>
+  <button id="freezeBtn" class="btn btn-s" type="button" onclick="toggleFreeze()" title="Freeze ON — Customer column frozen"><i class="fas fa-table-columns"></i> Freeze</button>
+  <button class="btn btn-s" type="button" onclick="saveAll(true)" title="Save (auto-saves too)"><i class="fas fa-save"></i> Save</button>
+</div>
+<div class="wrap">
+
+<!-- TOP GRID -->
+<div class="topgrid">
+  <div class="card">
+    <h3><i class="fas fa-cubes"></i> Stocks</h3>
+    <div class="bigstat" style="margin-top:14px"><div class="num" id="stockTotal">0</div><div class="lbl">NSL Available Stocks</div></div>
+    <div style="font-size:11px;color:var(--pink-light);text-align:center;margin-top:6px">Auto-computed: LAHAT ng rows/accounts (all months) — NSL count; nawawala kapag naka-check ang Followed ✓</div>
+  </div>
+  <div class="card">
+    <h3><i class="fas fa-wallet"></i> Income</h3>
+    <div class="bigstat" style="margin-top:14px"><div class="num" id="incTotal" style="background:linear-gradient(135deg,var(--teal),#147a85);-webkit-background-clip:text">₱0</div><div class="lbl">Total Income (NSL)</div></div>
+    <div style="font-size:11px;color:var(--pink-light);text-align:center;margin-top:6px">Done rows × current price (kasama promo)</div>
+  </div>
+</div>
+
+<!-- ACCOUNTS STRIP -->
+<div class="acct-strip" id="acctStrip"></div>
+
+<!-- Removed visual Item Price List / PROMO controls; keep hidden state hooks for legacy pricing calculations. -->
+<div id="legacyPricingCompat" hidden aria-hidden="true">
+  <table><tbody id="priceBody"></tbody></table>
+  <button id="promoSwitch" type="button"></button>
+  <select id="promoType"><option value="percent">Percent Off (%)</option><option value="fixed">Fixed Off (₱)</option></select>
+  <input type="number" id="promoValue" value="10">
+  <span id="promoNote"></span>
+</div>
+
+<!-- WEEKLY ROUTINE BAR -->
+<div class="routine-bar" id="routineBar">
+  <div class="tag"><i class="fas fa-calendar-check"></i> ROUTINE</div>
+  <label>🎨 Draw every</label>
+  <select id="schedDraw" onchange="updSchedule('drawDay',this.value)"></select>
+  <label>💎 Diamonds input every</label>
+  <select id="schedDias" onchange="updSchedule('diasDay',this.value)"></select>
+  <span class="rnote" id="routineNote"></span>
+</div>
+
+<!-- SUMMARY CHIPS -->
+<div class="summary-chips" id="chips"></div>
+
+<!-- MAIN TABLE -->
+<div class="section-title">
+  <i class="fas fa-gift"></i> GIFTING INFORMATION <small><i class="fas fa-pen"></i> editable like Excel — autosave</small>
+  <small><i class="fas fa-pen"></i> IGN/Account = editable (whole group)</small>
+  <small><i class="fas fa-envelope"></i> click Gmail = copy (kasama ID & Server)</small>
+  <small><i class="fas fa-clipboard-list"></i> 📋 button = follow-summary</small>
+  <div class="searchbox" style="margin-left:auto"><i class="fas fa-search"></i><input id="search" placeholder="Search account / customer / IGN..." oninput="renderTable()"></div>
+</div>
+<div class="tbl-wrap">
+  <table class="main">
+    <thead>
+      <tr>
+        <th rowspan="2" class="fz">#</th>
+        <th rowspan="2" class="fz2">Customer</th>
+        <th colspan="3" class="grp">Checklist <span style="font-weight:600">(per account)</span></th>
+        <th colspan="11" class="grp">Gifter <span style="font-weight:600">(3 customers = 1 account)</span></th>
+        <th colspan="3" class="grp">Client</th>
+        <th colspan="5" class="grp">Schedule</th>
+        <th rowspan="2">Payment</th>
+        <th rowspan="2">Done ✓</th>
+        <th rowspan="2"></th>
+      </tr>
+      <tr>
+        <th class="grp fz3" id="thGmail" title="NAKA-FREEZE — kadikit sa Customer column ❄">Gmail <i class="fas fa-thumbtack" style="font-size:9px"></i></th>
+        <th class="grp" id="thDraw">Draw <button class="chkall-btn" onclick="toggleCheckAll('draw')" title="Tap: uncheck all · tap ulit: check all"><i class="fas fa-check-double"></i></button></th><th class="grp" id="thCollect">Collect <button class="chkall-btn" onclick="toggleCheckAll('collect')" title="Tap: uncheck all · tap ulit: check all"><i class="fas fa-check-double"></i></button></th>
+        <th class="grp">🎁<br>NSL</th><th class="grp">Orders<br><span style="font-weight:600">(Followed−NSL)</span></th>
+        <th class="grp">IGN / Account</th><th class="grp">ID</th><th class="grp">Server</th>
+        <th class="grp" id="thStart">Start<br>💎</th><th class="grp" id="thWdpDays">WDP<br>Days</th><th class="grp">WDP End Date</th><th class="grp">Days Left</th><th class="grp">TODAY<br>💎</th><th class="grp">WDP Need<br><span style="font-weight:600">(7 days each · match max)</span></th>
+        <th class="grp">IGN</th><th class="grp">MLID</th><th class="grp">ML Server</th>
+        <th class="grp">Followed ✓</th><th class="grp">Date Ordered</th><th class="grp">Expect<br>(+8d)</th><th class="grp">Delivery<br>(−1d)</th><th class="grp">Days</th>
+      </tr>
+    </thead>
+    <tbody id="tblBody"></tbody>
+  </table>
+</div>
+<div class="addbar">
+  <button class="btn btn-p" onclick="addRow()"><i class="fas fa-plus"></i> Add Row</button>
+  <button class="btn btn-t" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Export to Excel</button>
+  <span style="font-size:12px;color:var(--pink-light)"><i class="fas fa-info-circle"></i> Auto-saves sa browser. Click Date Ordered = calendar popup 🗓. Draw/Collect = PER ACCOUNT (3 customers = 1 check) ✅. Gmail column = NAKA-FREEZE ❄ kadikit sa Customer — DOUBLE CLICK = copy Gmail + auto-check Collect ✓. Delivery today = green, overdue = red. 📱 Long-press + drag = scroll ang table. Right-click any table cell = change cell color.</span>
+</div>
+<div class="legend">
+  <span><i class="dot" style="background:#d9f7e5;border:1px solid #0b6b3a"></i> Date today (green)</span>
+  <span><i class="dot" style="background:#ffdde0;border:1px solid #a3122a"></i> Kahapon / overdue (red)</span>
+  <span><i class="dot" style="background:#c8f7d8"></i> COMPLETED badge</span>
+  <span><i class="dot" style="background:linear-gradient(90deg,var(--pink-pale),var(--pink-light));width:26px"></i> Divider every 3 customers — color = account</span>
+  <span><i class="fas fa-hand-pointer" style="color:var(--pink)"></i> Click IGN/account = copy</span>
+  <span><i class="fas fa-grip-lines" style="color:var(--pink)"></i> Drag row = reorder</span>
+  <span><i class="fas fa-envelope" style="color:var(--pink)"></i> Click Gmail = copy + ID + Server</span>
+</div>
+</div>
+
+<!-- SPREADSHEET-STYLE MONTH SHEETS -->
+<div class="sheetbar-wrap" id="sheetbarWrap">
+  <div class="sheetbar" id="sheetbar">
+    <button class="sheet-plus" type="button" onclick="addSheetFromTabs()" title="Add new month sheet"><i class="fas fa-plus"></i></button>
+    <button class="sheet-all active" id="allSheetsTab" type="button" onclick="toggleAllSheets()" title="Show all visible month sheets"><i class="fas fa-layer-group"></i> All Sheets</button>
+    <div class="sheet-tabs" id="sheetTabs" aria-label="Month sheets"></div>
+  </div>
+  <div class="sheetbar-hint">Right-click a month tab for sheet options · Drag tabs to reorder</div>
+</div>
+<div class="sheet-context-menu" id="sheetContextMenu" role="menu" aria-label="Sheet options"></div>
+<input type="color" id="sheetColorPicker" class="sheet-color-picker" aria-label="Choose sheet color">
+
+<!-- MINI CALENDAR POPUP -->
+<div class="calpop" id="calPop"></div>
+<div class="cell-color-palette" id="cellColorPalette" role="menu" aria-label="Cell background color palette"></div>
+
+<!-- ===== CERTIFICATE MODAL ===== -->
+<div class="cert-overlay" id="certOverlay">
+  <div class="cert-modal" id="certModal">
+    <div class="cert-inner-border"></div>
+    <div class="cert-head2"><img src="adminlogo.png" alt="DGC" onerror="this.style.display='none'"><h2 id="certTitle">Starlight Quota Achiever</h2><p id="certTag">DGC eStore · Buy 13, Get 1 FREE</p></div>
+    <div class="cert-mid">
+      <div class="cert-lbl">Certificate of Achievement</div>
+      <div class="cert-to">This certificate is proudly presented to</div>
+      <div class="cert-name" id="certName">Customer</div>
+      <div class="cert-line"></div>
+      <div class="cert-text" id="certSub"></div>
+      <div class="cert-date" id="certDate"></div>
+    </div>
+    <div class="cert-foot2"><div class="sig">Reinayanne</div><div class="sigrole">DGC eStore Founder</div></div>
+  </div>
+  <div id="certActions"><button class="btn btn-t" onclick="downloadCert()"><i class="fas fa-download"></i> Download Certificate</button><button class="btn btn-s" onclick="closeCert()">Close</button></div>
+</div>
+
+<div class="poster-overlay" id="posterOverlay" onclick="if(event.target===this)closePoster()">
+  <div class="poster" id="posterCard"></div>
+  <div class="poster-actions" id="posterActions">
+    <button class="btn btn-t" onclick="downloadPoster()"><i class="fas fa-download"></i> Download Poster</button>
+    <button class="btn btn-s" onclick="refreshPoster()"><i class="fas fa-sync"></i> Refresh</button>
+    <button class="btn btn-s" onclick="closePoster()">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><div><h4>Saved!</h4><p id="toastMsg">Data updated</p></div></div>
+
+<script>
+/* ================= STATE ================= */
+const LS_KEY='starlight_monitor_v2';
+const SHEET_COLORS=['#ff4fa3','#0d5d65','#d4af37','#8b5cf6','#3498db','#16a34a','#ea580c','#64748b','#be185d','#0891b2'];
+let state = migrate(load() || defaultState());
+
+/* ================= FIREBASE CLOUD SYNC (kahit anong device, data hindi mawawala) =================
+   SETUP (free, ~5 min):
+   1. https://console.firebase.google.com → Add project (any name)
+   2. Build → Realtime Database → Create database → Start in TEST mode
+   3. Project settings → Your apps → </> Web → register → copy config
+   4. I-paste ang values sa FIREBASE_CONFIG sa baba.
+   Kung walang config (PASTE_... pa rin), localStorage fallback lang = same behavior as before. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAeN8HFUvdfCH4U7veGjo-a9-Pqv6Nd008",
+  authDomain: "dgc-estore.firebaseapp.com",
+  databaseURL: "https://dgc-estore-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dgc-estore",
+  storageBucket: "dgc-estore.firebasestorage.app"
+};
+const FB_PATH='starlight_monitor_v2/state';
+let fbDB=null,fbTimer=null;
+function fbReady(){ return FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE')!==0 && typeof firebase!=='undefined'; }
+function fbInit(){ try{ firebase.initializeApp(FIREBASE_CONFIG); fbDB=firebase.database().ref(FB_PATH); return true; }catch(e){ fbDB=null; return false; } }
+function fbPush(){
+  if(!fbDB) return;
+  clearTimeout(fbTimer);
+  fbTimer=setTimeout(()=>{ fbDB.set({ts:state._ts||Date.now(),data:state}).catch(()=>{}); },700);
+}
+function syncBadge(on){
+  const b=$('syncBtn'); if(!b) return;
+  b.classList.toggle('sync-on',!!on);
+  b.title=on?'Cloud sync ON ✅ — realtime sync sa lahat ng devices (Firebase)':'Cloud sync OFF — localStorage lang sa device na ito. I-paste ang Firebase config sa code para i-ON ☁️';
+}
+function fbApply(v,silent){
+  state=v.data; migrate(state);
+  localStorage.setItem(LS_KEY,JSON.stringify(state));
+  renderPrices(); renderSheetTabs(); renderTable(); recalc(); publishStarlightQuotaProgress();
+  if(!silent) showToast('Data synced from cloud ☁️✅');
+}
+function fbStart(){
+  fbDB.get().then(snap=>{
+    const v=snap.val();
+    if(v&&v.data){
+      if(!state._ts||(v.data._ts||0)>(state._ts||0)) fbApply(v,true), showToast('Data synced from cloud ☁️✅');
+      else fbPush(); /* mas bago ang local — i-push sa cloud */
+    } else fbPush(); /* walang laman ang cloud — i-push ang local */
+    syncBadge(true);
+  }).catch(()=>syncBadge(true));
+  /* realtime listener — kapag may nagbago sa ibang device, auto-update dito */
+  fbDB.on('value',snap=>{
+    const v=snap.val(); if(!v||!v.data) return;
+    const t=v.data._ts||v.ts||0, mine=state._ts||0;
+    if(t&&t<=mine) return; /* sariling write o mas luma — huwag i-overwrite */
+    fbApply(v,false);
+    showToast('May nagbago sa ibang device 🔄');
+  });
+}
+
+/* ================= MONTHS =================
+   state.months = [ {name:'SEPTEMBER', collapsed:false, rows:[...]}, ... ]
+   Accounts/strip/calendar/fill = ACTIVE month (last). Chips/income = all months. */
+function currentMonthName(){return new Date().toLocaleDateString('en-PH',{month:'long'}).toUpperCase();}
+function makeSheetId(){return 'sheet_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);}
+function allRows(){return state.months.flatMap(mo=>mo.rows);}
+function activeMonthIndex(){
+  let idx=state.months.findIndex(mo=>mo._sheetId===state.activeSheetId&&!mo.hidden);
+  if(idx<0) idx=state.months.findIndex(mo=>!mo.hidden);
+  if(idx<0) idx=state.months.length-1;
+  return Math.max(0,idx);
+}
+function activeRows(){return state.months[activeMonthIndex()].rows;}
+
+function defaultState(){
+  return {
+    accounts:['DGC ESTORE 1','DGC ESTORE 2','DGC ESTORE 3','DGC ESTORE 4','DGC ESTORE 5','DGC ESTORE 6'],
+    items:[
+      {name:'NSL',cost:150,price:179,base:0},
+      {name:'PSL',cost:375,price:439,base:0},
+      {name:'COMBO',cost:525,price:615,base:0},
+      {name:'2X NSL',cost:300,price:349,base:0},
+      {name:'3X NSL',cost:450,price:520,base:0},
+      {name:'2X PSL',cost:750,price:870,base:0},
+      {name:'3X PSL',cost:1125,price:1299,base:0},
+    ],
+    promo:{on:false,type:'percent',value:10},
+    schedule:{drawDay:1,diasDay:4},
+    wdp:{owned:0},
+    months:[{_sheetId:makeSheetId(),name:currentMonthName(),color:SHEET_COLORS[0],hidden:false,protected:false,collapsed:false,rows:seedRows()}],activeSheetId:null,showAllSheets:false
+  };
+}
+function seedRows(){ const r=[]; for(let i=1;i<=12;i++) r.push(blankRow(i)); return r; }
+/* NOTE: account field nasa gIGN (Gifter IGN). Walang PSL column. 3 customers = 1 gifter account (merged). */
+function makeCellId(){return 'row_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}
+function blankRow(n){
+  return {n,_cellId:makeCellId(),customer:'',giftNSL:0, draw:false,collect:false, gGmail:'',gIGN:'DGC ESTORE '+(Math.floor((n-1)/3)%6+1),gID:'',gServer:'', curDias:0,curWdp:0,gWdpDays:0,gWdpEndDate:'', cIGN:'',cMLID:'',cMLServer:'', followed:false,ordered:'', payment:'Unpaid',note:'',done:false};
+}
+function migrate(st){
+  /* migrate: old account -> gIGN, remove giftPSL */
+  (st.rows||[]).forEach(r=>{ if(r.account!==undefined){ if(!r.gIGN) r.gIGN=r.account; delete r.account; } if(r.giftPSL!==undefined) delete r.giftPSL; });
+  /* v3: flat rows -> months array */
+  if(!st.months||!st.months.length){
+    st.months=[{name:currentMonthName(),collapsed:false,rows:st.rows||[]}];
+  }
+  delete st.rows;
+  st.months.forEach((mo,i)=>{
+    if(!mo._sheetId) mo._sheetId=makeSheetId();
+    if(!mo.color) mo.color=SHEET_COLORS[i%SHEET_COLORS.length];
+    mo.hidden=!!mo.hidden;
+    mo.protected=!!mo.protected;
+    mo.collapsed=!!mo.collapsed;
+    mo.rows=Array.isArray(mo.rows)?mo.rows:[];
+  });
+  if(!st.activeSheetId||!st.months.some(mo=>mo._sheetId===st.activeSheetId&&!mo.hidden)){
+    const lastVisible=[...st.months].reverse().find(mo=>!mo.hidden)||st.months[st.months.length-1];
+    st.activeSheetId=lastVisible?lastVisible._sheetId:null;
+  }
+  st.showAllSheets=!!st.showAllSheets;
+  st.quotaClaims=st.quotaClaims||{};
+  st.schedule=st.schedule||{drawDay:1,diasDay:4};
+  st.cellColors=st.cellColors&&typeof st.cellColors==='object'?st.cellColors:{};
+  /* FIX: normalize dates and add stable IDs / WDP expiry fields without overwriting saved values. */
+  st.months.forEach(mo=>(mo.rows||[]).forEach(r=>{
+    if(!r._cellId) r._cellId=makeCellId();
+    if(r.gWdpEndDate==null) r.gWdpEndDate='';
+    if(r.ordered){ r.ordered=parseDateInput(r.ordered); }
+  }));
+  return st;
+}
+function load(){
+  try{
+    const s=localStorage.getItem(LS_KEY); if(!s) return null; const st=JSON.parse(s);
+    return migrate(st);
+  }catch(e){return null}
+}
+function saveAll(toast){ state._ts=Date.now(); localStorage.setItem(LS_KEY,JSON.stringify(state)); fbPush(); publishStarlightQuotaProgress(); if(toast) showToast('All data saved 💾'); }
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>(s??'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const dateKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayStr=()=>dateKey(new Date());
+const money=n=>'₱'+Math.round(n).toLocaleString();
+/* WDP constants */
+const DIAS_NSL=220, DIAS_PER_WDP=220, WDP_MAX=10;
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+/* ===== DATE FORMAT: "DEC 21" (short month, walang year) ===== */
+function parseDateInput(v){
+  if(!v) return ''; v=v.trim();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; /* ISO */
+  const m=v.match(/^([A-Za-z]{3,})\s*\.?\s+(\d{1,2})$/);
+  if(m){
+    const mi=MON.findIndex(x=>x===m[1].slice(0,3).toUpperCase());
+    if(mi>=0){
+      const y=new Date().getFullYear();
+      return y+'-'+String(mi+1).padStart(2,'0')+'-'+String(parseInt(m[2],10)).padStart(2,'0');
+    }
+  }
+  return '';
+}
+function fmtDate(ds){ if(!ds) return ''; const d=new Date(ds+'T00:00:00'); if(isNaN(d)) return ''; return MON[d.getMonth()]+' '+String(d.getDate()).padStart(2,'0'); }
+function addDays(ds,days){if(!ds)return '';const dt=new Date(ds+'T00:00:00');dt.setDate(dt.getDate()+days);return dateKey(dt)}
+/* EXPECT = ordered + 8 days ; DELIVERY = expect - 1 day (= ordered + 7) */
+function datesOf(r){const expect=addDays(r.ordered,8);return{expect,delivery:addDays(r.ordered,7)}}
+function daysLeft(d){if(!d)return null;return Math.ceil((new Date(d+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/86400000)}
+function daysBetween(a,b){if(!a||!b)return null;return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000)}
+/* EXPECT/DELIVERY cell class: today = green, kahapon (or overdue) = red */
+function dateCls(ds){
+  if(!ds) return '';
+  const t=todayStr();
+  if(ds===t) return 'today-cell';
+  if(ds<t) return 'over-cell';
+  return '';
+}
+/* ORDERS = FOLLOWED(checklist) - NSL */
+function ordersOf(r){return (r.followed?1:0)-(+r.giftNSL||0)}
+/* DIAS needed per row: NSL*220 */
+function diasOf(r){return Math.max(0,+r.giftNSL||0)*DIAS_NSL}
+/* WDP needed per row */
+function wdpOf(r){const d=diasOf(r);return d>0?Math.ceil(d/DIAS_PER_WDP):0}
+function showToast(msg){ $('toastMsg').textContent=msg; const t=$('toast');t.classList.add('show'); clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function copyText(txt){ if(!txt)return; navigator.clipboard.writeText(txt).then(()=>showToast('Copied: '+txt+' 📋')).catch(()=>showToast('Copy failed')); }
+function promoPrice(p){ const pr=state.promo; if(!pr.on||!pr.value) return p; if(pr.type==='percent') return Math.max(0,p-(p*pr.value/100)); return Math.max(0,p-pr.value); }
+/* rainbow hue per account */
+function acctHue(name){ let i=state.accounts.indexOf(name); if(i<0){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%360;return h} return (i*47)%360; }
+
+/* ================= PRICE LIST ================= */
+function renderPrices(){
+  $('priceBody').innerHTML=state.items.map((it,i)=>`
+    <tr>
+      <td style="font-weight:800"><input value="${esc(it.name)}" onchange="updItem(${i},'name',this.value)"></td>
+      <td><input type="number" value="${it.cost}" onchange="updItem(${i},'cost',this.value)"></td>
+      <td class="price"><input type="number" value="${it.price}" onchange="updItem(${i},'price',this.value)"></td>
+      <td style="text-align:center"><button class="price-del" onclick="delItem(${i})" title="Delete item"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('');
+  const pr=state.promo;
+  $('promoSwitch').classList.toggle('on',pr.on);
+  $('promoType').value=pr.type;
+  $('promoValue').value=pr.value;
+  const nsl=state.items.find(i=>i.name==='NSL');
+  let note='Promo OFF — regular prices';
+  if(pr.on&&nsl){ note=`Promo ON: NSL ${money(promoPrice(nsl.price))} (was ${money(nsl.price)})`; }
+  $('promoNote').textContent=note;
+}
+function updItem(i,f,v){ state.items[i][f]= f==='name'?v:(parseFloat(v)||0); recalc(); saveAll(); }
+function togglePromo(){ state.promo.on=!state.promo.on; recalc(); saveAll(); }
+
+/* ================= WDP (aggregate from rows — computation only, card removed) ================= */
+function wdpTotals(){
+  let dias=0; activeRows().forEach(r=>{if(!r.done)dias+=diasOf(r)}); // active month lang
+  const need=Math.ceil(dias/DIAS_PER_WDP);
+  const owned=Math.min(WDP_MAX,+state.wdp.owned||0);
+  const daily=owned*20; // 20 dias/day per WDP
+  const instant=owned>0?80:0; // 80 instant sa 1st WDP
+  const more=Math.max(0,Math.min(WDP_MAX,need)-owned);
+  const weekly=owned>0?(80+20*7)+(owned-1)*(20*7):0; // 220 1st + 140 each next
+  return{dias,need,owned,daily,instant,more,weekly};
+}
+
+/* ================= GROUP STATS (per gifter account, 3 rows) ================= */
+/* WDP End Date is saved per account group. Days Left is recalculated from today's local date.
+   WDP Need = ceil((longest account's remaining days - this account's remaining days) / 7). */
+function wdpEndDateOf(grp){return (grp||[]).map(r=>(r.gWdpEndDate||'').trim()).find(Boolean)||''}
+function wdpDaysLeftOf(endDate){return endDate?daysLeft(endDate):null}
+function maxWdpDaysRemaining(rows){
+  const values=[];
+  for(let i=0;i<(rows||[]).length;i+=3){
+    const end=wdpEndDateOf(rows.slice(i,i+3));
+    if(end) values.push(wdpDaysLeftOf(end));
+  }
+  return values.length?Math.max(0,...values):null;
+}
+function longDate(ds){if(!ds)return 'Not set';const d=new Date(ds+'T00:00:00');return isNaN(d)?'Not set':d.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}
+function groupStats(grp,maxDays=null){
+  let nsl=0,orders=0,curDias=0,curWdp=0,wdpDays=0;
+  grp.forEach(r=>{ nsl+=(+r.giftNSL||0); orders+=ordersOf(r); curDias+=(+r.curDias||0); curWdp+=(+r.curWdp||0); wdpDays+=(+r.gWdpDays||0); });
+  const todayDias=curDias+wdpDays*20;                 /* TODAY 💎 = Start 💎 + (WDP Days × 20) */
+  const wdpEndDate=wdpEndDateOf(grp);
+  const wdpDaysLeft=wdpDaysLeftOf(wdpEndDate);
+  const wdpNeed=(maxDays===null||wdpDaysLeft===null)?null:Math.ceil(Math.max(0,maxDays-wdpDaysLeft)/7);
+  return {nsl,orders,curDias,curWdp,wdpDays,todayDias,wdpEndDate,wdpDaysLeft,wdpNeed};
+}
+
+/* ================= ACCOUNTS (BASIS: may customer name = used na yung slot; 3 customers = 1 use) ================= */
+function acctUsage(name){
+  let cnt=0;
+  activeRows().forEach(r=>{ if(r.gIGN===name && (r.customer||'').trim()) cnt++; });
+  /* 1 account = 3 customers — 1st row na may customer = 1/3, 2nd = 2/3, 3rd = 3/3 (base sa table) */
+  return cnt;
+}
+/* Availability summary = mismo ang mga IGN/Account na nasa TABLE ang lumalabas dito.
+   Kung ano ang naka-type na account sa table, ganoon din ang card sa taas (auto).
+   n/3 = ilang customers na ang naka-assign diyan (1 account = 3 customers). */
+function renderAccounts(){
+  const map={};
+  const rows=activeRows();
+  rows.forEach(r=>{
+    const a=(r.gIGN||'').trim();
+    if(!a) return;
+    if(!map[a]) map[a]={name:a,used:0,endDate:'',daysLeft:null};
+    if((r.customer||'').trim()) map[a].used++;
+  });
+  /* Attach the WDP end date to the matching account card. */
+  for(let i=0;i<rows.length;i+=3){
+    const grp=rows.slice(i,i+3);
+    const name=(grp[0]?.gIGN||'').trim();
+    if(!name||!map[name]) continue;
+    const endDate=wdpEndDateOf(grp);
+    if(endDate){
+      const left=wdpDaysLeftOf(endDate);
+      if(map[name].daysLeft===null||left<map[name].daysLeft){map[name].endDate=endDate;map[name].daysLeft=left;}
+    }
+  }
+  const list=Object.values(map).sort((a,b)=>{
+    const av=a.daysLeft===null?Number.POSITIVE_INFINITY:a.daysLeft;
+    const bv=b.daysLeft===null?Number.POSITIVE_INFINITY:b.daysLeft;
+    return av-bv||a.used-b.used||a.name.localeCompare(b.name);
+  });
+  if(!list.length){
+    $('acctStrip').innerHTML='<div class="acct-card" style="flex-direction:row;align-items:center;gap:8px;justify-content:center;color:var(--pink-light);font-size:12px;font-weight:700;min-width:260px"><i class="fas fa-info-circle"></i> Walang account pa — mag-type sa IGN/Account sa table</div>';
+    return;
+  }
+  $('acctStrip').innerHTML=list.map(({name,used,endDate,daysLeft})=>{
+    const u=Math.min(used,3);
+    const cls=used>=3?'full':(used===2?'warn':'');
+    const hue=acctHue(name);
+    const dots=[1,2,3].map(k=>`<span class="slot ${k<=u?'used':''}"></span>`).join('');
+    const expClass=daysLeft===null?'':(daysLeft<0?' expired':(daysLeft<=3?' soon':''));
+    const expText=endDate?`WDP ends ${longDate(endDate)} · ${daysLeft<0?'EXPIRED':daysLeft===0?'0 days left':daysLeft+' days left'}`:'WDP end date: set in table';
+    return `<div class="acct-card ${cls}${daysLeft!==null&&daysLeft<0?' wdp-expired':daysLeft!==null&&daysLeft<=3?' wdp-expiring':''}" title="${used>=3?'FULL na — 3 customers':'Available — click name = copy'}">
+      <div class="acct-top">
+        <span class="acct-name" style="--h1:hsl(${hue},85%,55%);--h2:hsl(${(hue+50)%360},85%,50%)" onclick="copyText('${esc(name)}')" title="Click to copy">${esc(name)}</span>
+      </div>
+      <div class="slots">${dots}<span class="acct-used">${u}/3 used</span></div>
+      <div class="wdp-meta${expClass}">${expText}</div>
+    </div>`;
+  }).join('');
+}
+function renameAccount(i){
+  const old=state.accounts[i];
+  const v=prompt('Rename account:',old);
+  if(v===null||!v.trim())return;
+  const nv=v.trim();
+  state.accounts[i]=nv;
+  allRows().forEach(r=>{if(r.gIGN===old)r.gIGN=nv});
+  saveAll(); renderTable(); recalc(); showToast('Renamed → '+nv);
+}
+
+/* group updates: propagate value to ALL rows ng group (3 customers = 1 account) */
+function updGroupField(m,idxs,f,v){
+  if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;}
+  idxs.split(',').forEach(x=>{ state.months[m].rows[+x][f]=(['curDias','curWdp','gWdpDays'].includes(f))?(parseFloat(v)||0):v; });
+  saveAll(); renderTable(); recalc();
+}
+/* NSL: value nasa FIRST row lang ng group (para hindi mag-double ang sum) */
+function updGroupNSL(m,idxs,v){
+  if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;}
+  const a=idxs.split(',');
+  state.months[m].rows[+a[0]].giftNSL=parseFloat(v)||0;
+  for(let k=1;k<a.length;k++) state.months[m].rows[+a[k]].giftNSL=0;
+  saveAll(); renderTable(); recalc();
+}
+/* click Gmail = copy Gmail + ID + Server */
+function copyGifter(m,i){
+  const r=state.months[m].rows[i];
+  const parts=[r.gGmail&&('📧 '+r.gGmail), r.gID&&('ID: '+r.gID), r.gServer&&('Server: '+r.gServer)].filter(Boolean);
+  if(!parts.length) return showToast('Walang Gmail / ID / Server pa 📝');
+  copyText(parts.join('\n'));
+}
+/* summary button = copy follow-instructions with IGN/ID/Delivery Date */
+function summaryGifter(m,i){
+  const r=state.months[m].rows[i];
+  const d=datesOf(r).delivery;
+  const txt=`Kindly follow
+
+DGC eSTore Gifter
+
+IGN: ${r.gIGN||''}
+ID: ${r.gID||''}
+
+Delivery Date: ${fmtDate(d)}
+
+If done followed kindly send screenshot Friendship date 
+To Check - Go to our profile and custom
+Thank You. Happy Gaming 😊`;
+  navigator.clipboard.writeText(txt).then(()=>showToast('Follow-summary copied 📋')).catch(()=>showToast('Copy failed'));
+}
+
+/* group updates: propagate value to ALL rows ng group (3 customers = 1 account) */
+/* ================= CALC & RENDER ================= */
+function compute(){
+  const rows=allRows(); /* lahat ng months — cumulative stocks/income/chips */
+  const done=rows.filter(r=>r.done);
+  const nslIt=state.items.find(i=>i.name==='NSL');
+  const pNSL=promoPrice(nslIt?nslIt.price:179);
+  /* INCOME = bilang ng COMPLETED rows (may customer) × NSL price (kasama promo) */
+  const incNSL=done.filter(r=>(r.customer||'').trim()).length*pNSL;
+  /* STOCKS = LAHAT ng accounts/rows (all months) — kung ilan ang NSL ng row/group, ganun din ang idadagdag.
+     Nawawala lang sa stocks kapag naka-check ang Followed ✓ (ma-mi-minus). */
+  let stockNSL=0;
+  state.months.forEach(mo=>{
+    for(let g=0;g<mo.rows.length;g+=3){
+      const grp=mo.rows.slice(g,g+3);
+      if(grp.some(r=>(r.customer||'').trim()&&!r.followed)) stockNSL+=groupStats(grp).nsl;
+    }
+  });
+  const w=wdpTotals();
+  return {stockNSL,incNSL, cntDone:done.length, paid:rows.filter(r=>r.payment==='Paid').length,unpaid:rows.filter(r=>r.payment==='Unpaid').length, totalOrders:rows.reduce((s,r)=>s+Math.max(0,ordersOf(r)),0),wdpNeed:w.need};
+}
+function recalc(){
+  const c=compute();
+  $('stockTotal').textContent=c.stockNSL;
+  $('incTotal').textContent=money(c.incNSL);
+  $('chips').innerHTML=`
+    <div class="chip"><i class="fas fa-users"></i> Rows <b>${allRows().filter(r=>r.customer||r.gIGN).length}</b></div>
+    <div class="chip"><i class="fas fa-check-circle" style="color:var(--success)"></i> Done <b>${c.cntDone}</b></div>
+    <div class="chip"><i class="fas fa-shopping-cart" style="color:var(--info)"></i> Orders <b>${c.totalOrders}</b></div>
+    <div class="chip"><i class="fas fa-gem" style="color:var(--purple)"></i> WDP need <b>${c.wdpNeed}</b></div>
+    <div class="chip"><i class="fas fa-money-bill-wave" style="color:var(--success)"></i> Paid <b>${c.paid}</b></div>
+    <div class="chip"><i class="fas fa-exclamation-circle" style="color:var(--danger)"></i> Unpaid <b>${c.unpaid}</b></div>`;
+  renderCalendar(); renderAccounts(); publishStarlightQuotaProgress(); renderRoutine();
+}
+
+/* ================= CALENDAR (top card) ================= */
+/* Today = pink highlight ; Expect dates = violet highlight */
+function renderCalendar(){
+  if(!$('calMonth')||!$('miniCal')) return;
+  const now=new Date();
+  const y=now.getFullYear(),m=now.getMonth();
+  $('calMonth').textContent=now.toLocaleDateString('en-PH',{month:'long',year:'numeric'});
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  const t=todayStr();
+  const schedDays=new Set(allRows().map(r=>datesOf(r).expect).filter(Boolean));
+  let h=['S','M','T','W','T','F','S'].map(d=>`<div class="hd">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="d"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    let cls='d';
+    if(ds===t)cls+=' today';
+    if(schedDays.has(ds))cls+=' schedday';
+    h+=`<div class="${cls}" title="${schedDays.has(ds)?'May expect date 🎁':''}">${d}</div>`;
+  }
+  $('miniCal').innerHTML=h;
+}
+
+/* ================= MINI CALENDAR POPUP (date picker) ================= */
+let calTarget=null,calView=null; /* calTarget = {m,i} */
+function openCal(m,i,el){
+  calTarget={m,i};
+  const r=state.months[m].rows[i];
+  calView=r.ordered?new Date(r.ordered+'T00:00:00'):new Date();
+  if(isNaN(calView.getTime())) calView=new Date(); /* FIX: invalid/legacy date -> default to today */
+  drawCalPop();
+  const pop=$('calPop');pop.style.display='block';
+  const rect=el.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-270))+'px';
+  const ph=pop.offsetHeight||280;
+  let top=rect.bottom+6;
+  if(rect.bottom+ph+12>window.innerHeight) top=Math.max(8,rect.top-ph-6); /* flip sa taas kapag abot sa baba */
+  pop.style.top=top+'px';
+}
+function drawCalPop(){
+  const y=calView.getFullYear(),m=calView.getMonth();
+  const r=state.months[calTarget.m].rows[calTarget.i];
+  const sel=(r&&r.ordered)?r.ordered:'';
+  let h=`<div class="cp-head"><button type="button" onclick="event.stopPropagation();calNav(-1)"><i class="fas fa-chevron-left"></i></button><b>${calView.toLocaleDateString('en-PH',{month:'long',year:'numeric'})}</b><button type="button" onclick="event.stopPropagation();calNav(1)"><i class="fas fa-chevron-right"></i></button></div><div class="cp-grid">`;
+  h+=['S','M','T','W','T','F','S'].map(d=>`<div class="cp-hd">${d}</div>`).join('');
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    h+=`<div class="cp-d ${ds===sel?'sel':''}" onclick="event.stopPropagation();pickCal('${ds}')">${d}</div>`;
+  }
+  h+=`</div><div class="cp-foot"><button onclick="pickCal('')">Clear</button><button onclick="closeCal()">Close</button></div>`;
+  $('calPop').innerHTML=h;
+}
+function calNav(n){if(!calView||isNaN(calView.getTime()))calView=new Date();calView.setMonth(calView.getMonth()+n);drawCalPop()}
+function pickCal(ds){
+  if(calTarget){
+    state.months[calTarget.m].rows[calTarget.i].ordered=ds;
+    saveAll();renderTable();recalc();
+    if(ds)showToast('Date set: '+fmtDate(ds)+' 🗓');
+  }
+  closeCal();
+}
+function closeCal(){$('calPop').style.display='none';calTarget=null}
+document.addEventListener('click',e=>{
+  const p=$('calPop');
+  if(p&&p.style.display==='block'&&!p.contains(e.target)&&!e.target.closest('.date-in'))closeCal();
+});
+
+
+/* ================= RIGHT-CLICK CELL COLOR PALETTE ================= */
+let activeCellColorKey='';
+const CELL_COLORS=[
+  ['#ffffff','White'],['#fff0f6','Soft pink'],['#fce4ec','Pink'],['#f3e8ff','Lavender'],['#e0f2fe','Light blue'],
+  ['#dcfce7','Mint'],['#fef3c7','Light gold'],['#ffedd5','Peach'],['#e5e7eb','Light gray'],['#ccfbf1','Light teal']
+];
+function buildCellColorPalette(){
+  const p=$('cellColorPalette'); if(!p)return;
+  p.innerHTML=CELL_COLORS.map(([color,label])=>`<button type="button" data-color="${color}" title="${label}" aria-label="${label}" style="background:${color}"></button>`).join('')+
+    '<button type="button" class="clear-color" data-color="" title="Clear cell color" aria-label="Clear cell color">×</button>';
+  p.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-color]'); if(!b||!activeCellColorKey)return;
+    const color=b.getAttribute('data-color');
+    if(color) state.cellColors[activeCellColorKey]=color; else delete state.cellColors[activeCellColorKey];
+    saveAll(false); applyCellColors(); p.classList.remove('show'); activeCellColorKey='';
+  });
+}
+function applyCellColors(){
+  if(!state.cellColors)state.cellColors={};
+  document.querySelectorAll('#tblBody tr[data-m][data-i]').forEach(tr=>{
+    const m=+tr.dataset.m, i=+tr.dataset.i, row=state.months[m]?.rows[i]; if(!row)return;
+    tr.querySelectorAll(':scope > td').forEach(td=>{
+      const key=(row._cellId||('m'+m+'r'+i))+':'+td.cellIndex;
+      td.dataset.colorKey=key;
+      const color=state.cellColors[key];
+      if(color){td.dataset.userCellColor='true';td.style.setProperty('--user-cell-bg',color);}
+      else{delete td.dataset.userCellColor;td.style.removeProperty('--user-cell-bg');}
+    });
+  });
+}
+document.addEventListener('contextmenu',e=>{
+  const td=e.target.closest('#tblBody tr[data-m][data-i] td');
+  const p=$('cellColorPalette');
+  if(!td||!p)return;
+  e.preventDefault(); activeCellColorKey=td.dataset.colorKey||'';
+  if(!activeCellColorKey){const tr=td.closest('tr'),m=+tr.dataset.m,i=+tr.dataset.i,row=state.months[m]?.rows[i];if(!row)return;activeCellColorKey=(row._cellId||('m'+m+'r'+i))+':'+td.cellIndex;}
+  p.classList.add('show');
+  const left=Math.min(e.clientX,window.innerWidth-p.offsetWidth-10),top=Math.min(e.clientY,window.innerHeight-p.offsetHeight-10);
+  p.style.left=Math.max(8,left)+'px';p.style.top=Math.max(8,top)+'px';
+});
+document.addEventListener('click',e=>{const p=$('cellColorPalette');if(p&&!p.contains(e.target)){p.classList.remove('show');activeCellColorKey='';}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('cellColorPalette')?.classList.remove('show');activeCellColorKey='';}});
+
+/* ================= MAIN TABLE ================= */
+/* merged = {stats,span,idxs} kapag first row ng group; null kung continuation row.
+   Merged (rowspan) columns: NSL, Orders, Gmail, IGN/Account, ID, Server, Current💎, Current WDP, WDP Need. */
+function rowHTML(r,m,i,merged){
+  const {expect,delivery}=datesOf(r);
+  const days=daysBetween(r.ordered,delivery);
+  const trCls=r.done?'row-done':'';
+  const hue=acctHue(r.gIGN);
+  const cell=(f,ph,type='text',style='')=>`<td><input type="${type}" style="${style}" value="${esc(r[f]??'')}" placeholder="${ph}" onchange="updRow(${m},${i},'${f}',this.value)"></td>`;
+  const chk=(f)=>`<td><input type="checkbox" ${r[f]?'checked':''} onchange="updRow(${m},${i},'${f}',this.checked)"></td>`;
+  const ro=(v)=>`<td class="${dateCls(v)}"><input type="text" value="${fmtDate(v)}" readonly tabindex="-1"></td>`;
+  const doneCell=r.done
+    ?`<td class="keepcell" style="background:#e8f9f0 !important"><span class="completed-pill" onclick="updRow(${m},${i},'done',false)" title="Click to undo">COMPLETED ✓</span></td>`
+    :chk('done');
+
+  /* merged cells (rowspan) — lilitaw lang sa first row ng group.
+     Gmail = NAKA-FREEZE (kadikit sa Customer ❄) · Draw/Collect = PER ACCOUNT · Start💎/WDP Days = highlight sa routine day */
+  let mergedCells='';
+  if(merged){
+    const g=merged.stats, sp=merged.span, ix=merged.idxs;
+    const drawCls=isDrawDay()?'sched-draw':'', diasCls=isDiasDay()?'sched-dias':'';
+    const grpChk=(f)=>`<td class="keepcell ${f==='draw'?drawCls:''}" rowspan="${sp}" style="text-align:center"><input type="checkbox" ${r[f]?'checked':''} onchange="updGroupField(${m},'${ix}','${f}',this.checked)" title="${f==='draw'?'Draw':'Collect'} — PER ACCOUNT (3 customers = 1 check)"></td>`;
+    mergedCells=`
+      <td class="keepcell fz3" rowspan="${sp}" title="NAKA-FREEZE ❄ kadikit sa Customer · SINGLE click = i-edit · DOUBLE click = copy Gmail + auto-check Collect ✓"><input type="text" class="gmail-in" style="min-width:180px" value="${esc(r.gGmail)}" placeholder="gifter@gmail.com" ondblclick="gmailDbl(${m},${i})" onchange="updGroupField(${m},'${ix}','gGmail',this.value)"></td>
+      ${grpChk('draw')}${grpChk('collect')}
+      <td class="numcell keepcell" rowspan="${sp}"><input type="number" style="min-width:52px" value="${g.nsl}" onchange="updGroupNSL(${m},'${ix}',this.value)" title="NSL para sa buong group (3 customers)"></td>
+      <td class="numcell keepcell ${g.orders<0?'neg':''}" rowspan="${sp}" title="Orders = Followed − NSL (buong group)" style="font-size:14px">${g.orders}</td>
+      <td class="keepcell" rowspan="${sp}" style="min-width:180px;background:#fffaf3;border-left:2px dashed var(--pink-pale);border-right:2px dashed var(--pink-pale)">
+        <div class="acct-cell" title="Gifter account — click = copy 📋">
+          <input type="text" class="acct-in" style="color:hsl(${hue},70%,42%)" value="${esc(r.gIGN)}" placeholder="Account..." title="EDITABLE — baguhin ang gifter account para sa buong group (3 rows)" onchange="updGroupField(${m},'${ix}','gIGN',this.value)">
+          <button class="editbtn" onclick="summaryGifter(${m},${i})" title="Copy follow-summary 📋 (Kindly follow...)"><i class="fas fa-clipboard-list"></i></button>
+        </div>
+      </td>
+      <td rowspan="${sp}" class="keepcell"><input type="text" style="min-width:60px" value="${esc(r.gID)}" placeholder="ID" onchange="updGroupField(${m},'${ix}','gID',this.value)"></td>
+      <td rowspan="${sp}" class="keepcell"><input type="text" style="min-width:70px" value="${esc(r.gServer)}" placeholder="Server" onchange="updGroupField(${m},'${ix}','gServer',this.value)"></td>
+      <td class="keepcell ${diasCls}" rowspan="${sp}" title="Start Diamonds — editable${isDiasDay()?' · 💎 ROUTINE DAY — i-update ngayon!':''}"><input type="number" style="min-width:74px;font-weight:900;color:var(--purple);text-align:center" value="${g.curDias}" onchange="updGroupField(${m},'${ix}','curDias',this.value)"></td>
+      <td class="keepcell ${diasCls}" rowspan="${sp}" title="WDP Days — existing diamond-day counter${isDiasDay()?' · 💎 ROUTINE DAY — i-update ngayon!':''}"><input type="number" style="min-width:60px;font-weight:900;color:var(--info);text-align:center" value="${g.wdpDays}" onchange="updGroupField(${m},'${ix}','gWdpDays',this.value)"></td>
+      <td class="keepcell" rowspan="${sp}" title="Set the date this account's WDP expires"><input type="date" style="min-width:132px;font-size:11px" value="${esc(g.wdpEndDate)}" onchange="updGroupField(${m},'${ix}','gWdpEndDate',this.value)"></td>
+      <td class="keepcell" rowspan="${sp}" style="font-weight:900;color:${g.wdpDaysLeft!==null&&g.wdpDaysLeft<=3?'var(--danger)':'var(--teal)'};font-size:13px" title="Auto-counts down daily from WDP End Date">${g.wdpDaysLeft===null?'—':g.wdpDaysLeft<0?'EXPIRED':g.wdpDaysLeft}</td>
+      <td class="keepcell" rowspan="${sp}" style="font-weight:900;color:var(--purple);font-size:13px" title="TODAY 💎 = Start 💎 + (WDP Days × 20)">${g.todayDias}</td>
+      <td class="keepcell" rowspan="${sp}" style="font-weight:900;color:var(--teal);font-size:13px" title="Number of 7-day WDPs needed to reach the account with the longest remaining time">${g.wdpNeed===null?'—':g.wdpNeed}</td>`;
+  }
+
+  return `<tr data-m="${m}" data-i="${i}" class="${trCls}" draggable="true" ondragstart="dragStart(event,${m},${i})" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropRow(event,${m},${i});this.classList.remove('drag-over')" title="Drag to reorder 📦">
+    <td style="font-weight:900;color:var(--pink)">${r.n}</td>
+    <td class="custcell"><input type="text" value="${esc(r.customer)}" placeholder="Customer name..." onchange="updRow(${m},${i},'customer',this.value)"></td>
+    ${mergedCells}
+    ${cell('cIGN','Client IGN','text','min-width:120px')}${cell('cMLID','MLID','text','min-width:80px')}${cell('cMLServer','Server','text','min-width:70px')}
+    ${chk('followed')}
+    <td><input type="text" class="date-in" readonly value="${fmtDate(r.ordered)}" placeholder="🗓 Tap for calendar" title="Click = calendar popup 📅 (tap lang, no typing)" onclick="openCal(${m},${i},this)"></td>
+    ${ro(expect)}
+    ${ro(delivery)}
+    <td class="numcell">${days===null?'—':days}</td>
+    <td><button class="paypill pay-${r.payment}" onclick="cyclePay(${m},${i})">${r.payment}</button></td>
+    ${doneCell}
+    <td class="keepcell"><button class="copybtn" onclick="copyRowDetails(${m},${i})" title="Copy row details 📋 — pag na-copy, may 📥 paste button sa ibang rows"><i class="fas fa-copy"></i></button><button class="copybtn pastebtn" onclick="pasteRowDetails(${m},${i})" title="Paste copied row details dito 📥"><i class="fas fa-paste"></i></button><button class="delrow" onclick="delRow(${m},${i})" title="Delete row"><i class="fas fa-trash"></i></button></td>
+  </tr>`;
+}
+
+/* ================= WORKSHEET / MONTH TABS ================= */
+let sheetMenuId=null, sheetDragIndex=null, sheetColorTarget=null;
+function sheetIndexById(id){return state.months.findIndex(mo=>mo._sheetId===id);}
+function selectSheet(id){
+  if(!state.months.some(mo=>mo._sheetId===id&&!mo.hidden))return;
+  state.activeSheetId=id; state.showAllSheets=false;
+  saveAll(false); renderSheetTabs(); renderTable(); recalc();
+}
+function toggleAllSheets(){
+  state.showAllSheets=!state.showAllSheets;
+  saveAll(false); renderSheetTabs(); renderTable(); recalc();
+}
+function renderSheetTabs(){
+  const wrap=$('sheetTabs'); if(!wrap)return;
+  $('allSheetsTab')?.classList.toggle('active',!!state.showAllSheets);
+  wrap.innerHTML=state.months.map((mo,index)=>({mo,index})).filter(x=>!x.mo.hidden).map(({mo,index})=>{
+    const active=!state.showAllSheets&&mo._sheetId===state.activeSheetId;
+    const label=esc(mo.name||'Untitled');
+    return `<button type="button" class="sheet-tab ${active?'active':''} ${mo.protected?'protected':''}" style="--sheet-color:${mo.color||SHEET_COLORS[index%SHEET_COLORS.length]}" draggable="true" title="${label}${mo.protected?' · Protected':''} · Right-click for options" onclick="selectSheet('${mo._sheetId}')" oncontextmenu="openSheetContextMenu(event,'${mo._sheetId}')" ondragstart="dragSheetStart(event,${index})" ondragover="sheetTabDragOver(event,this)" ondragleave="this.classList.remove('drag-over')" ondrop="dropSheetTab(event,${index});this.classList.remove('drag-over')">${label}</button>`;
+  }).join('');
+}
+function addSheetFromTabs(){addMonth(activeMonthIndex());}
+function toggleMonth(m){state.months[m].collapsed=!state.months[m].collapsed;saveAll(false);renderTable();}
+function renameMonth(m){
+  if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;}
+  const v=prompt('Rename sheet:',state.months[m].name);
+  if(v===null||!v.trim())return;
+  state.months[m].name=v.trim().toUpperCase();
+  saveAll(); renderTable(); showToast('Sheet renamed → '+state.months[m].name);
+}
+function addMonth(copyFrom){
+  if(copyFrom==null||copyFrom<0||copyFrom>=state.months.length)copyFrom=activeMonthIndex();
+  const srcMo=state.months[copyFrom];
+  const v=prompt('Name ng bagong month sheet (gifter details ng '+srcMo.name+' ang kokopyahin):',currentMonthName());
+  if(v===null||!v.trim())return;
+  const rows=srcMo.rows.map((r,i)=>{
+    const nr=blankRow(i+1); nr.gGmail=r.gGmail||''; nr.gIGN=r.gIGN||''; nr.gID=r.gID||''; nr.gServer=r.gServer||''; return nr;
+  });
+  const newSheet={_sheetId:makeSheetId(),name:v.trim().toUpperCase(),color:SHEET_COLORS[state.months.length%SHEET_COLORS.length],hidden:false,protected:false,collapsed:false,rows};
+  state.months.splice(copyFrom+1,0,newSheet); state.activeSheetId=newSheet._sheetId; state.showAllSheets=false;
+  saveAll(); renderSheetTabs(); renderTable(); recalc(); showToast('Month sheet added: '+newSheet.name+' 📅');
+}
+function delMonth(m){
+  if(state.months.length<=1){showToast('Hindi ma-delete ang last remaining sheet! 🚫');return;}
+  const nm=state.months[m].name;
+  if(!confirm('Delete ang sheet "'+nm+'" kasama LAHAT ng rows nito? Hindi na ito maibabalik!'))return;
+  const removed=state.months.splice(m,1)[0];
+  if(state.activeSheetId===removed._sheetId){const next=state.months[Math.min(m,state.months.length-1)];state.activeSheetId=next?next._sheetId:null;}
+  saveAll(); renderSheetTabs(); renderTable(); recalc(); showToast('Sheet '+nm+' deleted 🗑');
+}
+function uniqueSheetName(base){let n=base.trim().toUpperCase(),candidate=n,k=2;while(state.months.some(m=>m.name.toLowerCase()===candidate.toLowerCase()))candidate=n+' ('+(k++)+')';return candidate;}
+function duplicateSheet(id){
+  const i=sheetIndexById(id);if(i<0)return;const src=state.months[i];
+  const clone=JSON.parse(JSON.stringify(src));clone._sheetId=makeSheetId();clone.name=uniqueSheetName(src.name+' COPY');clone.color=SHEET_COLORS[state.months.length%SHEET_COLORS.length];clone.hidden=false;clone.protected=false;clone.collapsed=false;
+  clone.rows=(clone.rows||[]).map((r,n)=>({...r,n:n+1,_cellId:makeCellId()}));
+  state.months.splice(i+1,0,clone);state.activeSheetId=clone._sheetId;state.showAllSheets=false;
+  saveAll();renderSheetTabs();renderTable();recalc();showToast('Duplicated sheet: '+clone.name);
+}
+function copySheetTo(id){
+  const srcIndex=sheetIndexById(id);if(srcIndex<0)return;const src=state.months[srcIndex];
+  const targets=state.months.map((m,i)=>({m,i})).filter(x=>x.i!==srcIndex);
+  if(!targets.length){showToast('Create another sheet first.');return;}
+  const menu=targets.map((x,n)=>(n+1)+': '+x.m.name).join('\n');
+  const choice=prompt('Copy rows from '+src.name+' into which sheet?\n'+menu,'1');
+  if(choice===null)return;const n=parseInt(choice,10)-1;if(!Number.isInteger(n)||!targets[n]){alert('Invalid sheet number.');return;}
+  const dest=targets[n].m;if(dest.protected){showToast('Destination sheet is protected 🔒');return;}
+  const clones=src.rows.map((r,i)=>({...JSON.parse(JSON.stringify(r)),n:dest.rows.length+i+1,_cellId:makeCellId()}));
+  dest.rows.push(...clones);state.activeSheetId=dest._sheetId;state.showAllSheets=false;
+  saveAll();renderSheetTabs();renderTable();recalc();showToast('Copied '+clones.length+' rows to '+dest.name);
+}
+function changeSheetColor(id){const i=sheetIndexById(id);if(i<0)return;sheetColorTarget=id;const picker=$('sheetColorPicker');picker.value=/^#[0-9a-f]{6}$/i.test(state.months[i].color||'')?state.months[i].color:'#ff4fa3';picker.click();}
+function protectSheet(id){const i=sheetIndexById(id);if(i<0)return;state.months[i].protected=!state.months[i].protected;saveAll();renderSheetTabs();renderTable();showToast(state.months[i].protected?'Sheet protected 🔒':'Sheet unprotected');}
+function hideSheet(id){const i=sheetIndexById(id);if(i<0)return;const visible=state.months.filter(m=>!m.hidden);if(visible.length<=1){showToast('Dapat may isang visible sheet na matira.');return;}
+  const mo=state.months[i];mo.hidden=true;if(state.activeSheetId===id){const next=state.months.find(m=>!m.hidden);state.activeSheetId=next?next._sheetId:null;}state.showAllSheets=false;
+  saveAll();renderSheetTabs();renderTable();recalc();showToast('Sheet hidden: '+mo.name);
+}
+function unhideSheet(){const hidden=state.months.map((m,i)=>({m,i})).filter(x=>x.m.hidden);if(!hidden.length){showToast('Walang hidden sheets.');return;}
+  const opts=hidden.map((x,n)=>(n+1)+': '+x.m.name).join('\n');const pick=prompt('Unhide which sheet?\n'+opts,'1');if(pick===null)return;const x=hidden[parseInt(pick,10)-1];if(!x){alert('Invalid sheet number.');return;}x.m.hidden=false;state.activeSheetId=x.m._sheetId;state.showAllSheets=false;saveAll();renderSheetTabs();renderTable();recalc();showToast('Sheet unhidden: '+x.m.name);
+}
+function moveSheet(from,to){if(from<0||to<0||from>=state.months.length||to>=state.months.length||from===to)return;const item=state.months.splice(from,1)[0];state.months.splice(to,0,item);saveAll();renderSheetTabs();renderTable();recalc();}
+function moveCurrentSheet(id,delta){const i=sheetIndexById(id),to=i+delta;if(i<0||to<0||to>=state.months.length)return;moveSheet(i,to);}
+function dragSheetStart(event,index){sheetDragIndex=index;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(index));}
+function sheetTabDragOver(event,el){event.preventDefault();event.dataTransfer.dropEffect='move';el.classList.add('drag-over');}
+function dropSheetTab(event,target){event.preventDefault();const from=sheetDragIndex==null?parseInt(event.dataTransfer.getData('text/plain'),10):sheetDragIndex;sheetDragIndex=null;if(Number.isInteger(from))moveSheet(from,target);}
+function openSheetContextMenu(event,id){
+  event.preventDefault();event.stopPropagation();sheetMenuId=id;const i=sheetIndexById(id),mo=state.months[i];if(i<0)return;
+  const menu=$('sheetContextMenu');
+  menu.innerHTML=`
+    <button onclick="sheetMenuAction('duplicate')"><i class="fas fa-copy"></i> Duplicate sheet</button>
+    <button onclick="sheetMenuAction('copyto')"><i class="fas fa-arrow-right-arrow-left"></i> Copy to…</button>
+    <button onclick="sheetMenuAction('rename')"><i class="fas fa-pen"></i> Rename</button>
+    <button onclick="sheetMenuAction('color')"><i class="fas fa-palette"></i> Change color</button>
+    <button onclick="sheetMenuAction('protect')"><i class="fas fa-lock"></i> ${mo.protected?'Unprotect sheet':'Protect sheet'}</button>
+    <button onclick="sheetMenuAction('hide')"><i class="fas fa-eye-slash"></i> Hide sheet</button>
+    <div class="sheet-menu-sep"></div>
+    <button onclick="sheetMenuAction('left')" ${i===0?'disabled':''}><i class="fas fa-arrow-left"></i> Move left</button>
+    <button onclick="sheetMenuAction('right')" ${i===state.months.length-1?'disabled':''}><i class="fas fa-arrow-right"></i> Move right</button>
+    <div class="sheet-menu-sep"></div>
+    <button class="danger" onclick="sheetMenuAction('delete')"><i class="fas fa-trash"></i> Delete sheet</button>`;
+  menu.style.left=Math.min(event.clientX,window.innerWidth-225)+'px';menu.style.top=Math.min(event.clientY,window.innerHeight-340)+'px';menu.classList.add('show');
+}
+function openAllSheetsContextMenu(event){event.preventDefault();const menu=$('sheetContextMenu');sheetMenuId=null;menu.innerHTML=`<button onclick="unhideSheet()"><i class="fas fa-eye"></i> Unhide sheet…</button><button onclick="toggleAllSheets()"><i class="fas fa-layer-group"></i> ${state.showAllSheets?'Show selected sheet':'Show all visible sheets'}</button>`;menu.style.left=Math.min(event.clientX,window.innerWidth-225)+'px';menu.style.top=Math.min(event.clientY,window.innerHeight-120)+'px';menu.classList.add('show');}
+function sheetMenuAction(action){const id=sheetMenuId;closeSheetMenu();if(!id)return;const i=sheetIndexById(id);if(i<0)return;switch(action){case'duplicate':duplicateSheet(id);break;case'copyto':copySheetTo(id);break;case'rename':renameMonth(i);break;case'color':changeSheetColor(id);break;case'protect':protectSheet(id);break;case'hide':hideSheet(id);break;case'left':moveCurrentSheet(id,-1);break;case'right':moveCurrentSheet(id,1);break;case'delete':delMonth(i);break;}}
+function closeSheetMenu(){const menu=$('sheetContextMenu');if(menu)menu.classList.remove('show');}
+document.addEventListener('click',event=>{if(!event.target.closest('#sheetContextMenu'))closeSheetMenu();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSheetMenu();});
+$('sheetColorPicker')?.addEventListener('change',event=>{const i=sheetIndexById(sheetColorTarget);if(i<0)return;state.months[i].color=event.target.value;saveAll();renderSheetTabs();renderTable();});
+$('allSheetsTab')?.addEventListener('contextmenu',openAllSheetsContextMenu);
+
+function renderTable(){
+  const q=($('search')?.value||'').toLowerCase().trim();
+  const visible=state.showAllSheets?state.months.map((mo,m)=>({mo,m})).filter(x=>!x.mo.hidden):[{mo:state.months[activeMonthIndex()],m:activeMonthIndex()}];
+  let h='';
+  visible.forEach(({mo,m})=>{
+    const rows=mo.rows.filter(r=>!q||(r.gIGN+' '+r.customer+' '+r.cIGN+' '+r.gGmail).toLowerCase().includes(q));
+    if(q&&!rows.length)return;
+    const used=mo.rows.filter(r=>(r.customer||'').trim()).length;
+    const hid=mo.collapsed&&!q;
+    h+=`<tr class="month-head ${mo.protected?'sheet-protected-head':''}" data-m="${m}" style="--month-color:${mo.color||SHEET_COLORS[m%SHEET_COLORS.length]}">
+      <td colspan="27"><div class="mh-inner">
+        <button class="mh-toggle" onclick="toggleMonth(${m})" title="${hid?'Show':'Hide'} month"><i class="fas fa-chevron-${hid?'right':'down'}"></i></button>
+        <b class="mh-name" onclick="renameMonth(${m})" title="Click to rename ✏">${esc(mo.name)}</b>
+        <span class="mh-info">${mo.rows.length} rows · ${used} customers · ${mo.rows.length-used} empty slots${mo.protected?' · 🔒 PROTECTED':''}</span>
+        <span class="mh-actions">
+          <button ${mo.protected?'disabled':''} onclick="addRowTo(${m})" title="Add row sa month na ito"><i class="fas fa-plus"></i> Row</button>
+          <button onclick="addMonth(${m})" title="Add new month sheet"><i class="fas fa-calendar-plus"></i> Month</button>
+          <button class="mh-danger" onclick="delMonth(${m})" title="Delete this month"><i class="fas fa-trash"></i></button>
+        </span>
+      </div></td></tr>`;
+    if(hid)return;
+    for(let g=0;g<rows.length;g+=3){
+      const grp=rows.slice(g,g+3),idxs=grp.map(r=>mo.rows.indexOf(r)),stats=groupStats(grp,maxWdpDaysRemaining(mo.rows));
+      grp.forEach((r,k)=>{h+=rowHTML(r,m,idxs[k],k===0?{stats,span:grp.length,idxs:idxs.join(',')}:null);});
+      if(g+3<rows.length){const dh=acctHue((grp[0].gIGN||'').trim()||'account');h+='<tr class="divider"><td colspan="27" style="background:linear-gradient(90deg,hsl('+dh+',80%,82%),hsl('+((dh+50)%360)+',80%,66%),hsl('+dh+',80%,82%));border-bottom:2px solid hsl('+dh+',60%,55%)"></td></tr>';}
+    }
+  });
+  if(!h)$('tblBody').innerHTML='<tr><td colspan="27" style="padding:40px;text-align:center;color:var(--pink-light)"><i class="fas fa-inbox"></i> Walang match — add a row!</td></tr>';
+  else $('tblBody').innerHTML=h;
+  document.querySelectorAll('#tblBody tr[data-m]').forEach(tr=>{
+    const mo=state.months[Number(tr.dataset.m)];if(!mo?.protected||!tr.hasAttribute('data-i'))return;
+    tr.dataset.sheetProtected='true';tr.querySelectorAll('input,select,button').forEach(el=>{el.disabled=true;});tr.draggable=false;
+  });
+  applyCellColors();renderSheetTabs();
+}
+
+function updRow(m,i,f,v){
+  if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;}
+  const numFields=['giftNSL','curDias','curWdp'];
+  state.months[m].rows[i][f]=numFields.includes(f)?(parseFloat(v)||0):v;
+  saveAll(); recalc();
+  if(['ordered','followed','done','payment','giftNSL','customer'].includes(f)) renderTable();
+}
+function cyclePay(m,i){ if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;} state.months[m].rows[i].payment=state.months[m].rows[i].payment==='Paid'?'Unpaid':'Paid'; saveAll(); renderTable(); recalc(); showToast('Payment: '+state.months[m].rows[i].payment); }
+/* global Add Row = sa ACTIVE (last) month */
+function addRow(){ addRowTo(activeMonthIndex()); }
+function addRowTo(m){
+  if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;}
+  const rows=state.months[m].rows;
+  const n=rows.length+1;
+  rows.push(blankRow(n));
+  saveAll(); renderTable(); recalc(); showToast('Row #'+n+' added sa '+state.months[m].name+' ➕');
+}
+function delRow(m,i){ if(state.months[m]?.protected){showToast('Protected sheet — unprotect it first 🔒');return;} if(!confirm('Delete row #'+state.months[m].rows[i].n+'?'))return; state.months[m].rows.splice(i,1); state.months[m].rows.forEach((r,x)=>r.n=x+1); saveAll(); renderTable(); recalc(); }
+
+/* ================= EXPORT ================= */
+function exportExcel(){
+  const head=['Month','#','Customer','Draw','Collect','Gift NSL','Orders','Gifter Gmail','Gifter IGN/Account','Gifter ID','Gifter Server','Start Diamonds','WDP Days','WDP End Date','WDP Days Left','TODAY Diamonds','WDP Needed to Match Max (7 days each)','Client IGN','MLID','ML Server','Followed','Date Ordered','Expect(+8d)','Delivery(-1d)','Days','Payment','Done'];
+  const data=[];
+  state.months.forEach(mo=>{
+    const monthMaxWdp=maxWdpDaysRemaining(mo.rows);
+    mo.rows.forEach((r,idx)=>{
+      const{expect,delivery}=datesOf(r);const days=daysBetween(r.ordered,delivery);
+      const k=idx%3;let nsl='',orders='',cd='',cw='',end='',left='',td='',wn='';
+      if(k===0){const st=groupStats(mo.rows.slice(idx,idx+3),monthMaxWdp);nsl=st.nsl;orders=st.orders;cd=st.curDias;cw=st.wdpDays;end=st.wdpEndDate;left=st.wdpDaysLeft===null?'':st.wdpDaysLeft<0?'EXPIRED':st.wdpDaysLeft;td=st.todayDias;wn=st.wdpNeed===null?'':st.wdpNeed;}
+      data.push([mo.name,r.n,r.customer,r.draw?'✓':'',r.collect?'✓':'',nsl,orders,k===0?r.gGmail:'',k===0?r.gIGN:'',r.gID,r.gServer,cd,cw,end,left,td,wn,r.cIGN,r.cMLID,r.cMLServer,r.followed?'✓':'',fmtDate(r.ordered),fmtDate(expect),fmtDate(delivery),days===null?'':days,r.payment,r.done?'COMPLETED':'']);
+    });
+  });
+  data.unshift(head);
+  const ws=XLSX.utils.aoa_to_sheet(data);
+  ws['!cols']=head.map(()=>({wch:14}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Gifting');
+  const pr=state.promo;
+  const pHead=['Item','Cost','Regular Price',pr.on?('Promo Price ('+(pr.type==='percent'?pr.value+'%':'₱'+pr.value)+' off)'):'Promo','Base Stocks'];
+  const pData=state.items.map(it=>[it.name,it.cost,it.price,promoPrice(it.price),it.base]);
+  pData.unshift(pHead);
+  const ws2=XLSX.utils.aoa_to_sheet(pData);
+  ws2['!cols']=[{wch:16},{wch:10},{wch:14},{wch:16},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Price List');
+  const w=wdpTotals();
+  const ws3=XLSX.utils.aoa_to_sheet([
+    ['Weekly Diamond Pass Computation'],
+    ['Active month',state.months[activeMonthIndex()].name],
+    ['Total dias needed (active rows)',w.dias],
+    ['WDP needed',w.need],
+    ['WDP owned (max 10)',w.owned],
+    ['Dias / day (20 per WDP)',w.daily],
+    ['Instant dias (80 on 1st WDP)',w.instant],
+    ['WDP still needed to buy',w.more],
+    ['Dias / 7 days (owned)',w.weekly],
+  ]);
+  ws3['!cols']=[{wch:30},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws3,'WDP');
+  const active=activeRows(), maxDays=maxWdpDaysRemaining(active);
+  const align=[['WDP EXPIRY ALIGNMENT'],['Account','WDP End Date','Days Left','WDP Needed to Match Longest (1 WDP = 7 days)']];
+  for(let i=0;i<active.length;i+=3){
+    const grp=active.slice(i,i+3), st=groupStats(grp,maxDays);
+    align.push([grp[0]?.gIGN||'',st.wdpEndDate,st.wdpDaysLeft===null?'':st.wdpDaysLeft<0?'EXPIRED':st.wdpDaysLeft,st.wdpNeed===null?'':st.wdpNeed]);
+  }
+  const ws4=XLSX.utils.aoa_to_sheet(align); ws4['!cols']=[{wch:24},{wch:16},{wch:12},{wch:42}];
+  XLSX.utils.book_append_sheet(wb,ws4,'WDP Expiry');
+  XLSX.writeFile(wb,'Starlight_Monitor_'+todayStr()+'.xlsx');
+  showToast('Exported to Excel 📊');
+}
+
+function resetAll(){
+  if(!confirm('RESET lahat ng data? Hindi na ito maibabalik!'))return;
+  if(!confirm('Sure ka na?'))return;
+  localStorage.removeItem(LS_KEY);
+  state=defaultState();
+  saveAll(false); /* save + push sa cloud para ma-reset din sa ibang devices */
+  renderPrices(); renderTable(); recalc();
+  showToast('Data reset 🔄');
+}
+
+/* ================= AUTO-IMPORT STARLIGHT ORDERS FROM DGC eStore ORDER MANAGEMENT =================
+   Same Firebase project kaya live nakikinig ito sa 'orders' node.
+   Kapag may nag-order ng Starlight sa admin page (kahit anong device/website),
+   AUTOMATIC na IFI-FILL nito ang EMPTY ROW (walang customer name) sa ACTIVE month
+   (pinakabagong month) na naka-assign sa account na may AVAILABLE SLOT (used < 3).
+   Walang bagong row kapag may empty slot pa. Kapag puno na lahat, saka lang mag-a-add
+   ng bagong row sa active month (fallback para hindi mawala ang order).
+   Dedup-safe: ang _imported map ay naka-save din sa Firebase state. */
+function startStarlightOrderSync(){
+  if(!fbDB||typeof firebase==='undefined') return;
+  const seen = state._imported = state._imported || {};
+  const root = firebase.database().ref('orders');
+  /* Ang mga LUMANG orders ay i-mark as seen lang — hindi na i-import para walang duplicate
+     sa mga rows na manually nang nai-type dito. Ang mga BAGONG orders pagkatapos nito ang auto-import. */
+  root.limitToLast(200).get().then(snap=>{
+    snap.forEach(ch=>{ const o=ch.val(); if(o&&o.orderId) seen[o.orderId]=true; });
+    saveAll(false);
+    root.limitToLast(30).on('child_added',ch=>{
+      const o=ch.val(); if(!o||!o.orderId) return;
+      if(seen[o.orderId]) return;
+      seen[o.orderId]=true;
+      const item=(o.itemName||o.item||'').toString().toLowerCase();
+      if(!item.includes('starlight')){ saveAll(false); return; } /* non-Starlight orders: ignore */
+      const orderedDate=o.createdAt?new Date(o.createdAt).toISOString().slice(0,10):todayStr();
+      const cust=(o.enteredCustomerName||'').toString().trim()||((o.customerName&&o.customerName!=='Walk-in'?o.customerName:'')||'').toString().trim();
+      const ign=(o.ign||'').toString().trim();
+      const mlid=(o.gameId||'').toString().trim();
+      const mlsrv=(o.serverId||'').toString().trim();
+      /* extra guard: huwag mag-doble kung may existing row nang ganito (kahit anong month) */
+      const dup=allRows().some(r=>r.cMLID===mlid&&r.cIGN===ign&&r.ordered===orderedDate&&r.customer===cust);
+      if(!dup){
+        const rows=activeRows(); /* ACTIVE month lang ang pinupunan */
+        /* bilangin kung ilang customers na ang naka-assign sa bawat account (1 account = 3 customers) */
+        const usage={};
+        rows.forEach(r=>{ const a=(r.gIGN||'').trim(); if(!a) return; usage[a]=(usage[a]||0)+(((r.customer||'').trim())?1:0); });
+        /* 1) hanapin ang UNANG empty row na naka-assign sa account na may available slot (used < 3) */
+        let target=-1;
+        for(let i=0;i<rows.length;i++){
+          const r=rows[i];
+          if((r.customer||'').trim()) continue;                 /* may customer na — skip */
+          const a=(r.gIGN||'').trim();
+          if(a && (usage[a]||0)>=3) continue;                   /* account FULL na (3/3) — skip, hanap iba */
+          target=i; break;
+        }
+        if(target>=0){
+          /* FILL the empty row — walang bagong row na nadadagdag */
+          const r=rows[target];
+          r.customer=cust;
+          r.cIGN=ign;
+          r.cMLID=mlid;
+          r.cMLServer=mlsrv;
+          r.ordered=orderedDate;
+          r.payment='Unpaid';
+          showToast('\u2b50 Order filled sa empty row #'+r.n+' ('+state.months[state.months.length-1].name+' \u2192 '+(r.gIGN||'account')+')');
+        } else {
+          /* walang empty/available slot — fallback: bagong row sa active month */
+          const n=rows.length+1;
+          const row=blankRow(n);
+          row.customer=cust;
+          row.cIGN=ign;
+          row.cMLID=mlid;
+          row.cMLServer=mlsrv;
+          row.ordered=orderedDate;
+          row.payment='Unpaid';
+          rows.push(row);
+          showToast('\u2b50 Starlight order imported (bagong row — puno na lahat ng slots): '+(cust||ign||'Walk-in'));
+        }
+      }
+      saveAll(false);
+      renderTable(); recalc();
+    });
+  }).catch(()=>{});
+}
+
+/* ================= DAILY MOTTO (same vibe as Manager Julie) ================= */
+const mottos=[
+  ['fas fa-bolt','Alam kong kaya mo yan Julie, Magiging Successful ka'],
+  ['fas fa-crown','You are a beautiful QUEEN JULIE'],
+  ['fas fa-money-bill-wave','Yayaman ka Julie'],
+  ['fas fa-heart','I Love you Julie']
+];
+
+/* ================= CHECKLIST: uncheck all / check all per column ================= */
+function toggleCheckAll(f){
+  const rows=activeRows();
+  if(!rows.length){showToast('Walang rows sa active month');return;}
+  const allChecked=rows.every(r=>r[f]);
+  rows.forEach(r=>r[f]=!allChecked);
+  saveAll(false);renderTable();recalc();
+  showToast((allChecked?'Unchecked':'Checked')+' LAHAT ng '+f+' ✓');
+}
+
+/* ================= DRAG & DROP ROW REORDER ================= */
+let dragSrc=null;
+function dragStart(e,m,i){
+  dragSrc={m,i};
+  e.dataTransfer.effectAllowed='move';
+  try{e.dataTransfer.setData('text/plain','');}catch(_){}
+  const tr=e.target.closest('tr');if(tr)tr.classList.add('dragging');
+}
+function dropRow(e,m,i){
+  e.preventDefault();
+  if(!dragSrc)return;
+  const s=dragSrc;dragSrc=null;
+  document.querySelectorAll('tr.dragging').forEach(t=>t.classList.remove('dragging'));
+  if(s.m!==m)return; /* same month lang pwede i-drag */
+  const rows=state.months[m].rows;
+  if(s.i===i)return;
+  const moved=rows.splice(s.i,1)[0];
+  rows.splice(i,0,moved);
+  rows.forEach((r,x)=>r.n=x+1);
+  saveAll(false);renderTable();recalc();
+  showToast('Row #'+moved.n+' moved 📦');
+}
+document.addEventListener('dragend',()=>{dragSrc=null;document.querySelectorAll('tr.dragging').forEach(t=>t.classList.remove('dragging'));});
+
+/* ================= HEADER NAVIGATION ================= */
+$('historyButton').addEventListener('click',()=>window.history.back());
+$('historyButton').addEventListener('contextmenu',e=>{e.preventDefault();window.history.forward();});
+
+/* ================= MUSIC (coffee.mp3) ================= */
+let musicPlaying=false;
+function toggleMusic(){
+  const a=$('coffeeAudio');if(!a)return;
+  if(musicPlaying){a.pause();musicPlaying=false;$('musicBtn').classList.remove('playing');showToast('🎵 Music paused');}
+  else{a.volume=.5;a.play().then(()=>{musicPlaying=true;$('musicBtn').classList.add('playing');showToast('🎵 Now playing: Coffee.mp3');}).catch(()=>showToast('❌ Could not play coffee.mp3'));}
+}
+
+/* ================= STARLIGHT QUOTA — 13 orders = 1 FREE ================= */
+const QUOTA_TARGET=13;
+function customerStarlightCounts(){
+  const map={};
+  allRows().forEach(r=>{const c=(r.customer||'').trim();if(!c)return;map[c]=(map[c]||0)+1;});
+  return map;
+}
+function quotaPending(name,count){
+  state.quotaClaims=state.quotaClaims||{};
+  const earned=Math.floor((count||0)/QUOTA_TARGET);
+  return Math.max(0,earned-(state.quotaClaims[name]||0));
+}
+let rewardsSyncChannel=null,lastStarlightQuotaSignature='';
+try{if('BroadcastChannel'in window)rewardsSyncChannel=new BroadcastChannel('dgc-estore-sync');}catch(e){}
+function publishStarlightQuotaProgress(){
+  const counts=customerStarlightCounts();
+  const items=Object.keys(counts).sort((a,b)=>a.localeCompare(b)).map(customerName=>({customerName,count:counts[customerName],target:QUOTA_TARGET,earned:Math.floor(counts[customerName]/QUOTA_TARGET)}));
+  const signature=JSON.stringify(items);
+  if(signature===lastStarlightQuotaSignature)return;
+  lastStarlightQuotaSignature=signature;
+  const payload={source:'Starlight Monitoring',target:QUOTA_TARGET,updatedAt:Date.now(),items};
+  try{localStorage.setItem('dgc_starlight_monitor_quota_v1',JSON.stringify(payload));}catch(e){console.warn('Starlight quota local sync failed',e);}
+  try{rewardsSyncChannel?.postMessage({type:'DGC_STARLIGHT_QUOTA_UPDATE',items,updatedAt:payload.updatedAt});}catch(e){}
+}
+function openQuotaModal(){
+  state.quotaClaims=state.quotaClaims||{};
+  renderQuotaModal();
+  $('quotaModal').classList.add('show');
+}
+function closeQuotaModal(){$('quotaModal').classList.remove('show');}
+function renderQuotaModal(){
+  const counts=customerStarlightCounts();
+  const rows=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
+  /* 👑 TOP STARLIGHT CUSTOMER — pinakamaraming NSL/Starlight purchases, may certificate din */
+  const topEl=$('quotaTop');
+  if(rows.length){
+    const tn=rows[0],tc=counts[tn];
+    const encT=encodeURIComponent(tn).replace(/'/g,'%27');
+    topEl.innerHTML=`<div class="quota-top">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0"><i class="fas fa-crown" style="font-size:26px;color:var(--gold)"></i>
+      <div><strong style="color:var(--pink);font-size:15px;">${esc(tn)}</strong><br>
+      <small style="color:var(--pink-light);">👑 TOP STARLIGHT CUSTOMER · <b style="color:var(--teal);">${tc} NSL/Starlight purchase${tc>1?'s':''}</b></small></div></div>
+      <button class="btn btn-p" style="padding:9px 16px;font-size:12px" onclick="showTopCertificate(decodeURIComponent('${encT}'),${tc})"><i class="fas fa-award"></i> Certificate 🏅</button>
+    </div>`;
+  } else { topEl.innerHTML=''; }
+  const pendingRows=rows.filter(n=>quotaPending(n,counts[n])>0);
+  if(!pendingRows.length){
+    $('quotaList').innerHTML='<div style="text-align:center;padding:30px;color:var(--pink-light);font-style:italic;"><i class="fas fa-bullseye" style="font-size:34px;display:block;margin-bottom:10px;color:var(--gold);"></i>Walang pending na FREE Starlight.<br><small>Kapag umabot ang customer ng 13 Starlight orders, lalabas dito ang name nila — mawawala lang kapag na-claim na.</small></div>';
+    return;
+  }
+  $('quotaList').innerHTML=pendingRows.map(n=>{
+    const cnt=counts[n],earned=Math.floor(cnt/QUOTA_TARGET),cl=state.quotaClaims[n]||0,p=quotaPending(n,cnt);
+    const enc=encodeURIComponent(n).replace(/'/g,'%27');
+    return `<div class="quota-item2">
+      <div><strong style="color:var(--pink);font-size:14px;">${esc(n)}</strong><br>
+      <small style="color:var(--pink-light);">${cnt} NSL/Starlight purchase${cnt>1?'s':''} · ${earned} quota earned · ${cl} claimed · <b style="color:var(--success);">${p} pending FREE</b></small></div>
+      <button class="btn btn-t" style="padding:9px 16px;font-size:12px;" onclick="claimQuota(decodeURIComponent('${enc}'))"><i class="fas fa-award"></i> Claim + Certificate</button>
+    </div>`;
+  }).join('');
+}
+function claimQuota(name){
+  const counts=customerStarlightCounts();
+  const pending=quotaPending(name,counts[name]);
+  if(pending<=0){showToast('Walang pending quota para kay '+name);return;}
+  state.quotaClaims[name]=(state.quotaClaims[name]||0)+1;
+  saveAll(false);
+  renderQuotaModal();renderQuotaBadge();
+  showQuotaCertificate(name,state.quotaClaims[name]);
+}
+function showQuotaCertificate(name,cycle){
+  $('certTitle').textContent='Starlight Quota Achiever';
+  $('certTag').textContent='DGC eStore · Buy 13, Get 1 FREE';
+  $('certName').textContent=name;
+  $('certSub').innerHTML=`For completing <strong>${QUOTA_TARGET} Starlight Orders</strong> — entitled to <strong>FREE 1 Starlight</strong> (Quota #${cycle})`;
+  $('certDate').textContent=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  $('certOverlay').classList.add('show');
+}
+function closeCert(){$('certOverlay').classList.remove('show');}
+function downloadCert(){
+  const el=$('certModal');
+  if(!el||typeof html2canvas==='undefined'){showToast('Certificate capture not available');return;}
+  const bar=$('certActions');if(bar)bar.style.visibility='hidden';
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fdfcf8',logging:false}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download='Starlight-Quota-Certificate-'+Date.now()+'.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    showToast('Certificate downloaded 🏆');
+  }).catch(()=>showToast('Download failed')).finally(()=>{if(bar)bar.style.visibility='';});
+}
+
+/* ================= PRICE LIST: ADD / DELETE ================= */
+function addItem(){ state.items.push({name:'NEW ITEM',cost:0,price:0,base:0}); saveAll(false); renderPrices(); recalc(); showToast('Item added — i-edit ang name/price ✏'); }
+function delItem(i){
+  const it=state.items[i]; if(!it)return;
+  if(!confirm('Delete "'+it.name+'" sa price list?'))return;
+  state.items.splice(i,1); saveAll(false); renderPrices(); recalc(); showToast('"'+it.name+'" deleted 🗑');
+}
+
+/* ================= PRICE LIST POSTER (auto kasama promo/discount — bawat open/refresh ay fresh galing sa state) ================= */
+function buildPoster(){
+  const pr=state.promo;
+  const on=pr.on&&+pr.value>0;
+  const rows=state.items.map(it=>{
+    const np=promoPrice(it.price);
+    const disc=on&&np<it.price;
+    return `<div class="pp-row"><span class="pp-name">${esc(it.name)}</span><span class="pp-price">${disc?`<s>${money(it.price)}</s>`:''}<b class="${disc?'pp-promo':''}">${money(np)}</b></span></div>`;
+  }).join('');
+  const promoBanner=on?`<div class="poster-promo"><i class="fas fa-bullhorn"></i> PROMO: ${pr.type==='percent'?pr.value+'% OFF':'₱'+pr.value+' OFF'} — lahat ng price may discount na!</div>`:'';
+  $('posterCard').innerHTML=`
+    <div class="poster-head"><img src="adminlogo.png" alt="DGC" onerror="this.style.display='none'"><h2>Starlight Price List</h2><p>DGC eStore · ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}</p></div>
+    ${promoBanner}
+    <div class="poster-body">${rows}</div>
+    <div class="poster-foot">DGC eStore <i class="fas fa-star"></i> Starlight & Diamond Services<small>Prices subject to change · Message us to order</small></div>`;
+}
+function openPoster(){ buildPoster(); $('posterOverlay').classList.add('show'); }
+function refreshPoster(){ buildPoster(); showToast('Poster refreshed 🖼'); }
+function closePoster(){ $('posterOverlay').classList.remove('show'); }
+function downloadPoster(){
+  const el=$('posterCard');
+  if(!el||typeof html2canvas==='undefined'){showToast('Poster capture not available');return;}
+  const bar=$('posterActions'); if(bar)bar.style.visibility='hidden';
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff5fa',logging:false}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download='DGC-Starlight-PriceList-'+todayStr()+'.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    showToast('Poster downloaded 🖼');
+  }).catch(()=>showToast('Download failed')).finally(()=>{if(bar)bar.style.visibility='';});
+}
+
+/* ================= TOP STARLIGHT CUSTOMER CERTIFICATE ================= */
+function showTopCertificate(name,count){
+  $('certTitle').textContent='Top Starlight Customer';
+  $('certTag').textContent='DGC eStore · Most Starlight Purchases';
+  $('certName').textContent=name;
+  $('certSub').innerHTML=`For being the <strong>TOP Starlight customer</strong> with <strong>${count} NSL/Starlight purchase${count>1?'s':''}</strong> — maraming salamat sa patuloy na pagtangkilik! 👑`;
+  $('certDate').textContent=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  $('certOverlay').classList.add('show');
+}
+
+/* ================= LONG-PRESS DRAG SCROLL (mobile/tablet) =================
+   Long-press sa table area (≈300ms) tapos i-drag = scroll pahilis/pahaba.
+   Normal na tap/scroll hindi apektado. */
+function initDragScroll(){
+  const el=document.querySelector('.tbl-wrap'); if(!el)return;
+  let active=false,startX=0,startY=0,startL=0,startT=0,timer=null;
+  el.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    active=false; startX=e.touches[0].clientX; startY=e.touches[0].clientY;
+    startL=el.scrollLeft; startT=el.scrollTop;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{active=true;el.classList.add('lp-drag');if(navigator.vibrate){try{navigator.vibrate(25);}catch(_){}}},300);
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    if(!active){
+      if(Math.abs(e.touches[0].clientX-startX)>12||Math.abs(e.touches[0].clientY-startY)>12)clearTimeout(timer);
+      return;
+    }
+    e.preventDefault();
+    el.scrollLeft=startL-(e.touches[0].clientX-startX);
+    el.scrollTop=startT-(e.touches[0].clientY-startY);
+  },{passive:false});
+  const end=()=>{clearTimeout(timer);active=false;el.classList.remove('lp-drag');};
+  el.addEventListener('touchend',end,{passive:true});
+  el.addEventListener('touchcancel',end,{passive:true});
+}
+
+/* ================= EDIT / BACK MODE — BACK = revert ang recent edits (parang Google Sheets) ================= */
+let editSnapshot=null;
+function toggleEditMode(){
+  state.editing=!state.editing;
+  if(state.editing){
+    editSnapshot=JSON.parse(JSON.stringify(state)); /* snapshot bago mag-edit — ito ang "undo" point */
+  } else if(editSnapshot){
+    editSnapshot.editing=false;
+    editSnapshot._imported=state._imported; /* panatilihin ang order-import markers para walang double-import */
+    state=editSnapshot;
+    editSnapshot=null;
+    saveAll(false); /* i-save ang reverted state (localStorage + cloud) */
+  }
+  document.body.classList.toggle('viewmode',!state.editing);
+  const b=$('editBtn');
+  if(b){
+    b.innerHTML=state.editing?'<i class="fas fa-arrow-left"></i> <span style="font-size:9px;font-weight:900">BACK</span>':'<i class="fas fa-pen"></i> <span style="font-size:9px;font-weight:900">EDIT</span>';
+    b.title=state.editing?'BACK — revert recent edits ↩ (parang Google Sheets)':'EDIT — unlock editing ✏';
+  }
+  if(state.editing) saveAll(false);
+  showToast(state.editing?'Edit mode ON ✏ — pwede nang mag-edit':'BACK — recent edits reverted ↩ (parang Google Sheets)');
+  renderPrices(); renderTable(); recalc();
+}
+
+/* ================= FREEZE / UNFREEZE CUSTOMER COLUMN ================= */
+function toggleFreeze(){
+  const on=!(state.frozen!==false);
+  state.frozen=on;
+  document.querySelector('.tbl-wrap').classList.toggle('no-freeze',!on);
+  const b=$('freezeBtn');
+  if(b){
+    b.classList.toggle('sync-on',on);
+    b.title=on?'Freeze ON ❄ — Customer column frozen (click to unfreeze)':'Freeze OFF — click to freeze Customer column ❄';
+  }
+  saveAll(false);
+  showToast(on?'Customer column FROZEN ❄':'Column freeze OFF — scrolls freely');
+}
+
+/* ================= COPY ROW DETAILS — copy row, pwede i-PASTE sa ibang row ================= */
+let rowClip=null;
+function copyRowDetails(m,i){
+  const r=state.months[m].rows[i]; if(!r)return;
+  rowClip={customer:r.customer,cIGN:r.cIGN,cMLID:r.cMLID,cMLServer:r.cMLServer,ordered:r.ordered,payment:r.payment,followed:r.followed,done:r.done};
+  document.body.classList.add('has-rowclip');
+  const d=datesOf(r);
+  const lines=[
+    '📋 STARLIGHT ORDER DETAILS',
+    'Customer: '+(r.customer||'—'),
+    'Gifter IGN/Account: '+(r.gIGN||'—'),
+    'Gifter Gmail: '+(r.gGmail||'—'),
+    'Gifter ID: '+(r.gID||'—')+(r.gServer?' · Server: '+r.gServer:''),
+    'Client IGN: '+(r.cIGN||'—'),
+    'Client MLID: '+(r.cMLID||'—')+(r.cMLServer?' · Server: '+r.cMLServer:''),
+    'NSL: '+(+r.giftNSL||0),
+    'Date Ordered: '+(fmtDate(r.ordered)||'—'),
+    'Expect (+8d): '+(fmtDate(d.expect)||'—'),
+    'Delivery (−1d): '+(fmtDate(d.delivery)||'—'),
+    'Payment: '+r.payment+(r.done?' · DONE ✓':'')
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>showToast('Row details copied 📋 — click 📥 sa ibang row para i-paste')).catch(()=>showToast('Copy failed'));
+}
+function pasteRowDetails(m,i){
+  if(!rowClip){showToast('Walang copied row — i-click muna ang 📋 copy sa isang row');return;}
+  Object.assign(state.months[m].rows[i],JSON.parse(JSON.stringify(rowClip)));
+  saveAll(false);renderTable();recalc();
+  showToast('Row details pasted 📥 — pwede nang i-edit');
+}
+
+
+/* ================= GMAIL: DOUBLE CLICK = copy Gmail lang + auto-check Collect ✓ (per account) ================= */
+function gmailDbl(m,i){
+  const rows=state.months[m].rows, r=rows[i]; if(!r)return;
+  if(!r.gGmail){ showToast('Walang Gmail pa 📝'); return; }
+  copyText(r.gGmail);
+  if(!r.collect){
+    const ix=[]; for(let k=0;k<3;k++){ const rr=rows[i+k]; if(!rr) break; ix.push(i+k); if(rr.gIGN!==r.gIGN) break; }
+    ix.forEach(x=>{rows[x].collect=true});
+    saveAll(false); renderTable(); recalc();
+    showToast('Gmail copied 📧 + Collect ✓ auto-checked (per account)');
+  }
+}
+
+/* ================= WEEKLY ROUTINE — Draw day / Diamonds-input day (auto-highlight + reminder) =================
+   state.schedule = {drawDay:0-6, diasDay:0-6} (0=Sunday). Kapag DRAW DAY: Draw column naka-绿色 highlight +
+   reminder sa routine bar. Kapag DIAMONDS DAY: Start💎/WDP Days/Gmail columns naka-violet highlight —
+   yun ang "freeze" na task ngayong araw, kadikit ang email para isang tingin lang. */
+const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function isDrawDay(){ try{return new Date().getDay()===(+state.schedule.drawDay)}catch(e){return false} }
+function isDiasDay(){ try{return new Date().getDay()===(+state.schedule.diasDay)}catch(e){return false} }
+function updSchedule(f,v){ state.schedule[f]=parseInt(v,10); saveAll(false); renderRoutine(); renderTable(); showToast('Routine updated 📅'); }
+function renderRoutine(){
+  const s=state.schedule; if(!s) return;
+  const sd=$('schedDraw'), dd=$('schedDias');
+  if(sd) sd.innerHTML=WEEKDAYS.map((d,i)=>`<option value="${i}" ${+s.drawDay===i?'selected':''}>${d}</option>`).join('');
+  if(dd) dd.innerHTML=WEEKDAYS.map((d,i)=>`<option value="${i}" ${+s.diasDay===i?'selected':''}>${d}</option>`).join('');
+  const td=new Date().getDay(), draw=+s.drawDay===td, dias=+s.diasDay===td;
+  [['thDraw',draw],['thCollect',draw],['thStart',dias],['thWdpDays',dias],['thGmail',dias]].forEach(([id,on])=>{
+    const el=$(id); if(el) el.classList.toggle(on?'sched-draw':'sched-dias',false)||el.classList.remove('sched-draw','sched-dias');
+    if(el&&on) el.classList.add(draw&&['thDraw','thCollect'].includes(id)?'sched-draw':'sched-dias');
+  });
+  const bar=$('routineBar'); if(bar) bar.classList.toggle('routine-now',draw||dias);
+  const note=$('routineNote'); if(note){
+    note.innerHTML = draw&&dias ? '<b>📅 TODAY: DRAW + DIAMONDS INPUT DAY!</b> 🎨 I-check ang Draw · 💎 I-update ang Start 💎 / WDP Days'
+      : draw ? '<b>📅 TODAY IS DRAW DAY 🎨</b> — i-check ang Draw checklist (per account), kadikit ang Gmail 📧'
+      : dias ? '<b>📅 TODAY IS DIAMONDS INPUT DAY 💎</b> — i-update ang Start 💎 / WDP Days ng mga account'
+      : 'Next routine — Draw: <b>'+WEEKDAYS[s.drawDay]+'</b> · Diamonds input: <b>'+WEEKDAYS[s.diasDay]+'</b> 🗓';
+  }
+}
+
+/* INIT */
+try{const mo=mottos[Math.floor(Math.random()*mottos.length)];document.getElementById('motto').innerHTML='<i class="'+mo[0]+'"></i> '+mo[1];}catch(_){}
+(function initEditFreeze(){
+  const fb=$('freezeBtn');
+  if(state.frozen===false){document.querySelector('.tbl-wrap').classList.add('no-freeze');if(fb)fb.title='Freeze OFF — click to freeze Customer column ❄';}
+  else if(fb)fb.classList.add('sync-on');
+  if(!state.editing){document.body.classList.add('viewmode');const eb=$('editBtn');if(eb)eb.title='View mode — edits locked 🔒 (click to EDIT)';}
+})();
+renderPrices(); buildCellColorPalette(); renderSheetTabs(); renderTable(); recalc(); initDragScroll(); publishStarlightQuotaProgress();
+if(fbReady()&&fbInit()) fbStart(); else syncBadge(false);
+if(fbDB) startStarlightOrderSync();
+setInterval(()=>{renderTable();renderAccounts();},60000);
+</script>
+</body>
+</html>
